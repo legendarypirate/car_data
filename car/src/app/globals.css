@@ -70,6 +70,8 @@
   .font-display {
     font-family: var(--font-montserrat), var(--font-exo), sans-serif;
     letter-spacing: -0.02em;
+    /* Long CMS words in big headings must wrap instead of widening the page at 375px. */
+    overflow-wrap: break-word;
   }
 
   input,
@@ -206,6 +208,8 @@ html {
 body {
   background: var(--bg);
   color: var(--text);
+  /* Safety net against horizontal page scroll; clip (unlike hidden) keeps position:sticky working. */
+  overflow-x: clip;
 }
 
 ::selection {

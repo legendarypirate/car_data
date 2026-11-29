@@ -18,6 +18,7 @@ const spacing = "py-16 lg:py-28";
 const eyebrowClass = "text-[12px] font-semibold uppercase tracking-[0.22em] text-accent";
 const h2Class = "mt-3 font-display text-[32px] font-bold leading-[1.1] text-text md:text-[44px]";
 const defaultIcons = ["shield", "car", "leaf", "handshake"];
+const selfRevealing = new Set(["hero", "pageHero", "brandCards", "widget"]);
 
 export async function CmsSections({
   sections,
@@ -35,8 +36,8 @@ export async function CmsSections({
           const content = (
             <Section section={section} defaultCar={defaultCar} brands={brands} liveCars={liveCars} />
           );
-          // Above-the-fold heroes render immediately; everything else reveals on scroll.
-          return section.type === "hero" || section.type === "pageHero" ? (
+          // Heroes render immediately; brand panels and widgets reveal per item; the rest per section.
+          return selfRevealing.has(section.type) ? (
             <div key={section.id}>{content}</div>
           ) : (
             <Reveal key={section.id}>{content}</Reveal>
@@ -172,6 +173,12 @@ function BrandTile({ brand, models, image }: { brand: Brand; models: string[]; i
       </div>
     </Link>
   );
+}
+
+function brandTagline(brand: Brand, cars: Car[]) {
+  const count = cars.length || brand.carCount || 0;
+  const kinds = Array.from(new Set(cars.map((car) => car.bodyLabel || car.type))).slice(0, 3);
+  return [`${count} загвар`, ...kinds].join(" · ");
 }
 
 function modelsFor(brand: Brand, liveCars: Car[]) {
@@ -322,12 +329,12 @@ function Section({
           <div className="max-w-2xl">
             <h1
               className={`font-display font-extrabold ${
-                cinema ? "text-5xl md:text-6xl lg:text-[72px]" : "text-4xl md:text-5xl lg:text-6xl"
+                cinema ? "text-5xl md:text-6xl lg:text-[72px]" : "text-[40px] leading-[1.08] md:text-5xl lg:text-[56px]"
               }`}
             >
               {text(section, "title")}
             </h1>
-            <p className={`mt-4 text-text-2 ${cinema ? "text-base md:text-lg" : "text-sm md:text-base"}`}>
+            <p className={`mt-4 ${cinema ? "text-base text-text-2 md:text-lg" : "text-[15px] text-muted md:text-base"}`}>
               {text(section, "subtitle")}
             </p>
             {text(section, "description") && (
@@ -513,15 +520,56 @@ function Section({
     if (!brands.length) return null;
     return (
       <section className={`bg-bg ${spacing}`}>
-        <div className={`grid gap-5 sm:grid-cols-2 lg:grid-cols-3 ${container}`}>
-          {brands.map((brand) => (
-            <BrandTile
-              key={brand.id ?? brand.name}
-              brand={brand}
-              models={modelsFor(brand, liveCars)}
-              image={brand.image || "/hero-bg.jpg"}
-            />
-          ))}
+        <div className={`flex flex-col gap-6 ${container}`}>
+          {brands.map((brand) => {
+            const cars = liveCars.filter((car) => car.brand.toLowerCase() === brand.name.toLowerCase());
+            const href = `/inventory?brand=${encodeURIComponent(brand.name)}`;
+            return (
+              <Reveal key={brand.id ?? brand.name}>
+                <article className="rounded-3xl border border-line bg-surface-2 p-6 md:p-10" aria-labelledby={`brand-${brand.slug || brand.id}`}>
+                  <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
+                    <div className="min-w-0">
+                      <h2 id={`brand-${brand.slug || brand.id}`} className="font-display text-[34px] font-extrabold leading-none text-text md:text-[44px]">
+                        {brand.name}
+                      </h2>
+                      <p className="mt-3 text-[14px] text-muted">{brandTagline(brand, cars)}</p>
+                    </div>
+                    <ArrowLink href={href} label={`${brand.name} загварууд үзэх`} />
+                  </div>
+                  {cars.length > 0 ? (
+                    <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                      {cars.map((car) => (
+                        <CarCard key={car.uuid || car.slug} car={car} />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="mt-6 flex flex-col gap-5 md:flex-row md:items-center">
+                      {brand.image && (
+                        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-photo md:w-80">
+                          <Image src={brand.image} alt="" fill sizes="(min-width: 768px) 320px, 100vw" className="object-cover" />
+                        </div>
+                      )}
+                      <p className="text-[14px] text-muted">Энэ брэндийн бэлэн загвар одоогоор алга. Захиалгаар оруулах боломжийн талаар бидэнтэй холбогдоно уу.</p>
+                    </div>
+                  )}
+                </article>
+              </Reveal>
+            );
+          })}
+
+          <Reveal>
+            <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-dashed border-border-strong p-8 md:flex-row md:items-center md:p-10">
+              <div>
+                <h2 className="font-display text-[24px] font-bold text-text md:text-[28px]">Өөр брэнд сонирхож байна уу?</h2>
+                <p className="mt-2 max-w-xl text-[14px] leading-6 text-muted">
+                  Сонирхож буй брэнд, загвараа бидэнд хэлээрэй. Бид боломжит хувилбаруудыг танд санал болгоно.
+                </p>
+              </div>
+              <Link href="/contact" className="btn btn-primary shrink-0">
+                Холбоо барих
+              </Link>
+            </div>
+          </Reveal>
         </div>
       </section>
     );

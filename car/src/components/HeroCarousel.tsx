@@ -190,7 +190,7 @@ export function HeroCarousel({ slides, label }: { slides: HeroSlide[]; label: st
 
       {multiple && (
         <div className="absolute inset-x-0 bottom-0 z-20">
-          <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-6 pb-8 md:pb-10">
+          <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-4 gap-y-3 px-6 pb-8 md:pb-10">
             <p className="font-display text-[13px] font-semibold tabular-nums text-text-2" aria-hidden>
               {pad(index + 1)} <span className="text-subtle">/ {pad(count)}</span>
             </p>
