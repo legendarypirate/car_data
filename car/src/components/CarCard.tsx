@@ -3,126 +3,86 @@ import Link from "next/link";
 import type { Car } from "@/data/cars";
 import { carHref } from "@/lib/cars";
 import { formatPrice } from "@/lib/format";
-import { BrandLogo } from "@/components/BrandLogo";
+import { StatusBadge } from "@/components/StatusBadge";
+
+const typeLabel: Record<string, string> = {
+  EV: "Цахилгаан",
+  SUV: "SUV",
+  Sedan: "Седан",
+  MPV: "MPV",
+  Hatchback: "Хэтчбек",
+  Pickup: "Пикап",
+  Sport: "Спорт",
+};
+
+export function priceInquiryHref(car: Car) {
+  return `/contact?car=${encodeURIComponent(car.uuid || car.slug)}`;
+}
 
 export function CarCard({ car }: { car: Car }) {
-  const badgeBg =
-    car.badgeColor === "green" || car.badge === "Шинэ"
-      ? "bg-[#10b981]"
-      : car.badgeColor === "amber" || car.badge === "Хит"
-      ? "bg-[#d97706]"
-      : car.badgeColor === "slate" || car.badge === "Агуулахад"
-      ? "bg-[#475569]"
-      : "bg-[#10b981]";
+  const href = carHref(car);
+  // Never render "₮0": without a real price the card only offers "Үнэ лавлах".
+  const hasPrice = Number.isFinite(car.price) && car.price > 0;
+  const stats = [
+    { value: car.rangeKm > 0 ? car.rangeKm.toLocaleString("en-US") : "—", unit: "км" },
+    { value: car.powerKw > 0 ? String(car.powerKw) : "—", unit: "кВт" },
+    { value: car.seats > 0 ? String(car.seats) : "—", unit: "суудал" },
+  ];
 
   return (
-    <Link
-      href={carHref(car)}
-      className="group flex flex-col overflow-hidden rounded-2xl bg-surface border border-line shadow-[0_2px_12px_rgba(0,0,0,0.03)] transition-all duration-300 hover:shadow-[0_12px_32px_rgba(0,0,0,0.08)] hover:-translate-y-1"
-    >
-      {/* Image Area */}
-      <div className="relative aspect-[16/11] w-full overflow-hidden bg-surface-2">
-        {/* Badge */}
-        {car.badge && (
-          <div className="absolute left-3 top-3 z-10">
-            <span
-              className={`inline-block rounded-[5px] ${badgeBg} px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-sm`}
-            >
-              {car.badge}
-            </span>
-          </div>
-        )}
-
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-[transform,border-color] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-1.5 hover:border-border-strong motion-reduce:hover:translate-y-0">
+      <Link href={href} tabIndex={-1} aria-hidden className="relative block aspect-[16/11] w-full overflow-hidden bg-photo">
         <Image
           src={car.image || "/hero-bg.jpg"}
-          alt={`${car.brand} ${car.name}`}
+          alt=""
           fill
-          sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"
-          className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+          sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
+          className="object-contain p-5 drop-shadow-[0_24px_30px_rgba(0,0,0,0.55)] transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"
         />
-      </div>
+        {car.badge && (
+          <span className="absolute right-3 top-3 rounded-full border border-white/15 bg-bg/60 px-2.5 py-1 text-[11px] font-semibold text-text backdrop-blur-sm">
+            {car.badge}
+          </span>
+        )}
+      </Link>
 
-      {/* Content Area */}
-      <div className="flex flex-1 flex-col p-4">
-        {/* Header row: Brand logo + Arrow button */}
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <div className="h-5 flex items-center">
-              <BrandLogo brand={car.brand} />
+      <div className="flex flex-1 flex-col p-5">
+        <StatusBadge status={car.status} className="self-start" />
+
+        <p className="mt-4 text-[12px] font-medium text-subtle">
+          {car.brand} · {car.bodyLabel || typeLabel[car.type] || car.type}
+        </p>
+        <h3 className="mt-1 font-display text-[18px] font-bold leading-snug text-text">
+          <Link href={href} className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            {car.name}
+          </Link>
+        </h3>
+
+        {hasPrice && (
+          <p className="mt-2 font-display text-[16px] font-bold tabular-nums text-text-2">
+            {formatPrice(car.price)}
+            <span className="ml-1 font-sans text-[12px] font-normal text-subtle">-ээс</span>
+          </p>
+        )}
+
+        <dl className="mt-5 grid grid-cols-3 divide-x divide-line border-y border-line py-3 text-center">
+          {stats.map((stat) => (
+            <div key={stat.unit} className="flex flex-col-reverse px-1">
+              <dt className="mt-0.5 text-[11px] text-subtle">{stat.unit}</dt>
+              <dd className="font-display text-[15px] font-bold tabular-nums text-text">{stat.value}</dd>
             </div>
-            <h3 className="mt-1 text-[15px] font-bold tracking-tight text-ink leading-snug">
-              {car.name}
-            </h3>
-            <p className="text-[12px] text-mute leading-relaxed mt-0.5">
-              {car.bodyLabel || (car.fuelType === "EV" ? "Цэвэр цахилгаан" : "Хайбрид") + " " + car.type}
-            </p>
-          </div>
+          ))}
+        </dl>
 
-          {/* Arrow Button */}
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-text text-bg transition-transform group-hover:translate-x-0.5 group-hover:bg-white">
-            <svg
-              width="12"
-              height="12"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
-          </div>
-        </div>
-
-        {/* Price */}
-        <div className="mt-2 text-[15px] font-extrabold text-ink tracking-tight">
-          {formatPrice(car.price)}
-          <span className="ml-1 text-[12px] font-normal text-mute"> - ээс</span>
-        </div>
-
-        {/* Specs Row */}
-        <div className="mt-3 pt-2.5 border-t border-line flex items-center justify-between text-[11px] text-mute">
-          {/* Range */}
-          <div className="flex items-center gap-1.5 font-medium">
-            <svg
-              width="13"
-              height="13"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="text-subtle"
-            >
-              <rect width="16" height="10" x="2" y="7" rx="2" ry="2" />
-              <line x1="22" x2="22" y1="11" y2="13" />
-              <line x1="6" x2="6" y1="11" y2="13" />
-            </svg>
-            <span>{car.rangeLabel || `${car.rangeKm} км (CLTC)`}</span>
-          </div>
-
-          {/* Power */}
-          <div className="flex items-center gap-1.5 font-medium">
-            <svg
-              width="13"
-              height="13"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="text-subtle"
-            >
-              <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
-            </svg>
-            <span>{car.powerKw} кВт</span>
-          </div>
+        <div className="mt-auto grid grid-cols-2 gap-2 pt-5">
+          <Link href={href} className="btn btn-ghost px-3 text-[13px]">
+            Дэлгэрэнгүй
+          </Link>
+          <Link href={priceInquiryHref(car)} className="btn btn-primary px-3 text-[13px]">
+            Үнэ лавлах
+          </Link>
         </div>
       </div>
-    </Link>
+    </article>
   );
 }
