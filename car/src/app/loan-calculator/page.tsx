@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 
 export default function LoanCalculatorRoute() {
   return (
-    <main className="bg-[#f8fafc]">
+    <main className="bg-surface-2">
       <section className="mx-auto w-full max-w-[1200px] px-5 py-8 md:py-10">
-        <Suspense fallback={<div className="py-20 text-center text-sm text-[#64748b]">Уншиж байна...</div>}>
+        <Suspense fallback={<div className="py-20 text-center text-sm text-mute">Уншиж байна...</div>}>
           <LoanCalculatorPage />
         </Suspense>
       </section>

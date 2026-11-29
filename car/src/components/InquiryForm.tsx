@@ -5,7 +5,7 @@ import { fetchCars } from "@/lib/cars";
 import type { Car } from "@/data/cars";
 
 const field =
-  "h-11 rounded-lg border border-line bg-white px-3 text-sm outline-none ring-brand/25 focus:border-brand focus:ring-2";
+  "h-11 rounded-lg border border-line bg-surface px-3 text-sm outline-none ring-brand/25 focus:border-brand focus:ring-2";
 
 export function InquiryForm({ defaultCar }: { defaultCar?: string }) {
   const [sent, setSent] = useState(false);
@@ -77,12 +77,12 @@ export function InquiryForm({ defaultCar }: { defaultCar?: string }) {
           name="notes"
           rows={3}
           placeholder="Өнгө, санхүүжилт, солилцоо, хүргэлт"
-          className="rounded-lg border border-line bg-white px-3 py-2.5 text-sm outline-none ring-brand/25 focus:border-brand focus:ring-2"
+          className="rounded-lg border border-line bg-surface px-3 py-2.5 text-sm outline-none ring-brand/25 focus:border-brand focus:ring-2"
         />
       </label>
       <button
         type="submit"
-        className="mt-1 h-11 rounded-lg bg-brand text-sm font-semibold text-white hover:bg-brand-dark"
+        className="btn btn-primary mt-1"
       >
         Захиалга илгээх
       </button>

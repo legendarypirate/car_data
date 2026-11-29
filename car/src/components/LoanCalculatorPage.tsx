@@ -82,9 +82,9 @@ function StatCard({
 }
 
 const selectClass =
-  "w-full cursor-pointer appearance-none rounded-lg border border-[#e2e8f0] bg-white px-3.5 py-2.5 text-[13px] font-medium text-[#0f172a] outline-none transition-all focus:border-[#0c121d] focus:ring-1 focus:ring-[#0c121d]";
+  "w-full cursor-pointer appearance-none rounded-lg border border-line bg-surface px-3.5 py-2.5 text-[13px] font-medium text-ink outline-none transition-all focus:border-accent focus:ring-1 focus:ring-accent";
 
-const labelClass = "mb-1.5 block text-[11px] font-semibold text-[#64748b]";
+const labelClass = "mb-1.5 block text-[11px] font-semibold text-mute";
 
 export function LoanCalculatorPage() {
   const searchParams = useSearchParams();
@@ -155,24 +155,24 @@ export function LoanCalculatorPage() {
     <div className="w-full space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-bold tracking-tight text-[#0f172a] md:text-[32px]">
+          <h1 className="text-[28px] font-bold tracking-tight text-ink md:text-[32px]">
             Зээлийн тооцоолуур
           </h1>
-          <p className="mt-1 text-[13px] text-[#64748b]">
+          <p className="mt-1 text-[13px] text-mute">
             Хаан банк · урьдчилсан зээлийн тооцоолол
           </p>
         </div>
         <Link
           href={contactHref}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#0c121d] px-5 text-[13px] font-semibold text-white transition-colors hover:bg-[#1e293b]"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-text px-5 text-[13px] font-semibold text-bg transition-colors hover:bg-white"
         >
           Зээл судлуулах
           <span>→</span>
         </Link>
       </div>
 
-      <div className="rounded-2xl border border-[#e2e8f0] bg-white p-4 shadow-sm md:p-5">
-        <h2 className="text-[15px] font-bold text-[#0f172a]">Машин ба урьдчилгаа</h2>
+      <div className="rounded-2xl border border-line bg-surface p-4 shadow-sm md:p-5">
+        <h2 className="text-[15px] font-bold text-ink">Машин ба урьдчилгаа</h2>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <div>
@@ -236,12 +236,12 @@ export function LoanCalculatorPage() {
           </div>
         </div>
 
-        <p className="mt-3 rounded-lg bg-[#f8fafc] px-3 py-2 text-[12px] text-[#64748b]">
+        <p className="mt-3 rounded-lg bg-surface-2 px-3 py-2 text-[12px] text-mute">
           Урьдчилгаа {MIN_DOWN_PERCENT}%-иос дээш үед тооцоолол идэвхтэй.
         </p>
       </div>
 
-      <div className="rounded-2xl bg-[#0c121d] p-4 text-white md:p-5">
+      <div className="rounded-2xl bg-surface p-4 text-white md:p-5">
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           <StatCard
             icon={
@@ -320,7 +320,7 @@ export function LoanCalculatorPage() {
       </div>
 
       {calculation.isActive && calculation.schedule.length > 0 && (
-        <div className="overflow-hidden rounded-2xl bg-[#0b1220] text-white">
+        <div className="overflow-hidden rounded-2xl bg-surface text-white">
           <div className="flex flex-col gap-3 border-b border-white/10 px-4 py-4 md:flex-row md:items-end md:justify-between md:px-5">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/45">
@@ -350,7 +350,7 @@ export function LoanCalculatorPage() {
 
           <div className="max-h-[420px] overflow-auto">
             <table className="min-w-full text-left text-[12px]">
-              <thead className="sticky top-0 z-10 bg-[#111827] text-[10px] uppercase tracking-[0.14em] text-white/55">
+              <thead className="sticky top-0 z-10 bg-surface text-[10px] uppercase tracking-[0.14em] text-white/55">
                 <tr>
                   <th className="px-4 py-3 font-semibold md:px-5">Сар</th>
                   <th className="px-4 py-3 font-semibold md:px-5">Төлөх дүн</th>
@@ -384,7 +384,7 @@ export function LoanCalculatorPage() {
         </div>
       )}
 
-      <p className="text-[11px] leading-relaxed text-[#94a3b8]">
+      <p className="text-[11px] leading-relaxed text-subtle">
         *Тооцоолол нь жишиг бөгөөд Хаан банкны бодит нөхцөл, хүү, шимтгэлээс хамааран
         өөрчлөгдөх боломжтой.
       </p>

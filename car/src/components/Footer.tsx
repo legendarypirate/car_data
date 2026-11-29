@@ -39,71 +39,97 @@ const fallback: FooterCms = {
   ],
 };
 
+function telHref(phone: string) {
+  return `tel:${phone.replace(/[^\d+]/g, "")}`;
+}
+
+const headingClass = "mb-5 text-[11px] font-semibold uppercase tracking-[0.22em] text-subtle";
+const linkClass =
+  "rounded-sm transition-colors hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+
 export function Footer({ data }: { data?: FooterCms | null }) {
   const footer = data || fallback;
+  const navLinks = footer.columns.flatMap((column) => column.links);
 
   return (
-    <footer className="mt-auto bg-[#0c121d] text-white border-t border-white/5">
-      <div className="mx-auto max-w-[1400px] px-6 py-12">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-5 items-start">
-          <div className="lg:col-span-1">
-            <Link href="/" className="flex flex-col">
-              <span className="text-[20px] font-extrabold tracking-tight text-white leading-tight font-sans">
+    <footer className="mt-auto border-t border-border bg-surface-2 text-text">
+      <div className="mx-auto max-w-[1400px] px-6 py-16 lg:py-20">
+        <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+          <div>
+            <Link href="/" className={`inline-flex flex-col ${linkClass}`}>
+              <span className="font-display text-[24px] font-extrabold leading-tight text-text">
                 {footer.brand}
               </span>
-              <span className="text-[8px] font-semibold tracking-[0.25em] text-white/45 uppercase leading-tight mt-0.5">
+              <span className="mt-1 text-[9px] font-semibold uppercase leading-tight tracking-[0.28em] text-subtle">
                 {footer.tagline}
               </span>
             </Link>
-            <p className="mt-4 text-[12px] text-white/60 leading-relaxed max-w-xs">
-              {footer.description}
-            </p>
+            <p className="mt-5 max-w-xs text-[14px] leading-relaxed text-muted">{footer.description}</p>
+            {footer.slogan.length > 0 && (
+              <div className="mt-8 flex flex-col">
+                {footer.slogan.map((line) => (
+                  <span key={line} className="font-display text-[12px] font-bold uppercase tracking-[0.3em] text-text-2">
+                    {line}
+                  </span>
+                ))}
+                <div className="mt-3 h-[2px] w-8 bg-accent" />
+              </div>
+            )}
           </div>
 
-          {footer.columns.map((column, index) => (
-            <div key={index}>
-              <div className="flex flex-col gap-2.5 text-[13px] text-white/70">
-                {column.links.map((link) => (
-                  <Link key={`${link.href}-${link.label}`} href={link.href} className="transition-colors hover:text-white">
-                    {link.label}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          ))}
+          <div>
+            <p className={headingClass}>Цэс</p>
+            <nav className="flex flex-col items-start gap-3 text-[14px] text-text-2" aria-label="Доод цэс">
+              {navLinks.map((link) => (
+                <Link key={`${link.href}-${link.label}`} href={link.href} className={linkClass}>
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
 
           <div>
-            <div className="flex flex-col gap-2 text-[13px] text-white/80">
-              <p>{footer.phone}</p>
-              <p>{footer.email}</p>
-              <p>{footer.address}</p>
+            <p className={headingClass}>Холбоо барих</p>
+            <div className="flex flex-col items-start gap-3 text-[14px] text-text-2">
+              {footer.phone && (
+                <a href={telHref(footer.phone)} className={linkClass}>
+                  {footer.phone}
+                </a>
+              )}
+              {footer.email && (
+                <a href={`mailto:${footer.email}`} className={linkClass}>
+                  {footer.email}
+                </a>
+              )}
+              {footer.address && <p className="text-muted">{footer.address}</p>}
             </div>
-            <div className="mt-4 flex flex-wrap items-center gap-3 text-[12px] text-white/70">
+          </div>
+
+          <div>
+            <p className={headingClass}>Сошиал</p>
+            <div className="flex flex-wrap gap-2">
               {footer.socials.map((social) => (
-                <a key={social.name} href={social.href} className="transition-colors hover:text-white">
+                <a
+                  key={social.name}
+                  href={social.href}
+                  target={social.href.startsWith("http") ? "_blank" : undefined}
+                  rel={social.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  className="inline-flex min-h-10 items-center rounded-full border border-border-strong px-4 text-[13px] font-medium text-text-2 transition-[color,border-color,transform] hover:border-text hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.97]"
+                >
                   {social.name}
                 </a>
               ))}
             </div>
           </div>
-
-          <div className="flex flex-col items-start lg:items-end lg:text-right">
-            {footer.slogan.map((line) => (
-              <span key={line} className="text-[11px] font-bold tracking-[0.3em] text-white/80 uppercase mt-0.5">
-                {line}
-              </span>
-            ))}
-            <div className="mt-2 h-[2px] w-8 bg-white/40" />
-          </div>
         </div>
       </div>
 
-      <div className="border-t border-white/5 py-4">
-        <div className="mx-auto flex max-w-[1400px] flex-col sm:flex-row items-center justify-between gap-3 px-6 text-[12px] text-white/50">
+      <div className="border-t border-border">
+        <div className="mx-auto flex max-w-[1400px] flex-col items-start justify-between gap-3 px-6 py-6 text-[12px] text-subtle sm:flex-row sm:items-center">
           <p>{footer.copyright}</p>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-6">
             {footer.legal.map((link) => (
-              <Link key={link.label} href={link.href} className="hover:text-white transition-colors">
+              <Link key={link.label} href={link.href} className={linkClass}>
                 {link.label}
               </Link>
             ))}

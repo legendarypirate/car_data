@@ -26,7 +26,7 @@ export function HomeSearch() {
   return (
     <form
       onSubmit={onSubmit}
-      className="grid gap-3 rounded-xl bg-white p-4 shadow-[0_12px_40px_rgba(15,23,42,0.12)] sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr_auto]"
+      className="grid gap-3 rounded-xl bg-surface p-4 shadow-[0_12px_40px_rgba(15,23,42,0.12)] sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr_auto]"
     >
       <input
         name="q"
@@ -36,7 +36,7 @@ export function HomeSearch() {
       <select
         name="brand"
         defaultValue="All"
-        className="h-11 rounded-lg border border-line bg-white px-3 text-sm"
+        className="h-11 rounded-lg border border-line bg-surface px-3 text-sm"
       >
         <option value="All">Бүх брэнд</option>
         {brands.map((brand) => (
@@ -46,7 +46,7 @@ export function HomeSearch() {
       <select
         name="type"
         defaultValue="All"
-        className="h-11 rounded-lg border border-line bg-white px-3 text-sm"
+        className="h-11 rounded-lg border border-line bg-surface px-3 text-sm"
       >
         <option value="All">Бүх төрөл</option>
         <option>Sedan</option>
@@ -57,7 +57,7 @@ export function HomeSearch() {
       <select
         name="status"
         defaultValue="All"
-        className="h-11 rounded-lg border border-line bg-white px-3 text-sm"
+        className="h-11 rounded-lg border border-line bg-surface px-3 text-sm"
       >
         <option value="All">Бүх төлөв</option>
         <option value="in-stock">Бэлэн байгаа</option>
@@ -66,7 +66,7 @@ export function HomeSearch() {
       </select>
       <button
         type="submit"
-        className="h-11 rounded-lg bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-dark"
+        className="btn btn-primary"
       >
         Хайх
       </button>

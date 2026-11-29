@@ -47,24 +47,24 @@ export function CarDetailInterior({ car }: { car: Car }) {
     <div className="space-y-10">
       <div className="grid items-start gap-10 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#94a3b8]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-subtle">
             {tabs.interior.label || "INTERIOR"}
           </p>
-          <h2 className="mt-2 max-w-lg text-[36px] font-bold leading-[1.15] tracking-tight text-[#0f172a] md:text-[42px]">
+          <h2 className="mt-2 max-w-lg text-[36px] font-bold leading-[1.15] tracking-tight text-ink md:text-[42px]">
             {tabs.interior.title}
           </h2>
           {tabs.interior.subtitle && (
-            <p className="mt-4 max-w-xl text-[15px] leading-7 text-[#64748b]">{tabs.interior.subtitle}</p>
+            <p className="mt-4 max-w-xl text-[15px] leading-7 text-mute">{tabs.interior.subtitle}</p>
           )}
         </div>
         {features.length > 0 && (
           <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:col-span-5">
             {features.map((item, index) => (
               <div key={`${item.title}-${index}`} className="flex items-start gap-3">
-                <span className="mt-0.5 text-[#0f172a]">{featureIcons[index % featureIcons.length]}</span>
+                <span className="mt-0.5 text-ink">{featureIcons[index % featureIcons.length]}</span>
                 <div>
-                  <p className="text-[14px] font-semibold text-[#0f172a]">{item.title}</p>
-                  <p className="mt-0.5 text-[12px] text-[#94a3b8]">{item.sub}</p>
+                  <p className="text-[14px] font-semibold text-ink">{item.title}</p>
+                  <p className="mt-0.5 text-[12px] text-subtle">{item.sub}</p>
                 </div>
               </div>
             ))}
@@ -86,13 +86,13 @@ export function CarDetailInterior({ car }: { car: Car }) {
                   </div>
                   <div className="flex items-start justify-between gap-3 px-1 pt-3">
                     <div>
-                      <p className="text-[15px] font-semibold text-[#0f172a]">{item.title}</p>
-                      <p className="mt-0.5 text-[12px] text-[#94a3b8]">{item.sub}</p>
+                      <p className="text-[15px] font-semibold text-ink">{item.title}</p>
+                      <p className="mt-0.5 text-[12px] text-subtle">{item.sub}</p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setLightbox(item.src)}
-                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#e2e8f0] text-lg leading-none text-[#0f172a] hover:bg-[#f8fafc]"
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line text-lg leading-none text-ink hover:bg-white/5"
                       aria-label="Томруулах"
                     >
                       +
@@ -112,14 +112,14 @@ export function CarDetailInterior({ car }: { car: Car }) {
               <div className="relative aspect-[16/10] overflow-hidden rounded-[18px]">
                 <Image src={item.src} alt={item.title} fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />
               </div>
-              <p className="mt-3 text-[15px] font-semibold text-[#0f172a]">{item.title}</p>
-              <p className="mt-0.5 text-[12px] leading-5 text-[#94a3b8]">{item.sub}</p>
+              <p className="mt-3 text-[15px] font-semibold text-ink">{item.title}</p>
+              <p className="mt-0.5 text-[12px] leading-5 text-subtle">{item.sub}</p>
             </button>
           ))}
         </div>
       )}
 
-      <section className="relative overflow-hidden rounded-[28px] bg-[#070b12] px-7 py-10 text-white md:px-12 md:py-12">
+      <section className="relative overflow-hidden rounded-[28px] bg-surface px-7 py-10 text-white md:px-12 md:py-12">
         <div className="relative z-10 flex max-w-lg flex-col justify-center">
           <h3 className="text-[32px] font-bold leading-tight tracking-tight md:text-[36px]">
             {tabs.interior.title || shortName}

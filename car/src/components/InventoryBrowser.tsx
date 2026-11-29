@@ -43,12 +43,16 @@ export function InventoryBrowser() {
     });
   }, []);
 
-  useEffect(() => {
+  // Sync filters from the URL whenever the query string changes (adjusting state during render).
+  const paramsKey = params.toString();
+  const [syncedParams, setSyncedParams] = useState<string | null>(null);
+  if (paramsKey !== syncedParams) {
+    setSyncedParams(paramsKey);
     setSearchQuery(params.get("q") ?? "");
     setCurrentPage(1);
     const brand = params.get("brand");
     if (brand) setSelectedBrands([brand]);
-  }, [params]);
+  }
 
   // Toggle brand selection
   const toggleBrand = (brand: string) => {
@@ -183,7 +187,7 @@ export function InventoryBrowser() {
     <div className="w-full">
       {/* Category Icons Bar */}
       <div className="mb-10 w-full overflow-x-auto pb-2 scrollbar-none">
-        <div className="flex min-w-[780px] items-center justify-between rounded-xl bg-white p-2 shadow-sm border border-[#e2e8f0]">
+        <div className="flex min-w-[780px] items-center justify-between rounded-xl bg-surface p-2 shadow-sm border border-line">
           {categories.map((cat) => {
             const isActive = selectedCategory === cat.id;
             return (
@@ -195,8 +199,8 @@ export function InventoryBrowser() {
                 }}
                 className={`flex flex-1 flex-col items-center justify-center gap-1.5 rounded-lg py-3 px-2 text-center transition-all ${
                   isActive
-                    ? "bg-[#0c121d] text-white shadow-md"
-                    : "text-[#475569] hover:bg-[#f8fafc] hover:text-[#0c121d]"
+                    ? "bg-text text-bg shadow-md"
+                    : "text-mute hover:bg-white/5 hover:text-ink"
                 }`}
               >
                 {/* Icons */}
@@ -362,7 +366,7 @@ export function InventoryBrowser() {
                   setCurrentPage(1);
                 }}
                 placeholder="Машины нэр, брэнд..."
-                className="w-full rounded-lg border border-[#e2e8f0] bg-white py-2.5 pl-3.5 pr-9 text-[13px] text-ink placeholder-[#94a3b8] shadow-sm outline-none transition-all focus:border-[#0c121d] focus:ring-1 focus:ring-[#0c121d]"
+                className="w-full rounded-lg border border-line bg-surface py-2.5 pl-3.5 pr-9 text-[13px] text-ink placeholder-subtle shadow-sm outline-none transition-all focus:border-accent focus:ring-1 focus:ring-accent"
               />
               <svg
                 width="16"
@@ -373,7 +377,7 @@ export function InventoryBrowser() {
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94a3b8]"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-subtle"
               >
                 <circle cx="11" cy="11" r="8" />
                 <path d="m21 21-4.3-4.3" />
@@ -388,18 +392,18 @@ export function InventoryBrowser() {
               {brands.slice(0, showMoreBrands ? brands.length : 6).map((b) => (
                 <label
                   key={b.id || b.name}
-                  className="flex items-center justify-between text-[13px] text-[#334155] cursor-pointer hover:text-ink select-none"
+                  className="flex items-center justify-between text-[13px] text-text-2 cursor-pointer hover:text-ink select-none"
                 >
                   <div className="flex items-center gap-2.5">
                     <input
                       type="checkbox"
                       checked={selectedBrands.includes(b.name)}
                       onChange={() => toggleBrand(b.name)}
-                      className="h-4 w-4 rounded border-[#cbd5e1] text-[#0c121d] accent-[#0c121d] focus:ring-0"
+                      className="h-4 w-4 rounded border-border-strong text-ink accent-accent focus:ring-0"
                     />
                     <span>{b.name}</span>
                   </div>
-                  <span className="text-[12px] text-[#94a3b8]">
+                  <span className="text-[12px] text-subtle">
                     ({brandCounts[b.name] || 0})
                   </span>
                 </label>
@@ -410,7 +414,7 @@ export function InventoryBrowser() {
               <button
                 type="button"
                 onClick={() => setShowMoreBrands(!showMoreBrands)}
-                className="mt-3 flex items-center gap-1 text-[12px] font-semibold text-[#64748b] hover:text-ink"
+                className="mt-3 flex items-center gap-1 text-[12px] font-semibold text-mute hover:text-ink"
               >
                 <span>{showMoreBrands ? "Хураах" : "Бусад брэндүүд"}</span>
                 <svg
@@ -443,9 +447,9 @@ export function InventoryBrowser() {
                 setMaxPrice(Number(e.target.value));
                 setCurrentPage(1);
               }}
-              className="w-full accent-[#0c121d] h-1.5 bg-[#e2e8f0] rounded-lg appearance-none cursor-pointer"
+              className="w-full accent-accent h-1.5 bg-border rounded-lg appearance-none cursor-pointer"
             />
-            <div className="mt-2 flex items-center justify-between text-[11px] font-medium text-[#64748b]">
+            <div className="mt-2 flex items-center justify-between text-[11px] font-medium text-mute">
               <span>50,000,000</span>
               <span>{maxPrice >= 300000000 ? "300,000,000+" : maxPrice.toLocaleString()}</span>
             </div>
@@ -465,13 +469,13 @@ export function InventoryBrowser() {
               ].map((f) => (
                 <label
                   key={f.id}
-                  className="flex items-center gap-2.5 text-[13px] text-[#334155] cursor-pointer hover:text-ink select-none"
+                  className="flex items-center gap-2.5 text-[13px] text-text-2 cursor-pointer hover:text-ink select-none"
                 >
                   <input
                     type="checkbox"
                     checked={selectedFuels.includes(f.id)}
                     onChange={() => toggleFuel(f.id)}
-                    className="h-4 w-4 rounded border-[#cbd5e1] text-[#0c121d] accent-[#0c121d] focus:ring-0"
+                    className="h-4 w-4 rounded border-border-strong text-ink accent-accent focus:ring-0"
                   />
                   <span>{f.label}</span>
                 </label>
@@ -490,13 +494,13 @@ export function InventoryBrowser() {
               ].map((d) => (
                 <label
                   key={d.id}
-                  className="flex items-center gap-2.5 text-[13px] text-[#334155] cursor-pointer hover:text-ink select-none"
+                  className="flex items-center gap-2.5 text-[13px] text-text-2 cursor-pointer hover:text-ink select-none"
                 >
                   <input
                     type="checkbox"
                     checked={selectedDrivetrains.includes(d.id)}
                     onChange={() => toggleDrivetrain(d.id)}
-                    className="h-4 w-4 rounded border-[#cbd5e1] text-[#0c121d] accent-[#0c121d] focus:ring-0"
+                    className="h-4 w-4 rounded border-border-strong text-ink accent-accent focus:ring-0"
                   />
                   <span>{d.label}</span>
                 </label>
@@ -509,7 +513,7 @@ export function InventoryBrowser() {
             <button
               type="button"
               onClick={() => setCurrentPage(1)}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0c121d] py-3 text-[13px] font-bold text-white shadow-md transition-all hover:bg-[#1e293b] active:scale-[0.98]"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-text py-3 text-[13px] font-bold text-bg shadow-md transition-all hover:bg-white active:scale-[0.98]"
             >
               <span>Хайлт хийх</span>
               <svg
@@ -530,7 +534,7 @@ export function InventoryBrowser() {
             <button
               type="button"
               onClick={resetFilters}
-              className="text-center text-[12px] font-medium text-[#64748b] hover:text-ink underline transition-colors"
+              className="text-center text-[12px] font-medium text-mute hover:text-ink underline transition-colors"
             >
               Шүүлтүүрийг цэвэрлэх
             </button>
@@ -551,7 +555,7 @@ export function InventoryBrowser() {
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="appearance-none rounded-lg border border-[#e2e8f0] bg-white py-2 pl-3 pr-8 text-[13px] font-medium text-ink shadow-sm outline-none transition-colors hover:border-[#cbd5e1] cursor-pointer"
+                  className="appearance-none rounded-lg border border-line bg-surface py-2 pl-3 pr-8 text-[13px] font-medium text-ink shadow-sm outline-none transition-colors hover:border-border-strong cursor-pointer"
                 >
                   <option value="newest">Шинээр орсон</option>
                   <option value="price-asc">Үнэ: Багаас их</option>
@@ -565,22 +569,22 @@ export function InventoryBrowser() {
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2.5"
-                  className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748b]"
+                  className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-mute"
                 >
                   <path d="m6 9 6 6 6-6" />
                 </svg>
               </div>
 
               {/* View Switcher Icons */}
-              <div className="flex items-center rounded-lg border border-[#e2e8f0] bg-white p-0.5 shadow-sm">
+              <div className="flex items-center rounded-lg border border-line bg-surface p-0.5 shadow-sm">
                 <button
                   type="button"
                   onClick={() => setViewMode("grid")}
                   aria-label="Grid view"
                   className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
                     viewMode === "grid"
-                      ? "bg-[#0c121d] text-white"
-                      : "text-[#64748b] hover:text-ink"
+                      ? "bg-text text-bg"
+                      : "text-mute hover:text-ink"
                   }`}
                 >
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
@@ -596,8 +600,8 @@ export function InventoryBrowser() {
                   aria-label="List view"
                   className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
                     viewMode === "list"
-                      ? "bg-[#0c121d] text-white"
-                      : "text-[#64748b] hover:text-ink"
+                      ? "bg-text text-bg"
+                      : "text-mute hover:text-ink"
                   }`}
                 >
                   <svg
@@ -624,7 +628,7 @@ export function InventoryBrowser() {
 
           {/* Cars Grid / List */}
           {cars.length === 0 ? null : sortedCars.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#cbd5e1] bg-white py-16 px-6 text-center">
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border-strong bg-surface py-16 px-6 text-center">
               <svg
                 width="40"
                 height="40"
@@ -632,7 +636,7 @@ export function InventoryBrowser() {
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.5"
-                className="text-[#94a3b8] mb-3"
+                className="text-subtle mb-3"
               >
                 <circle cx="11" cy="11" r="8" />
                 <path d="m21 21-4.3-4.3" />
@@ -640,13 +644,13 @@ export function InventoryBrowser() {
               <h4 className="text-[16px] font-bold text-ink">
                 Тохирох машин олдсонгүй
               </h4>
-              <p className="mt-1 text-[13px] text-[#64748b] max-w-sm">
+              <p className="mt-1 text-[13px] text-mute max-w-sm">
                 Та шүүлтүүрийн утгаа өөрчлөх эсвэл цэвэрлээд дахин хайна уу.
               </p>
               <button
                 type="button"
                 onClick={resetFilters}
-                className="mt-4 rounded-lg bg-[#0c121d] px-4 py-2 text-[12px] font-semibold text-white transition-all hover:bg-[#1e293b]"
+                className="mt-4 rounded-lg bg-text px-4 py-2 text-[12px] font-semibold text-bg transition-all hover:bg-white"
               >
                 Шүүлтүүрийг цэвэрлэх
               </button>
@@ -667,7 +671,7 @@ export function InventoryBrowser() {
 
           {/* Pagination Controls */}
           {sortedCars.length > 0 && (
-            <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[#e2e8f0] pt-6">
+            <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
               {/* Page Buttons */}
               <div className="flex items-center gap-1.5">
                 {/* Previous */}
@@ -675,7 +679,7 @@ export function InventoryBrowser() {
                   type="button"
                   disabled={currentPage === 1}
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#e2e8f0] bg-white text-[13px] text-[#64748b] transition-colors hover:border-[#0c121d] hover:text-ink disabled:opacity-40 disabled:pointer-events-none"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface text-[13px] text-mute transition-colors hover:border-text hover:text-ink disabled:opacity-40 disabled:pointer-events-none"
                 >
                   ←
                 </button>
@@ -688,8 +692,8 @@ export function InventoryBrowser() {
                       onClick={() => setCurrentPage(pageNum)}
                       className={`flex h-9 min-w-[36px] px-3 items-center justify-center rounded-lg text-[13px] font-bold transition-all ${
                         currentPage === pageNum
-                          ? "bg-[#0c121d] text-white shadow-sm"
-                          : "border border-[#e2e8f0] bg-white text-[#64748b] hover:border-[#0c121d] hover:text-ink"
+                          ? "bg-text text-bg shadow-sm"
+                          : "border border-line bg-surface text-mute hover:border-text hover:text-ink"
                       }`}
                     >
                       {pageNum}
@@ -704,14 +708,14 @@ export function InventoryBrowser() {
                   onClick={() =>
                     setCurrentPage((p) => Math.min(totalPages, p + 1))
                   }
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#e2e8f0] bg-white text-[13px] text-[#64748b] transition-colors hover:border-[#0c121d] hover:text-ink disabled:opacity-40 disabled:pointer-events-none"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface text-[13px] text-mute transition-colors hover:border-text hover:text-ink disabled:opacity-40 disabled:pointer-events-none"
                 >
                   →
                 </button>
               </div>
 
               {/* Showing stats */}
-              <p className="text-[12px] font-medium text-[#64748b]">
+              <p className="text-[12px] font-medium text-mute">
                 Нийт {sortedCars.length} машинаас{" "}
                 {(currentPage - 1) * itemsPerPage + 1}-
                 {Math.min(currentPage * itemsPerPage, sortedCars.length)} харуулж

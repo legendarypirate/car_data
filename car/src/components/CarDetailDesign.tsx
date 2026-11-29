@@ -39,15 +39,15 @@ export function CarDetailDesign({ car }: { car: Car }) {
     <div className="space-y-12">
       <div className="grid items-end gap-8 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <h2 className="text-[42px] font-bold tracking-tight text-[#0f172a]">
+          <h2 className="text-[42px] font-bold tracking-tight text-ink">
             {tabs.design.title || "Дизайн"}
           </h2>
           {tabs.design.subtitle && (
-            <p className="mt-1 text-[18px] text-[#64748b]">{tabs.design.subtitle}</p>
+            <p className="mt-1 text-[18px] text-mute">{tabs.design.subtitle}</p>
           )}
         </div>
         {car.description && (
-          <p className="text-[14px] leading-7 text-[#64748b] lg:col-span-6 lg:text-right">
+          <p className="text-[14px] leading-7 text-mute lg:col-span-6 lg:text-right">
             {car.description}
           </p>
         )}
@@ -55,7 +55,7 @@ export function CarDetailDesign({ car }: { car: Car }) {
 
       {photos.length > 0 && (
         <div className="grid gap-4 lg:grid-cols-12">
-          <div className="relative min-h-[280px] overflow-hidden rounded-[22px] bg-[#eef2f6] lg:col-span-8 lg:min-h-[460px]">
+          <div className="relative min-h-[280px] overflow-hidden rounded-[22px] bg-surface-2 lg:col-span-8 lg:min-h-[460px]">
             <Image
               src={photos[0]}
               alt={car.name}
@@ -67,7 +67,7 @@ export function CarDetailDesign({ car }: { car: Car }) {
           {photos.length > 1 && (
             <div className="grid gap-4 lg:col-span-4">
               {photos.slice(1, 3).map((src) => (
-                <div key={src} className="relative min-h-[170px] overflow-hidden rounded-[22px] bg-[#eef2f6] lg:min-h-[222px]">
+                <div key={src} className="relative min-h-[170px] overflow-hidden rounded-[22px] bg-surface-2 lg:min-h-[222px]">
                   <Image src={src} alt={car.name} fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover" />
                 </div>
               ))}
@@ -77,14 +77,14 @@ export function CarDetailDesign({ car }: { car: Car }) {
       )}
 
       {features.length > 0 && (
-        <div className="grid gap-8 border-t border-[#eef2f6] pt-8 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-8 border-t border-line pt-8 sm:grid-cols-2 lg:grid-cols-5">
           {features.map((item, index) => (
             <div key={`${item.title}-${index}`} className="text-center sm:text-left">
-              <div className="mx-auto mb-3 text-[#0f172a] sm:mx-0">
+              <div className="mx-auto mb-3 text-ink sm:mx-0">
                 {featureIcons[index % featureIcons.length]}
               </div>
-              <p className="text-[14px] font-semibold text-[#0f172a]">{item.title}</p>
-              <p className="mt-1 text-[12px] leading-5 text-[#94a3b8]">{item.sub}</p>
+              <p className="text-[14px] font-semibold text-ink">{item.title}</p>
+              <p className="mt-1 text-[12px] leading-5 text-subtle">{item.sub}</p>
             </div>
           ))}
         </div>

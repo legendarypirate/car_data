@@ -83,9 +83,12 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
     return parts.join("\n");
   }, [isKhanBank, down, term, monthly, price]);
 
-  useEffect(() => {
-    if (loanSummary) setMessage((current) => current || loanSummary);
-  }, [loanSummary]);
+  // Prefill the message when the loan summary changes (adjusting state during render, not in an effect).
+  const [prefilledSummary, setPrefilledSummary] = useState("");
+  if (loanSummary && loanSummary !== prefilledSummary) {
+    setPrefilledSummary(loanSummary);
+    setMessage((current) => current || loanSummary);
+  }
 
   const toggleFaq = (id: number) => {
     setOpenFaq((prev) => (prev === id ? null : id));
@@ -139,7 +142,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
       {/* 3-Column Section */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Col 1: Contact Info */}
-        <div className="flex flex-col justify-between rounded-2xl bg-white p-6 shadow-sm border border-[#e2e8f0]">
+        <div className="flex flex-col justify-between rounded-2xl bg-surface p-6 shadow-sm border border-line">
           <div className="space-y-6">
             <h2 className="text-xl font-bold tracking-tight text-ink">
               Бидэнтэй холбогдох
@@ -147,7 +150,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
 
             {/* Phone */}
             <div className="flex items-start gap-4">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f1f5f9] text-ink">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink">
                 <svg
                   width="18"
                   height="18"
@@ -162,7 +165,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
                 </svg>
               </div>
               <div>
-                <p className="text-[12px] font-medium text-[#64748b]">Утас</p>
+                <p className="text-[12px] font-medium text-mute">Утас</p>
                 <a
                   href="tel:+97677778688"
                   className="mt-0.5 block text-[14px] font-bold text-ink hover:text-brand transition-colors"
@@ -180,7 +183,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
 
             {/* Email */}
             <div className="flex items-start gap-4">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f1f5f9] text-ink">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink">
                 <svg
                   width="18"
                   height="18"
@@ -196,7 +199,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
                 </svg>
               </div>
               <div>
-                <p className="text-[12px] font-medium text-[#64748b]">И-мэйл</p>
+                <p className="text-[12px] font-medium text-mute">И-мэйл</p>
                 <a
                   href="mailto:info@ndaauto.mn"
                   className="mt-0.5 block text-[14px] font-bold text-ink hover:text-brand transition-colors"
@@ -208,7 +211,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
 
             {/* Address */}
             <div className="flex items-start gap-4">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f1f5f9] text-ink">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink">
                 <svg
                   width="18"
                   height="18"
@@ -224,7 +227,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
                 </svg>
               </div>
               <div>
-                <p className="text-[12px] font-medium text-[#64748b]">Хаяг</p>
+                <p className="text-[12px] font-medium text-mute">Хаяг</p>
                 <p className="mt-0.5 text-[13px] font-semibold text-ink leading-snug">
                   Улаанбаатар хот, Хан-Уул дүүрэг
                   <br />
@@ -235,7 +238,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
 
             {/* Hours */}
             <div className="flex items-start gap-4">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f1f5f9] text-ink">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink">
                 <svg
                   width="18"
                   height="18"
@@ -251,7 +254,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
                 </svg>
               </div>
               <div>
-                <p className="text-[12px] font-medium text-[#64748b]">
+                <p className="text-[12px] font-medium text-mute">
                   Ажлын цаг
                 </p>
                 <p className="mt-0.5 text-[13px] font-semibold text-ink">
@@ -262,12 +265,12 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
           </div>
 
           {/* Social Icons Row */}
-          <div className="mt-8 pt-6 border-t border-[#f1f5f9]">
+          <div className="mt-8 pt-6 border-t border-line">
             <div className="flex items-center gap-3 text-ink">
               {/* Facebook */}
               <a
                 href="#"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f1f5f9] transition-all hover:bg-[#0c121d] hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 transition-all hover:bg-text hover:text-bg"
                 aria-label="Facebook"
               >
                 <svg
@@ -282,7 +285,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
               {/* Instagram */}
               <a
                 href="#"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f1f5f9] transition-all hover:bg-[#0c121d] hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 transition-all hover:bg-text hover:text-bg"
                 aria-label="Instagram"
               >
                 <svg
@@ -301,7 +304,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
               {/* YouTube */}
               <a
                 href="#"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f1f5f9] transition-all hover:bg-[#0c121d] hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 transition-all hover:bg-text hover:text-bg"
                 aria-label="YouTube"
               >
                 <svg
@@ -316,7 +319,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
               {/* TikTok */}
               <a
                 href="#"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f1f5f9] transition-all hover:bg-[#0c121d] hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 transition-all hover:bg-text hover:text-bg"
                 aria-label="TikTok"
               >
                 <svg
@@ -331,7 +334,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
               {/* WeChat */}
               <a
                 href="#"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f1f5f9] transition-all hover:bg-[#0c121d] hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 transition-all hover:bg-text hover:text-bg"
                 aria-label="WeChat"
               >
                 <svg
@@ -348,11 +351,11 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
         </div>
 
         {/* Col 2: Send a Message Form */}
-        <div className="rounded-2xl bg-white p-6 shadow-sm border border-[#e2e8f0]">
+        <div className="rounded-2xl bg-surface p-6 shadow-sm border border-line">
           <h2 className="text-xl font-bold tracking-tight text-ink">
             {isKhanBank ? "Хаан банкны зээл судлуулах" : "Бидэнд зурвас илгээх"}
           </h2>
-          <p className="mt-1 text-[13px] text-[#64748b]">
+          <p className="mt-1 text-[13px] text-mute">
             {isKhanBank
               ? "Мэдээллээ үлдээвэл NDA AUTO Хаан банкаар зээлийн боломжийг тань судалж, хариу мэдэгдэнэ."
               : "Доорх маягтыг бөглөж, бид тантай хамгийн түргэн хугацаанд холбогдох болно."}
@@ -400,7 +403,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
                   placeholder="Нэр *"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-lg border border-[#e2e8f0] bg-white px-3.5 py-2.5 text-[13px] text-ink placeholder-[#94a3b8] outline-none transition-all focus:border-[#0c121d] focus:ring-1 focus:ring-[#0c121d]"
+                  className="w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-[13px] text-ink placeholder-subtle outline-none transition-all focus:border-accent focus:ring-1 focus:ring-accent"
                 />
               </div>
 
@@ -412,7 +415,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
                   placeholder="Утасны дугаар *"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full rounded-lg border border-[#e2e8f0] bg-white px-3.5 py-2.5 text-[13px] text-ink placeholder-[#94a3b8] outline-none transition-all focus:border-[#0c121d] focus:ring-1 focus:ring-[#0c121d]"
+                  className="w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-[13px] text-ink placeholder-subtle outline-none transition-all focus:border-accent focus:ring-1 focus:ring-accent"
                 />
               </div>
 
@@ -423,7 +426,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
                   placeholder="И-мэйл"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-lg border border-[#e2e8f0] bg-white px-3.5 py-2.5 text-[13px] text-ink placeholder-[#94a3b8] outline-none transition-all focus:border-[#0c121d] focus:ring-1 focus:ring-[#0c121d]"
+                  className="w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-[13px] text-ink placeholder-subtle outline-none transition-all focus:border-accent focus:ring-1 focus:ring-accent"
                 />
               </div>
 
@@ -432,7 +435,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
                 <select
                   value={selectedCar}
                   onChange={(e) => setSelectedCar(e.target.value)}
-                  className="w-full appearance-none rounded-lg border border-[#e2e8f0] bg-white px-3.5 py-2.5 text-[13px] text-ink outline-none transition-all focus:border-[#0c121d] focus:ring-1 focus:ring-[#0c121d] cursor-pointer"
+                  className="w-full appearance-none rounded-lg border border-line bg-surface px-3.5 py-2.5 text-[13px] text-ink outline-none transition-all focus:border-accent focus:ring-1 focus:ring-accent cursor-pointer"
                 >
                   <option value="">Сонирхож буй машин</option>
                   {cars.map((car) => (
@@ -449,7 +452,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
-                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#94a3b8]"
+                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-subtle"
                 >
                   <path d="m6 9 6 6 6-6" />
                 </svg>
@@ -463,17 +466,17 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
                   placeholder="Зурвас *"
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="w-full rounded-lg border border-[#e2e8f0] bg-white px-3.5 py-2.5 text-[13px] text-ink placeholder-[#94a3b8] outline-none transition-all focus:border-[#0c121d] focus:ring-1 focus:ring-[#0c121d]"
+                  className="w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-[13px] text-ink placeholder-subtle outline-none transition-all focus:border-accent focus:ring-1 focus:ring-accent"
                 />
               </div>
 
               {/* Agreement checkbox */}
-              <label className="flex items-center gap-2 text-[11px] text-[#64748b] cursor-pointer select-none">
+              <label className="flex items-center gap-2 text-[11px] text-mute cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={agree}
                   onChange={(e) => setAgree(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-[#cbd5e1] text-[#0c121d] accent-[#0c121d]"
+                  className="h-3.5 w-3.5 rounded border-border-strong text-ink accent-accent"
                 />
                 <span>Би хувийн мэдээллийг боловсруулахыг зөвшөөрч байна.</span>
               </label>
@@ -486,7 +489,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
               <button
                 type="submit"
                 disabled={sending || !agree}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0c121d] py-3 text-[13px] font-bold text-white shadow-md transition-all hover:bg-[#1e293b] active:scale-[0.98] disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-text py-3 text-[13px] font-bold text-bg shadow-md transition-all hover:bg-white active:scale-[0.98] disabled:opacity-60"
               >
                 <span>{sending ? "Илгээж байна..." : isKhanBank ? "Зээл судлуулах" : "Илгээх"}</span>
                 <svg
@@ -510,9 +513,9 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
         {/* Col 3: Map & Showroom Visit */}
         <div className="flex flex-col gap-4">
           {/* Map Card */}
-          <div className="relative overflow-hidden rounded-2xl border border-[#e2e8f0] bg-white p-2 shadow-sm min-h-[220px]">
+          <div className="relative overflow-hidden rounded-2xl border border-line bg-surface p-2 shadow-sm min-h-[220px]">
             {/* Styled Map Canvas Visual */}
-            <div className="relative h-[210px] w-full overflow-hidden rounded-xl bg-[#e5eef7]">
+            <div className="relative h-[210px] w-full overflow-hidden rounded-xl bg-surface-2">
               {/* Map background svg illustration with roads and river */}
               <svg
                 viewBox="0 0 400 240"
@@ -590,9 +593,9 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
               </svg>
 
               {/* Showroom Map Pin Popup */}
-              <div className="absolute right-4 top-4 z-10 max-w-[200px] rounded-xl bg-white/95 p-3 shadow-md backdrop-blur-sm border border-[#e2e8f0]">
+              <div className="absolute right-4 top-4 z-10 max-w-[200px] rounded-xl bg-surface/95 p-3 shadow-md backdrop-blur-sm border border-line">
                 <div className="flex items-start gap-2">
-                  <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0c121d] text-white">
+                  <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-text text-bg">
                     <svg
                       width="10"
                       height="10"
@@ -609,7 +612,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
                     <h4 className="text-[11px] font-bold text-ink">
                       NDA AUTO Showroom
                     </h4>
-                    <p className="mt-0.5 text-[9px] text-[#64748b] leading-tight">
+                    <p className="mt-0.5 text-[9px] text-mute leading-tight">
                       Улаанбаатар хот, Хан-Уул дүүрэг Яармагийн авто худалдааны
                       төв
                     </p>
@@ -626,19 +629,19 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
               </div>
 
               {/* Map controls */}
-              <div className="absolute right-3 bottom-3 flex flex-col gap-1 rounded-lg bg-white p-0.5 shadow-sm border border-[#e2e8f0]">
+              <div className="absolute right-3 bottom-3 flex flex-col gap-1 rounded-lg bg-surface p-0.5 shadow-sm border border-line">
                 <button
                   type="button"
                   aria-label="Томруулах"
-                  className="flex h-5 w-5 items-center justify-center text-[12px] font-bold text-ink hover:bg-[#f1f5f9] rounded"
+                  className="flex h-5 w-5 items-center justify-center text-[12px] font-bold text-ink hover:bg-white/5 rounded"
                 >
                   +
                 </button>
-                <div className="h-[1px] bg-[#e2e8f0]" />
+                <div className="h-[1px] bg-border" />
                 <button
                   type="button"
                   aria-label="Жижигрүүлэх"
-                  className="flex h-5 w-5 items-center justify-center text-[12px] font-bold text-ink hover:bg-[#f1f5f9] rounded"
+                  className="flex h-5 w-5 items-center justify-center text-[12px] font-bold text-ink hover:bg-white/5 rounded"
                 >
                   -
                 </button>
@@ -647,7 +650,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
           </div>
 
           {/* Showroom Visit Promo Card */}
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0c121d] via-[#1a2332] to-[#243042] p-5 text-white shadow-sm">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-bg via-surface to-photo p-5 text-white shadow-sm">
             <div className="relative z-10 flex flex-col justify-between h-full">
               <div>
                 <h3 className="text-[16px] font-bold text-white tracking-tight">
@@ -722,7 +725,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
             return (
               <div
                 key={faq.id}
-                className="overflow-hidden rounded-xl border border-[#e2e8f0] bg-white transition-all shadow-sm"
+                className="overflow-hidden rounded-xl border border-line bg-surface transition-all shadow-sm"
               >
                 <button
                   type="button"
@@ -731,7 +734,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
                 >
                   <span>{faq.question}</span>
                   <span
-                    className={`ml-3 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#f1f5f9] text-[16px] text-[#64748b] transition-transform ${
+                    className={`ml-3 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[16px] text-mute transition-transform ${
                       isOpen ? "rotate-45" : ""
                     }`}
                   >
@@ -739,7 +742,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
                   </span>
                 </button>
                 {isOpen && (
-                  <div className="px-4 pb-4 pt-1 text-[13px] text-[#64748b] leading-relaxed border-t border-[#f1f5f9]">
+                  <div className="px-4 pb-4 pt-1 text-[13px] text-mute leading-relaxed border-t border-line">
                     {faq.answer}
                   </div>
                 )}

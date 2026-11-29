@@ -22,7 +22,7 @@ export function KhanBankLoanButton({
     variant === "light"
       ? "bg-white text-[#003da5] hover:bg-white/90"
       : variant === "dark"
-        ? "bg-[#0c121d] text-white hover:bg-[#1e293b]"
+        ? "bg-text text-bg hover:bg-white"
         : "bg-[#003da5] text-white hover:bg-[#00308a]";
 
   return (

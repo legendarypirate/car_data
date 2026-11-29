@@ -28,7 +28,7 @@ export default async function CarDetailPage(props: PageProps) {
     .slice(0, 4);
 
   return (
-    <main className="min-h-screen bg-white">
+    <main className="min-h-screen bg-bg">
       <CarDetailTabs car={car} similar={similar} />
     </main>
   );

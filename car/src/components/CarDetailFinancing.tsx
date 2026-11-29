@@ -38,19 +38,19 @@ export function CarDetailFinancing({
   }, [carPrice, downPaymentPercent, termMonths]);
 
   return (
-    <div className="rounded-2xl border border-[#e2e8f0] bg-white p-6 lg:p-8 shadow-sm">
+    <div className="rounded-2xl border border-line bg-surface p-6 lg:p-8 shadow-sm">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 className="text-xl font-bold tracking-tight text-ink">
             {carName} — Санхүүжилтийн тооцоолуур
           </h3>
-          <p className="mt-1 text-[13px] text-[#64748b]">
+          <p className="mt-1 text-[13px] text-mute">
             Урьдчилгаа болон хугацааг тохируулан сарын төлбөрөө урьдчилан
             тооцоолоорой.
           </p>
         </div>
         <div className="text-right">
-          <span className="text-[12px] text-[#64748b] block">Нийт үнэ</span>
+          <span className="text-[12px] text-mute block">Нийт үнэ</span>
           <span className="text-xl font-extrabold text-ink font-mono">
             {formatPrice(carPrice)}
           </span>
@@ -75,9 +75,9 @@ export function CarDetailFinancing({
               step="5"
               value={downPaymentPercent}
               onChange={(e) => setDownPaymentPercent(Number(e.target.value))}
-              className="w-full accent-[#0c121d] h-2 bg-[#e2e8f0] rounded-lg appearance-none cursor-pointer"
+              className="w-full accent-accent h-2 bg-border rounded-lg appearance-none cursor-pointer"
             />
-            <div className="mt-1 flex items-center justify-between text-[11px] text-[#94a3b8]">
+            <div className="mt-1 flex items-center justify-between text-[11px] text-subtle">
               <span>10% (хамгийн бага)</span>
               <span>70%</span>
             </div>
@@ -96,8 +96,8 @@ export function CarDetailFinancing({
                   onClick={() => setTermMonths(m)}
                   className={`rounded-lg py-2 text-[12px] font-bold transition-all ${
                     termMonths === m
-                      ? "bg-[#0c121d] text-white shadow-sm"
-                      : "border border-[#e2e8f0] bg-white text-[#475569] hover:border-[#0c121d] hover:text-ink"
+                      ? "bg-text text-bg shadow-sm"
+                      : "border border-line bg-surface text-mute hover:border-text hover:text-ink"
                   }`}
                 >
                   {m} сар
@@ -108,7 +108,7 @@ export function CarDetailFinancing({
         </div>
 
         {/* Output Box */}
-        <div className="rounded-2xl bg-[#0c121d] p-6 text-white shadow-md lg:col-span-5 flex flex-col justify-between">
+        <div className="rounded-2xl bg-surface p-6 text-white shadow-md lg:col-span-5 flex flex-col justify-between">
           <div>
             <span className="text-[11px] font-semibold text-white/70 uppercase tracking-wider">
               Сарын төлбөр (ойролцоогоор)

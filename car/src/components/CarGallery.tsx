@@ -28,7 +28,7 @@ export function CarGallery({
   return (
     <div className="flex flex-col gap-3">
       {/* Main Image Container */}
-      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#0c121d] shadow-md border border-[#e2e8f0]">
+      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-photo shadow-md border border-line">
         {badge && (
           <div className="absolute left-4 top-4 z-10">
             <span
@@ -64,7 +64,7 @@ export function CarGallery({
               onClick={() => setActive(index)}
               className={`relative aspect-[16/10] overflow-hidden rounded-xl border-2 transition-all ${
                 index === active
-                  ? "border-[#0c121d] ring-2 ring-[#0c121d]/20 shadow-sm scale-[1.02]"
+                  ? "border-text ring-2 ring-accent/20 shadow-sm scale-[1.02]"
                   : "border-transparent opacity-70 hover:opacity-100"
               }`}
             >

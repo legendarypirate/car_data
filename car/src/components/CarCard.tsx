@@ -18,10 +18,10 @@ export function CarCard({ car }: { car: Car }) {
   return (
     <Link
       href={carHref(car)}
-      className="group flex flex-col overflow-hidden rounded-2xl bg-white border border-[#e2e8f0] shadow-[0_2px_12px_rgba(0,0,0,0.03)] transition-all duration-300 hover:shadow-[0_12px_32px_rgba(0,0,0,0.08)] hover:-translate-y-1"
+      className="group flex flex-col overflow-hidden rounded-2xl bg-surface border border-line shadow-[0_2px_12px_rgba(0,0,0,0.03)] transition-all duration-300 hover:shadow-[0_12px_32px_rgba(0,0,0,0.08)] hover:-translate-y-1"
     >
       {/* Image Area */}
-      <div className="relative aspect-[16/11] w-full overflow-hidden bg-[#f1f5f9]">
+      <div className="relative aspect-[16/11] w-full overflow-hidden bg-surface-2">
         {/* Badge */}
         {car.badge && (
           <div className="absolute left-3 top-3 z-10">
@@ -53,13 +53,13 @@ export function CarCard({ car }: { car: Car }) {
             <h3 className="mt-1 text-[15px] font-bold tracking-tight text-ink leading-snug">
               {car.name}
             </h3>
-            <p className="text-[12px] text-[#64748b] leading-relaxed mt-0.5">
+            <p className="text-[12px] text-mute leading-relaxed mt-0.5">
               {car.bodyLabel || (car.fuelType === "EV" ? "Цэвэр цахилгаан" : "Хайбрид") + " " + car.type}
             </p>
           </div>
 
           {/* Arrow Button */}
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0c121d] text-white transition-transform group-hover:translate-x-0.5 group-hover:bg-[#1e293b]">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-text text-bg transition-transform group-hover:translate-x-0.5 group-hover:bg-white">
             <svg
               width="12"
               height="12"
@@ -79,11 +79,11 @@ export function CarCard({ car }: { car: Car }) {
         {/* Price */}
         <div className="mt-2 text-[15px] font-extrabold text-ink tracking-tight">
           {formatPrice(car.price)}
-          <span className="ml-1 text-[12px] font-normal text-[#64748b]"> - ээс</span>
+          <span className="ml-1 text-[12px] font-normal text-mute"> - ээс</span>
         </div>
 
         {/* Specs Row */}
-        <div className="mt-3 pt-2.5 border-t border-[#f1f5f9] flex items-center justify-between text-[11px] text-[#64748b]">
+        <div className="mt-3 pt-2.5 border-t border-line flex items-center justify-between text-[11px] text-mute">
           {/* Range */}
           <div className="flex items-center gap-1.5 font-medium">
             <svg
@@ -95,7 +95,7 @@ export function CarCard({ car }: { car: Car }) {
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="text-[#94a3b8]"
+              className="text-subtle"
             >
               <rect width="16" height="10" x="2" y="7" rx="2" ry="2" />
               <line x1="22" x2="22" y1="11" y2="13" />
@@ -115,7 +115,7 @@ export function CarCard({ car }: { car: Car }) {
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="text-[#94a3b8]"
+              className="text-subtle"
             >
               <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
             </svg>

@@ -75,12 +75,12 @@ function Section({
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <Link
                   href={text(section, "primaryHref") || "/inventory"}
-                  className="inline-flex h-12 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-6 text-[14px] font-semibold text-white backdrop-blur-sm transition-all hover:bg-white/20"
+                  className="btn btn-primary"
                 >
                   {text(section, "primaryLabel")}
                 </Link>
                 {text(section, "secondaryLabel") && (
-                  <Link href={text(section, "secondaryHref") || "/about"} className="text-[14px] text-white/70 hover:text-white">
+                  <Link href={text(section, "secondaryHref") || "/about"} className="btn btn-ghost">
                     {text(section, "secondaryLabel")}
                   </Link>
                 )}
@@ -105,7 +105,7 @@ function Section({
   if (section.type === "features") {
     const items = (section.items as { title: string; desc: string }[]) || [];
     return (
-      <section className="border-b border-line bg-white">
+      <section className="border-b border-line bg-bg">
         <div className="mx-auto max-w-[1280px] px-6">
           <div className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-line">
             {items.map((item) => (
@@ -138,7 +138,7 @@ function Section({
             </div>
             <Link
               href={text(section, "ctaHref") || "/inventory"}
-              className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-line bg-white px-4 py-2.5 text-[13px] font-medium text-ink hover:border-brand hover:text-brand"
+              className="btn btn-ghost hidden sm:inline-flex"
             >
               {text(section, "ctaLabel")}
             </Link>
@@ -157,7 +157,7 @@ function Section({
     const names = brands.map((brand) => brand.name);
     if (!names.length) return null;
     return (
-      <section className="border-y border-line bg-white">
+      <section className="border-y border-line bg-bg">
         <div className="mx-auto max-w-[1280px] px-6 py-10">
           <p className="text-[11px] font-semibold tracking-[0.15em] text-mute uppercase mb-6">
             {text(section, "eyebrow")}
@@ -189,13 +189,13 @@ function Section({
                 <p className="mt-3 text-[14px] text-white/60 whitespace-pre-line">{text(section, "leftText")}</p>
                 <Link
                   href={text(section, "leftHref") || "/about"}
-                  className="mt-5 inline-flex h-11 items-center rounded-xl border border-white/20 bg-white/10 px-5 text-[13px] font-semibold"
+                  className="btn btn-ghost mt-5"
                 >
                   {text(section, "leftLabel")}
                 </Link>
               </div>
             </div>
-            <div className="rounded-2xl bg-dark p-8 lg:p-10 flex flex-col justify-between text-white">
+            <div className="rounded-2xl border border-line bg-surface p-8 lg:p-10 flex flex-col justify-between text-white">
               <div>
                 <p className="text-[11px] font-semibold tracking-[0.15em] text-white/40 uppercase">
                   {text(section, "rightEyebrow")}
@@ -213,7 +213,7 @@ function Section({
               </div>
               <Link
                 href={text(section, "rightHref") || "/contact"}
-                className="mt-6 inline-flex h-11 items-center rounded-xl bg-white px-6 text-[13px] font-semibold text-dark self-start"
+                className="btn btn-primary mt-6 self-start"
               >
                 {text(section, "rightLabel")}
               </Link>
@@ -229,7 +229,7 @@ function Section({
     const cinema = text(section, "variant") === "cinema";
     return (
       <section
-        className={`relative overflow-hidden bg-[#0c121d] text-white ${
+        className={`relative overflow-hidden bg-bg text-white ${
           cinema ? "min-h-[440px] py-24 md:min-h-[560px] md:py-32" : "py-12 md:py-16"
         }`}
       >
@@ -242,8 +242,8 @@ function Section({
             sizes="100vw"
             className={`object-cover ${cinema ? "opacity-55" : "opacity-40"}`}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0c121d] via-[#0c121d]/80 to-[#0c121d]/25" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0c121d] via-transparent to-[#0c121d]/20" />
+          <div className="absolute inset-0 bg-gradient-to-r from-bg via-bg/80 to-bg/25" />
+          <div className="absolute inset-0 bg-gradient-to-t from-bg via-transparent to-bg/20" />
         </div>
         <div className="relative z-10 mx-auto flex max-w-[1400px] flex-col items-start justify-between gap-8 px-6 md:flex-row md:items-center">
           <div className="max-w-2xl">
@@ -280,7 +280,7 @@ function Section({
     const items = (section.items as { value: string; label: string; icon?: string }[]) || [];
     if (text(section, "variant") === "dark") {
       return (
-        <section className="bg-[#0c121d] text-white">
+        <section className="border-y border-line bg-surface-2 text-white">
           <div className="mx-auto grid max-w-[1400px] grid-cols-2 gap-8 px-6 py-10 lg:grid-cols-4 lg:py-12">
             {items.map((item) => (
               <div key={item.label} className="flex items-center gap-4">
@@ -298,7 +298,7 @@ function Section({
       );
     }
     return (
-      <section className="bg-white">
+      <section className="bg-bg">
         <div className="mx-auto grid max-w-[1280px] grid-cols-2 gap-4 px-6 py-12 lg:grid-cols-4">
           {items.map((item) => (
             <div key={item.label} className="rounded-2xl bg-canvas p-6 text-center">
@@ -313,7 +313,7 @@ function Section({
 
   if (section.type === "storySplit") {
     return (
-      <section className="bg-white">
+      <section className="bg-bg">
         <div className="mx-auto grid max-w-[1400px] items-center gap-10 px-6 py-16 lg:grid-cols-2 lg:gap-16 lg:py-24">
           <div className="relative min-h-[320px] overflow-hidden rounded-2xl md:min-h-[440px]">
             <Image
@@ -356,7 +356,7 @@ function Section({
   if (section.type === "valueGrid") {
     const items = (section.items as { icon?: string; title: string; desc: string }[]) || [];
     return (
-      <section id="values" className="bg-white">
+      <section id="values" className="bg-bg">
         <div className="mx-auto max-w-[1400px] px-6 py-8 pb-20">
           <p className="text-[11px] font-semibold tracking-[0.22em] text-mute uppercase">
             {text(section, "eyebrow")}
@@ -380,7 +380,7 @@ function Section({
   if (section.type === "timeline") {
     const items = (section.items as { year: string; text: string }[]) || [];
     return (
-      <section className="border-y border-line bg-white">
+      <section className="border-y border-line bg-bg">
         <div className="mx-auto max-w-[1400px] px-6 py-16">
           <p className="text-[11px] font-semibold tracking-[0.22em] text-mute uppercase">
             {text(section, "eyebrow")}
@@ -405,7 +405,7 @@ function Section({
   if (section.type === "team") {
     const photos = (section.photos as { src: string; alt?: string }[]) || [];
     return (
-      <section className="bg-white">
+      <section className="bg-bg">
         <div className="mx-auto grid max-w-[1400px] items-center gap-12 px-6 py-16 lg:grid-cols-[0.9fr_1.1fr] lg:py-24">
           <div>
             <p className="text-[11px] font-semibold tracking-[0.22em] text-mute uppercase">
@@ -417,7 +417,7 @@ function Section({
             <p className="mt-5 max-w-md text-[15px] leading-8 text-mute">{text(section, "body")}</p>
             <Link
               href={text(section, "ctaHref") || "/contact"}
-              className="mt-8 inline-flex h-12 items-center rounded-xl bg-[#0c121d] px-6 text-[14px] font-semibold text-white transition hover:bg-black"
+              className="btn btn-primary mt-8"
             >
               {text(section, "ctaLabel") || "Холбоо барих"}
             </Link>
@@ -458,7 +458,7 @@ function Section({
 
   if (section.type === "richText") {
     return (
-      <section className="bg-white">
+      <section className="bg-bg">
         <div className="mx-auto max-w-[800px] px-6 py-16">
           <h2 className="text-3xl font-bold text-ink">{text(section, "heading")}</h2>
           <p className="mt-5 text-[15px] leading-8 text-mute whitespace-pre-line">{text(section, "body")}</p>
@@ -473,7 +473,7 @@ function Section({
       <section className="bg-canvas">
         <div className="mx-auto grid max-w-[1400px] gap-4 px-6 py-12 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((item) => (
-            <div key={item.title} className="rounded-2xl bg-white p-5 shadow-sm">
+            <div key={item.title} className="rounded-2xl border border-line bg-surface p-5">
               <p className="font-semibold text-ink">{item.title}</p>
               <p className="mt-2 text-sm text-mute">{item.desc}</p>
             </div>
@@ -492,11 +492,11 @@ function Section({
     }));
     if (!items.length) return null;
     return (
-      <section className="bg-[#f8fafc]">
+      <section className="bg-surface-2">
         <div className="mx-auto grid max-w-[1400px] gap-5 px-6 py-10 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => (
-            <Link key={item.name} href={item.href} className="overflow-hidden rounded-2xl bg-white shadow-sm">
-              <div className="relative aspect-[16/9]">
+            <Link key={item.name} href={item.href} className="overflow-hidden rounded-2xl border border-line bg-surface transition-colors hover:border-border-strong">
+              <div className="relative aspect-[16/9] bg-photo">
                 <Image src={item.image} alt={item.name} fill className="object-cover" />
               </div>
               <div className="p-4">
@@ -514,7 +514,7 @@ function Section({
     const widget = text(section, "widget");
     if (widget === "inventory") {
       return (
-        <section className="mx-auto w-full max-w-[1400px] px-6 py-8 bg-[#f8fafc]">
+        <section className="mx-auto w-full max-w-[1400px] px-6 py-8">
           <Suspense fallback={<div className="py-20 text-center text-sm text-mute">Уншиж байна...</div>}>
             <InventoryBrowser />
           </Suspense>
@@ -523,7 +523,7 @@ function Section({
     }
     if (widget === "contact") {
       return (
-        <section className="mx-auto w-full max-w-[1400px] px-6 py-10 bg-[#f8fafc]">
+        <section className="mx-auto w-full max-w-[1400px] px-6 py-10">
           <Suspense fallback={<div className="py-20 text-center text-sm text-mute">Уншиж байна...</div>}>
             <ContactSection defaultCar={defaultCar} />
           </Suspense>
@@ -532,7 +532,7 @@ function Section({
     }
     if (widget === "financing") {
       return (
-        <section className="bg-[#f8fafc]">
+        <section className="bg-surface-2">
           <div className="mx-auto w-full max-w-[1400px] px-6 py-12">
             <FinancingSection />
           </div>

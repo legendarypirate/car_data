@@ -1,19 +1,46 @@
 @import "tailwindcss";
 
 :root {
-  --brand: #1a6bff;
-  --brand-dark: #0052d9;
-  --accent: #f5770b;
-  --ink: #1a1a2e;
-  --mute: #6b7280;
-  --line: #e6ebf1;
-  --canvas: #f7f8fa;
-  --dark: #0a0f1a;
-  --dark-card: #111827;
-  --dark-muted: #9ca3af;
+  /* Dark premium palette */
+  --bg: #0b0c0e;
+  --surface: #131518;
+  --surface-2: #0f1113;
+  --photo: #15171b;
+  --border: #1f2226;
+  --border-strong: #3a3f47;
+  --border-ghost: #4a4e55;
+  --text: #f5f5f4;
+  --text-2: #d6d3d1;
+  --muted: #a8a29e;
+  --subtle: #8a8580;
+  --accent: #5fd4c4;
+  --header-h: 96px;
+  --ease-premium: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Legacy names used across components, mapped onto the dark palette */
+  --brand: var(--accent);
+  --brand-dark: #3fb8a7;
+  --ink: var(--text);
+  --mute: var(--muted);
+  --line: var(--border);
+  --canvas: var(--surface-2);
+  --dark: var(--bg);
+  --dark-card: var(--surface);
+  --dark-muted: var(--subtle);
 }
 
 @theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-photo: var(--photo);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+
   --color-brand: var(--brand);
   --color-brand-dark: var(--brand-dark);
   --color-accent: var(--accent);
@@ -25,11 +52,76 @@
   --color-dark-card: var(--dark-card);
   --color-dark-muted: var(--dark-muted);
   --font-sans: var(--font-exo);
+  --font-display: var(--font-montserrat);
 
   --animate-fade-in: fadeIn 0.6s ease-out both;
   --animate-slide-up: slideUp 0.7s ease-out both;
   --animate-slide-right: slideRight 0.6s ease-out both;
   --animate-scale-in: scaleIn 0.5s ease-out both;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .font-display {
+    font-family: var(--font-montserrat), var(--font-exo), sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  input,
+  select,
+  textarea {
+    color-scheme: dark;
+  }
+}
+
+/* Buttons: pill, 48px min, light primary + ghost outline */
+@utility btn {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  padding-inline: 1.5rem;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    transform 150ms var(--ease-premium);
+  &:active {
+    transform: scale(0.97);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@utility btn-primary {
+  background-color: var(--text);
+  color: var(--bg);
+  &:hover {
+    background-color: #ffffff;
+  }
+}
+
+@utility btn-ghost {
+  background-color: transparent;
+  border-color: var(--border-ghost);
+  color: var(--text);
+  &:hover {
+    border-color: var(--text);
+  }
 }
 
 @keyframes fadeIn {
@@ -57,28 +149,68 @@
   to { transform: rotate(360deg); }
 }
 
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .radar-sweep {
   background: conic-gradient(
     from 0deg,
     transparent 0deg,
-    rgba(56, 189, 248, 0.22) 50deg,
+    rgba(95, 212, 196, 0.22) 50deg,
     transparent 95deg
   );
   animation: radarSweep 5s linear infinite;
 }
 
+/* Route transition (src/app/template.tsx) */
+.page-enter {
+  /* backwards fill: no transform remains afterwards, so position:fixed children keep working */
+  animation: pageEnter 700ms var(--ease-premium) backwards;
+}
+
+/* Scroll reveal (src/components/Reveal.tsx) */
+.reveal {
+  opacity: 0;
+  transform: translateY(36px);
+  transition:
+    opacity 700ms var(--ease-premium),
+    transform 700ms var(--ease-premium);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Lenis (src/components/SmoothScroll.tsx). No html{scroll-behavior:smooth}: it fights Lenis. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
 html {
-  scroll-behavior: smooth;
+  scroll-padding-top: var(--header-h);
 }
 
 body {
-  background: #fff;
-  color: var(--ink);
+  background: var(--bg);
+  color: var(--text);
 }
 
 ::selection {
-  color: #fff;
-  background: var(--brand);
+  color: var(--bg);
+  background: var(--accent);
 }
 
 /* Custom scrollbar */
@@ -86,12 +218,37 @@ body {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--canvas);
+  background: var(--bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: #c1c7d0;
+  background: var(--border-strong);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #a0a8b4;
+  background: var(--subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .page-enter {
+    animation: none;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .btn:active {
+    transform: none;
+  }
 }

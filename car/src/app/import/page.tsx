@@ -82,7 +82,7 @@ export default function ImportPage() {
         ].map(([title, copy]) => (
           <article
             key={title}
-            className="rounded-xl border border-line bg-white p-5"
+            className="rounded-xl border border-line bg-surface p-5"
           >
             <h3 className="text-lg font-semibold">{title}</h3>
             <p className="mt-2 text-sm leading-7 text-mute">{copy}</p>
@@ -93,7 +93,7 @@ export default function ImportPage() {
       <div className="mt-10 flex flex-wrap gap-3">
         <Link
           href="/inventory"
-          className="inline-flex h-11 items-center rounded-lg bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-dark"
+          className="btn btn-primary"
         >
           See what is here
         </Link>

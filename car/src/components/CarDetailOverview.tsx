@@ -90,14 +90,14 @@ export function CarDetailOverview({
     <div className="space-y-12">
       <div className="grid items-end gap-8 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#94a3b8]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-subtle">
             OVERVIEW
           </p>
-          <h2 className="mt-2 text-[36px] font-bold leading-[1.15] tracking-tight text-[#0f172a] md:text-[42px]">
+          <h2 className="mt-2 text-[36px] font-bold leading-[1.15] tracking-tight text-ink md:text-[42px]">
             {tabs.overview.heading || tabs.overview.title}
           </h2>
         </div>
-        <p className="lg:col-span-6 text-[15px] leading-7 text-[#64748b] lg:text-right">
+        <p className="lg:col-span-6 text-[15px] leading-7 text-mute lg:text-right">
           {car.description} {statusCopy[car.status].detail(car)}. Үнэд тээвэр,
           гааль, НӨАТ, бэлтгэл ажил багтсан.
         </p>
@@ -107,17 +107,17 @@ export function CarDetailOverview({
         {stats.map((item) => (
           <div
             key={item.label}
-            className="rounded-[22px] border border-[#eef2f6] bg-white px-5 py-6 shadow-[0_8px_24px_rgba(15,23,42,0.04)]"
+            className="rounded-[22px] border border-line bg-surface px-5 py-6 shadow-[0_8px_24px_rgba(15,23,42,0.04)]"
           >
-            <p className="text-[28px] font-bold tracking-tight text-[#0f172a]">
+            <p className="text-[28px] font-bold tracking-tight text-ink">
               {item.value}
             </p>
-            <p className="mt-1 text-[12px] text-[#94a3b8]">{item.label}</p>
+            <p className="mt-1 text-[12px] text-subtle">{item.label}</p>
           </div>
         ))}
       </div>
 
-      <div className="relative overflow-hidden rounded-[28px] bg-[#0b1220]">
+      <div className="relative overflow-hidden rounded-[28px] bg-photo">
         <div className="relative min-h-[280px] md:min-h-[420px]">
           <Image
             src={car.image}
@@ -126,7 +126,7 @@ export function CarDetailOverview({
             sizes="100vw"
             className="object-cover object-[70%_center]"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#070b12] via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-bg via-transparent to-transparent" />
           <div className="absolute bottom-6 left-6 right-6 flex flex-wrap items-end justify-between gap-4 text-white">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/55">
@@ -155,7 +155,7 @@ export function CarDetailOverview({
                 key={item.tab}
                 type="button"
                 onClick={() => onOpenTab(item.tab)}
-                className="group overflow-hidden rounded-[22px] border border-[#eef2f6] bg-white text-left shadow-[0_8px_24px_rgba(15,23,42,0.04)]"
+                className="group overflow-hidden rounded-[22px] border border-line bg-surface text-left shadow-[0_8px_24px_rgba(15,23,42,0.04)]"
               >
                 <div className="relative aspect-[16/10] overflow-hidden">
                   <Image
@@ -167,14 +167,14 @@ export function CarDetailOverview({
                   />
                 </div>
                 <div className="p-5">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#94a3b8]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-subtle">
                     {item.kicker}
                   </p>
-                  <h3 className="mt-1 text-[18px] font-semibold text-[#0f172a]">
+                  <h3 className="mt-1 text-[18px] font-semibold text-ink">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-[13px] leading-6 text-[#64748b]">{item.copy}</p>
-                  <p className="mt-4 text-[13px] font-semibold text-[#0f172a]">
+                  <p className="mt-2 text-[13px] leading-6 text-mute">{item.copy}</p>
+                  <p className="mt-4 text-[13px] font-semibold text-ink">
                     Дэлгэрэнгүй →
                   </p>
                 </div>
@@ -183,22 +183,22 @@ export function CarDetailOverview({
           </div>
         )}
 
-      <div className="rounded-[28px] border border-[#eef2f6] bg-white p-7 shadow-[0_8px_24px_rgba(15,23,42,0.04)]">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#94a3b8]">
+      <div className="rounded-[28px] border border-line bg-surface p-7 shadow-[0_8px_24px_rgba(15,23,42,0.04)]">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-subtle">
           HIGHLIGHTS
         </p>
-        <h3 className="mt-2 text-[26px] font-bold tracking-tight text-[#0f172a]">
+        <h3 className="mt-2 text-[26px] font-bold tracking-tight text-ink">
           Яагаад энэ машиныг сонгох вэ
         </h3>
         <ul className="mt-6 space-y-4">
           {car.highlights.map((item) => (
-            <li key={item} className="flex items-start gap-3 text-[15px] text-[#0f172a]">
-              <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0f172a]" />
+            <li key={item} className="flex items-start gap-3 text-[15px] text-ink">
+              <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-ink" />
               {item}
             </li>
           ))}
-          <li className="flex items-start gap-3 text-[15px] text-[#0f172a]">
-            <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0f172a]" />
+          <li className="flex items-start gap-3 text-[15px] text-ink">
+            <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-ink" />
             {car.seats} суудал · {car.drivetrain} · {car.color}
           </li>
         </ul>
@@ -210,15 +210,15 @@ export function CarDetailOverview({
         carSlug={car.slug}
       />
 
-      <section className="grid gap-8 rounded-[28px] border border-[#eef2f6] bg-white p-7 shadow-[0_8px_24px_rgba(15,23,42,0.04)] lg:grid-cols-12 lg:p-8">
+      <section className="grid gap-8 rounded-[28px] border border-line bg-surface p-7 shadow-[0_8px_24px_rgba(15,23,42,0.04)] lg:grid-cols-12 lg:p-8">
         <div className="lg:col-span-5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#94a3b8]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-subtle">
             CONTACT
           </p>
-          <h3 className="mt-2 text-[26px] font-bold tracking-tight text-[#0f172a]">
+          <h3 className="mt-2 text-[26px] font-bold tracking-tight text-ink">
             {shortName}-ийг шууд захиалах
           </h3>
-          <p className="mt-3 text-[14px] leading-7 text-[#64748b]">
+          <p className="mt-3 text-[14px] leading-7 text-mute">
             Мэдээллээ үлдээснээр NDA AUTO-ийн зөвлөх холбогдож, хүргэлт болон
             санхүүжилтийг тохируулна.
           </p>
@@ -230,7 +230,7 @@ export function CarDetailOverview({
 
       <section className="relative overflow-hidden rounded-[28px] px-7 py-12 text-white md:px-12 md:py-16">
         <Image src="/cta-scenic.jpg" alt="" fill sizes="100vw" className="object-cover" />
-        <div className="absolute inset-0 bg-[#0b1220]/55" />
+        <div className="absolute inset-0 bg-bg/55" />
         <div className="relative z-10 flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
           <div>
             <h3 className="max-w-lg text-[32px] font-bold leading-tight tracking-tight md:text-[36px]">

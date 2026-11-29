@@ -52,8 +52,8 @@ export function CarDetailTabs({ car, similar }: { car: Car; similar: Car[] }) {
   const shortName = car.name.replace(new RegExp(`^${car.brand}\\s+`, "i"), "");
 
   return (
-    <div className="w-full bg-white">
-      <section className="relative overflow-hidden bg-[#0b1220] text-white">
+    <div className="w-full bg-bg">
+      <section className="relative overflow-hidden bg-surface text-white">
         <div className="absolute inset-0 z-0">
           <Image
             src={currentTab === "interior" ? interiorHero : car.image}
@@ -71,7 +71,7 @@ export function CarDetailTabs({ car, similar }: { car: Car; similar: Car[] }) {
             className={
               currentTab === "interior"
                 ? "absolute inset-0 bg-gradient-to-r from-black/70 via-black/35 to-black/20"
-                : "absolute inset-0 bg-gradient-to-r from-[#0b1220] via-[#0b1220]/78 to-[#0b1220]/10"
+                : "absolute inset-0 bg-gradient-to-r from-bg via-bg/78 to-bg/10"
             }
           />
         </div>
@@ -142,7 +142,7 @@ export function CarDetailTabs({ car, similar }: { car: Car; similar: Car[] }) {
         </div>
       </section>
 
-      <div className="sticky top-[72px] z-30 border-b border-[#e8edf3] bg-white/95 backdrop-blur-md">
+      <div className="sticky top-[72px] z-30 border-b border-line bg-bg/86 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 overflow-x-auto px-6 py-3">
           <div className="flex min-w-max items-center gap-1">
             {tabs.map((tab) => {
@@ -153,8 +153,8 @@ export function CarDetailTabs({ car, similar }: { car: Car; similar: Car[] }) {
                   onClick={() => setActiveTab(tab.id as TabKey)}
                   className={`relative rounded-lg px-4 py-2 text-[14px] transition-colors ${
                     isActive
-                      ? "bg-[#0b1220] font-semibold text-white"
-                      : "text-[#64748b] hover:text-[#0f172a]"
+                      ? "bg-text font-semibold text-bg"
+                      : "text-mute hover:text-ink"
                   }`}
                 >
                   {tab.label}
@@ -196,13 +196,13 @@ export function CarDetailTabs({ car, similar }: { car: Car; similar: Car[] }) {
               <h3 className="text-2xl font-bold tracking-tight text-ink">
                 {tabConfig.gallery.title}
               </h3>
-              <p className="mt-1 text-[13px] text-[#64748b]">
+              <p className="mt-1 text-[13px] text-mute">
                 {tabConfig.gallery.subtitle}
               </p>
             </div>
 
             {galleryItems.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-[#e2e8f0] px-6 py-16 text-center text-sm text-[#64748b]">
+              <p className="rounded-2xl border border-dashed border-line px-6 py-16 text-center text-sm text-mute">
                 Галлерейн зураг алга.
               </p>
             ) : (
@@ -210,7 +210,7 @@ export function CarDetailTabs({ car, similar }: { car: Car; similar: Car[] }) {
               {galleryItems.slice(0, 2).map((item, i) => (
                 <div
                   key={i}
-                  className="group relative aspect-[16/10] sm:col-span-2 overflow-hidden rounded-2xl bg-[#0c121d] shadow-sm border border-[#e2e8f0]"
+                  className="group relative aspect-[16/10] sm:col-span-2 overflow-hidden rounded-2xl bg-photo shadow-sm border border-line"
                 >
                   <Image
                     src={item.src}
@@ -233,7 +233,7 @@ export function CarDetailTabs({ car, similar }: { car: Car; similar: Car[] }) {
               {galleryItems.slice(2).map((item, i) => (
                 <div
                   key={i + 2}
-                  className="group relative aspect-[16/11] overflow-hidden rounded-2xl bg-[#0c121d] shadow-sm border border-[#e2e8f0]"
+                  className="group relative aspect-[16/11] overflow-hidden rounded-2xl bg-photo shadow-sm border border-line"
                 >
                   <Image
                     src={item.src}
@@ -259,7 +259,7 @@ export function CarDetailTabs({ car, similar }: { car: Car; similar: Car[] }) {
         )}
 
         {currentTab !== "technology" && currentTab !== "interior" && currentTab !== "design" && (
-        <div className="mt-16 border-t border-[#e2e8f0] pt-10">
+        <div className="mt-16 border-t border-line pt-10">
           <div className="mb-6 flex items-center justify-between">
             <h3 className="text-xl font-bold tracking-tight text-ink">
               Ижил ангиллын автомашинууд
@@ -288,7 +288,7 @@ export function CarDetailTabs({ car, similar }: { car: Car; similar: Car[] }) {
           onClick={() => setActiveVideoModal(null)}
         >
           <div
-            className="relative w-full max-w-3xl overflow-hidden rounded-2xl bg-[#0b1220]"
+            className="relative w-full max-w-3xl overflow-hidden rounded-2xl bg-photo"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="relative aspect-video">
@@ -300,7 +300,7 @@ export function CarDetailTabs({ car, similar }: { car: Car; similar: Car[] }) {
                 sizes="800px"
               />
               <div className="absolute inset-0 grid place-items-center bg-black/30">
-                <span className="grid h-16 w-16 place-items-center rounded-full bg-white/90 text-[#0b1220]">
+                <span className="grid h-16 w-16 place-items-center rounded-full bg-white/90 text-bg">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
                     <polygon points="8 5 20 12 8 19 8 5" />
                   </svg>

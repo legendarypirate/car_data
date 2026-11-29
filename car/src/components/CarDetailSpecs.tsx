@@ -12,16 +12,16 @@ export function CarDetailSpecs({ car }: { car: Car }) {
 
   return (
     <div className="space-y-10">
-      <div className="rounded-2xl border border-[#e2e8f0] bg-white p-6 shadow-sm lg:p-8">
-        <div className="border-b border-[#f1f5f9] pb-6">
-          <span className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#64748b]">
+      <div className="rounded-2xl border border-line bg-surface p-6 shadow-sm lg:p-8">
+        <div className="border-b border-line pb-6">
+          <span className="text-[11px] font-bold uppercase tracking-[0.25em] text-mute">
             {tabs.specs.label || "ТЕХНИКИЙН ҮЗҮҮЛЭЛТ"}
           </span>
           <h2 className="mt-1 text-2xl font-extrabold text-ink lg:text-3xl">
             {tabs.specs.title || car.name}
           </h2>
           {(tabs.specs.intro || tabs.specs.subtitle) && (
-            <p className="mt-1 text-[13px] text-[#64748b]">{tabs.specs.intro || tabs.specs.subtitle}</p>
+            <p className="mt-1 text-[13px] text-mute">{tabs.specs.intro || tabs.specs.subtitle}</p>
           )}
         </div>
 
@@ -31,7 +31,7 @@ export function CarDetailSpecs({ car }: { car: Car }) {
               <div key={`${item.label}-${item.value}`} className="flex items-center gap-3">
                 <div>
                   <span className="block font-mono text-xl font-extrabold text-ink">{item.value}</span>
-                  <span className="text-[11px] text-[#64748b]">{item.label}</span>
+                  <span className="text-[11px] text-mute">{item.label}</span>
                 </div>
               </div>
             ))}
@@ -42,8 +42,8 @@ export function CarDetailSpecs({ car }: { car: Car }) {
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
         <div className="space-y-8">
           {groups.map((group) => (
-            <div key={group.title} className="rounded-2xl border border-[#e2e8f0] bg-white p-6 shadow-sm">
-              <h3 className="mb-4 border-b border-[#f1f5f9] pb-3 text-[16px] font-bold text-ink">
+            <div key={group.title} className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
+              <h3 className="mb-4 border-b border-line pb-3 text-[16px] font-bold text-ink">
                 {group.title}
               </h3>
               <div className="space-y-3 text-[13px]">
@@ -52,9 +52,9 @@ export function CarDetailSpecs({ car }: { car: Car }) {
                   .map((row) => (
                     <div
                       key={`${row.label}-${row.value}`}
-                      className="flex justify-between border-b border-[#f8fafc] py-1 last:border-0"
+                      className="flex justify-between border-b border-line py-1 last:border-0"
                     >
-                      <span className="text-[#64748b]">{row.label}</span>
+                      <span className="text-mute">{row.label}</span>
                       <span className="font-bold text-ink">{row.value}</span>
                     </div>
                   ))}
@@ -65,13 +65,13 @@ export function CarDetailSpecs({ car }: { car: Car }) {
 
         <div className="space-y-8">
           {photos.length > 0 && (
-            <div className="rounded-2xl border border-[#e2e8f0] bg-white p-6 shadow-sm">
-              <h3 className="mb-4 border-b border-[#f1f5f9] pb-3 text-[16px] font-bold text-ink">Зураг</h3>
+            <div className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
+              <h3 className="mb-4 border-b border-line pb-3 text-[16px] font-bold text-ink">Зураг</h3>
               <div className="grid grid-cols-2 gap-4">
                 {photos.map((src, index) => (
                   <div
                     key={`${src}-${index}`}
-                    className={`relative overflow-hidden rounded-lg border border-[#e2e8f0] bg-[#f8fafc] ${
+                    className={`relative overflow-hidden rounded-lg border border-line bg-surface-2 ${
                       index === 2 ? "col-span-2 aspect-[16/8]" : "aspect-[4/3]"
                     }`}
                   >
@@ -84,7 +84,7 @@ export function CarDetailSpecs({ car }: { car: Car }) {
         </div>
       </div>
 
-      <div className="flex flex-col items-start justify-between gap-6 rounded-2xl bg-[#0c121d] p-8 text-white shadow-xl md:flex-row md:items-center">
+      <div className="flex flex-col items-start justify-between gap-6 rounded-2xl bg-surface p-8 text-white shadow-xl md:flex-row md:items-center">
         <div>
           <h3 className="text-2xl font-extrabold text-white">{car.name}-ийг өөрийн нүдээр мэдрээрэй</h3>
           <p className="mt-1 text-sm text-white/70">
