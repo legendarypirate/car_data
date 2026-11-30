@@ -175,10 +175,10 @@ export function OverviewHeroCopy({ car }: { car: Car }) {
       </div>
 
       <div className="mt-6 grid gap-2 sm:grid-cols-2">
-        <a href="#inquiry" data-scroll-offset={DETAIL_SCROLL_OFFSET} className="btn btn-primary">
+        <a href="#inquiry" data-scroll-offset={DETAIL_SCROLL_OFFSET} data-inquiry-type="order" className="btn btn-primary">
           Захиалах
         </a>
-        <a href="#inquiry" data-scroll-offset={DETAIL_SCROLL_OFFSET} className="btn btn-ghost">
+        <a href="#inquiry" data-scroll-offset={DETAIL_SCROLL_OFFSET} data-inquiry-type="testdrive" className="btn btn-ghost">
           Туршилтын жолоодлого
         </a>
       </div>

@@ -9,6 +9,29 @@ import { apiPath } from "@/lib/api-url";
 import { formatPrice } from "@/lib/format";
 import type { Car } from "@/data/cars";
 
+/** Exactly what POST /api/inquiries receives from the site's forms. */
+export type InquiryPayload = {
+  name: string;
+  phone: string;
+  email: string;
+  car: string;
+  notes: string;
+};
+
+/** Shared submit for the contact page and the car page inquiry form. Throws with the API message on failure. */
+export async function submitInquiry(payload: InquiryPayload) {
+  const response = await fetch(apiPath("/api/inquiries"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.message || "Хүсэлт илгээж чадсангүй");
+  }
+  return data;
+}
+
 interface ContactSectionProps {
   defaultCar?: string;
 }
@@ -114,21 +137,13 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
     setSending(true);
     setError("");
     try {
-      const response = await fetch(apiPath("/api/inquiries"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          phone,
-          email: email.trim() || "-",
-          car: carLabel,
-          notes: prefix ? `[${prefix}]\n${message}` : message,
-        }),
+      await submitInquiry({
+        name,
+        phone,
+        email: email.trim() || "-",
+        car: carLabel,
+        notes: prefix ? `[${prefix}]\n${message}` : message,
       });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(data.message || "Хүсэлт илгээж чадсангүй");
-      }
       setSubmitted(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Хүсэлт илгээж чадсангүй");

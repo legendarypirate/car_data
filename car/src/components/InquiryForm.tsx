@@ -2,13 +2,42 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { fetchCars } from "@/lib/cars";
+import { submitInquiry, type InquiryPayload } from "@/components/ContactSection";
 import type { Car } from "@/data/cars";
 
 const field =
   "h-12 w-full rounded-xl border border-border-strong bg-surface-2 px-4 text-[14px] text-text placeholder:text-subtle outline-none transition-colors focus:border-accent aria-[invalid=true]:border-[#e5484d]";
 
+export const INQUIRY_TYPES = {
+  order: "Захиалга",
+  testdrive: "Туршилтын жолоодлого",
+} as const;
+export type InquiryType = keyof typeof INQUIRY_TYPES;
+
 type Errors = Partial<Record<"name" | "email" | "phone", string>>;
-type Status = "idle" | "submitting" | "success";
+type Status = "idle" | "submitting" | "success" | "error";
+
+/**
+ * Same fields the contact page sends. The endpoint has no request-type field,
+ * so the type goes into notes as text, ahead of the customer's own note.
+ */
+export function buildInquiryPayload(input: {
+  name: string;
+  phone: string;
+  email: string;
+  car: string;
+  notes: string;
+  type: InquiryType;
+}): InquiryPayload {
+  const note = input.notes.trim();
+  return {
+    name: input.name.trim(),
+    phone: input.phone.trim(),
+    email: input.email.trim() || "-",
+    car: input.car || "Тодорхойгүй",
+    notes: [`Төрөл: ${INQUIRY_TYPES[input.type]}`, note].filter(Boolean).join("\n"),
+  };
+}
 
 function validate(data: FormData): Errors {
   const errors: Errors = {};
@@ -35,10 +64,22 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 export function InquiryForm({ defaultCar }: { defaultCar?: string }) {
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<Errors>({});
+  const [type, setType] = useState<InquiryType>("order");
   const [cars, setCars] = useState<Car[]>([]);
 
   useEffect(() => {
     fetchCars().then(setCars);
+  }, []);
+
+  // Links such as the info panel's "Туршилтын жолоодлого" carry data-inquiry-type and preselect it.
+  useEffect(() => {
+    function onClick(event: MouseEvent) {
+      const link = (event.target as Element | null)?.closest<HTMLElement>("[data-inquiry-type]");
+      const next = link?.dataset.inquiryType;
+      if (next && next in INQUIRY_TYPES) setType(next as InquiryType);
+    }
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
   }, []);
 
   const options = useMemo(
@@ -49,16 +90,32 @@ export function InquiryForm({ defaultCar }: { defaultCar?: string }) {
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const nextErrors = validate(new FormData(event.currentTarget));
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const nextErrors = validate(data);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) {
       const first = Object.keys(nextErrors)[0];
-      event.currentTarget.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+      form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
       return;
     }
     setStatus("submitting");
-    // Same behaviour as before the redesign: the request is confirmed locally (no endpoint is called).
-    setStatus("success");
+    try {
+      await submitInquiry(
+        buildInquiryPayload({
+          name: String(data.get("name") || ""),
+          phone: String(data.get("phone") || ""),
+          email: String(data.get("email") || ""),
+          car: String(data.get("car") || ""),
+          notes: String(data.get("notes") || ""),
+          type,
+        }),
+      );
+      setStatus("success");
+    } catch {
+      // The form stays mounted, so everything the customer typed is kept for a retry.
+      setStatus("error");
+    }
   }
 
   if (status === "success") {
@@ -82,6 +139,29 @@ export function InquiryForm({ defaultCar }: { defaultCar?: string }) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-4" aria-busy={submitting}>
+      <fieldset>
+        <legend className="mb-2 text-[13px] font-medium text-text-2">Хүсэлтийн төрөл</legend>
+        <div className="inline-flex flex-wrap rounded-full border border-border-strong p-1">
+          {(Object.keys(INQUIRY_TYPES) as InquiryType[]).map((key) => (
+            <label
+              key={key}
+              className={`inline-flex min-h-10 cursor-pointer items-center rounded-full px-4 text-[13px] font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
+                type === key ? "bg-text text-bg" : "text-text-2 hover:text-text"
+              }`}
+            >
+              <input
+                type="radio"
+                name="type"
+                value={key}
+                checked={type === key}
+                onChange={() => setType(key)}
+                className="sr-only"
+              />
+              {INQUIRY_TYPES[key]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <label className="grid gap-2 text-[13px] font-medium text-text-2">
         <span>Нэр</span>
         <input
@@ -147,11 +227,20 @@ export function InquiryForm({ defaultCar }: { defaultCar?: string }) {
           className="w-full rounded-xl border border-border-strong bg-surface-2 px-4 py-3 text-[14px] text-text placeholder:text-subtle outline-none transition-colors focus:border-accent"
         />
       </label>
+      {status === "error" && (
+        <p role="alert" className="rounded-xl border border-[#e5484d]/40 bg-[#e5484d]/10 px-4 py-3 text-[14px] leading-6 text-[#ffb3b5]">
+          Илгээж чадсангүй. Дахин оролдоно уу эсвэл{" "}
+          <a href="tel:+97677778688" className="font-semibold text-text underline underline-offset-2">
+            +976 7777 8688
+          </a>{" "}
+          руу залгана уу.
+        </p>
+      )}
       <button type="submit" disabled={submitting} className="btn btn-primary mt-1 disabled:opacity-60">
         {submitting && (
           <span aria-hidden className="h-4 w-4 animate-spin rounded-full border-2 border-bg/30 border-t-bg" />
         )}
-        {submitting ? "Илгээж байна..." : "Захиалга илгээх"}
+        {submitting ? "Илгээж байна..." : status === "error" ? "Дахин илгээх" : "Захиалга илгээх"}
       </button>
     </form>
   );

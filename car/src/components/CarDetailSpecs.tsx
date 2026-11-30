@@ -81,7 +81,7 @@ export function CarDetailSpecs({ car }: { car: Car }) {
           <h3 className="font-display text-[22px] font-bold text-text md:text-[26px]">{car.name}-ийг өөрийн нүдээр мэдрээрэй</h3>
           <p className="mt-2 text-[14px] text-muted">Тест драйв захиалаад, энэ загварыг биеэр үзээрэй.</p>
         </div>
-        <a href="#inquiry" data-scroll-offset={148} className="btn btn-primary shrink-0">
+        <a href="#inquiry" data-scroll-offset={148} data-inquiry-type="testdrive" className="btn btn-primary shrink-0">
           Туршилтын жолоодлого
         </a>
       </div>
