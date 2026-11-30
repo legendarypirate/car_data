@@ -61,10 +61,10 @@ export function CarCard({ car }: { car: Car }) {
 
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-[transform,border-color] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-1.5 hover:border-border-strong motion-reduce:hover:translate-y-0">
-      <Link href={href} tabIndex={-1} aria-hidden className="relative block aspect-[16/11] w-full overflow-hidden bg-photo">
+      <Link href={href} tabIndex={-1} className="relative block aspect-[16/11] w-full overflow-hidden bg-photo">
         <Image
           src={car.image || "/hero-bg.jpg"}
-          alt=""
+          alt={`${car.name.trim()} — гадна төрх`}
           fill
           sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
           className="object-contain p-5 drop-shadow-[0_24px_30px_rgba(0,0,0,0.55)] transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"

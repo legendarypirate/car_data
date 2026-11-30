@@ -46,7 +46,7 @@ export function CarGallery({
           <Image
             key={`${src}-${index}`}
             src={src}
-            alt={index === active ? alt : ""}
+            alt={index === active ? `${alt} — зураг ${index + 1}/${count}` : ""}
             aria-hidden={index !== active}
             fill
             priority={index === 0}

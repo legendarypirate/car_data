@@ -81,14 +81,14 @@ export function CarDetailInterior({ car }: { car: Car }) {
       {heroSrc && (
         <div className="grid gap-4 lg:grid-cols-12">
           <div className="relative min-h-[300px] overflow-hidden rounded-3xl border border-line bg-photo lg:col-span-7 lg:min-h-[520px]">
-            <Image src={heroSrc} alt={`${car.name} интерьер`} fill sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover" />
+            <Image src={heroSrc} alt={`${car.name.trim()} — интерьер`} fill sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover" />
           </div>
           {sidePhotos.length > 0 && (
             <div className="grid gap-4 lg:col-span-5">
               {sidePhotos.map((item) => (
                 <figure key={item.title} className="overflow-hidden rounded-3xl border border-line bg-surface">
                   <div className="relative aspect-[16/9] bg-photo lg:aspect-auto lg:h-[200px]">
-                    <Image src={item.src} alt={item.title} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
+                    <Image src={item.src} alt={`${car.name.trim()} — ${item.title || "интерьер"}`} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
                   </div>
                   <figcaption className="flex items-start justify-between gap-3 p-5">
                     <div>
@@ -153,7 +153,7 @@ export function CarDetailInterior({ car }: { car: Car }) {
             </svg>
           </button>
           <div className="relative aspect-[16/10] w-full max-w-5xl overflow-hidden rounded-2xl" onClick={(event) => event.stopPropagation()}>
-            <Image src={lightbox} alt="" fill className="object-cover" sizes="90vw" />
+            <Image src={lightbox} alt={`${car.name.trim()} — ${details.find((item) => item.src === lightbox)?.title || "интерьер"}`} fill className="object-cover" sizes="90vw" />
           </div>
         </div>
       )}

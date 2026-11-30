@@ -68,7 +68,7 @@ function carStats(car: Car): HeroStat[] {
 function heroSlides(section: CmsSection, liveCars: Car[]): HeroSlide[] {
   const title = text(section, "title");
   const allHref = text(section, "primaryHref") || "/inventory";
-  const allLabel = text(section, "primaryLabel") || "Бүх машинууд";
+  const allLabel = text(section, "primaryLabel").trim() || "Бүх машинууд";
   const withImage = liveCars.filter((car) => car.image);
   const featured = withImage.filter((car) => car.featured);
   const cars = (featured.length ? featured : withImage).slice(0, 5);
@@ -77,6 +77,7 @@ function heroSlides(section: CmsSection, liveCars: Car[]): HeroSlide[] {
     return cars.map((car) => ({
       id: car.uuid || car.slug,
       image: car.image,
+      imageAlt: `${car.name.trim()} — гадна төрх`,
       eyebrow: text(section, "badgeEyebrow") || car.brand,
       title,
       carName: car.name,
@@ -104,8 +105,9 @@ function heroSlides(section: CmsSection, liveCars: Car[]): HeroSlide[] {
       carName: badgeName ? [text(section, "badgeBrand"), badgeName].filter(Boolean).join(" ") : match?.name,
       carType: match ? carTypeLabel(match) : text(section, "badgeLine"),
       stats: match ? carStats(match) : [],
-      detailHref: match ? carHref(match) : text(section, "secondaryHref") || "/about",
-      detailLabel: match ? "Дэлгэрэнгүй" : text(section, "secondaryLabel") || "Дэлгэрэнгүй",
+      // The CMS secondary CTA is "Машин үзэхээр холбогдох" (contact to view a car), so it falls back to /contact.
+      detailHref: match ? carHref(match) : text(section, "secondaryHref") || "/contact",
+      detailLabel: match ? "Дэлгэрэнгүй" : text(section, "secondaryLabel").trim() || "Дэлгэрэнгүй",
       allHref,
       allLabel,
     },
@@ -122,13 +124,29 @@ function SectionHeading({ eyebrow, title, className = "" }: { eyebrow?: string; 
   );
 }
 
-function FeatureCells({ items }: { items: { icon?: string; title: string; desc: string }[] }) {
+function FeatureCells({
+  items,
+  numbered = false,
+}: {
+  items: { icon?: string; title: string; desc: string }[];
+  numbered?: boolean;
+}) {
   if (!items.length) return null;
+  const cols = items.length === 5 ? "lg:grid-cols-5" : items.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4";
   return (
-    <div className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+    <div className={`grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 ${cols}`}>
       {items.map((item, index) => (
         <div key={item.title} className="bg-bg p-7 md:p-8">
-          <SectionIcon name={item.icon || defaultIcons[index % defaultIcons.length]} className="h-6 w-6 text-accent" />
+          {numbered ? (
+            <div className="flex items-center justify-between">
+              <span className="font-display text-[32px] font-extrabold leading-none tabular-nums text-accent">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <SectionIcon name={item.icon || defaultIcons[index % defaultIcons.length]} className="h-5 w-5 text-subtle" />
+            </div>
+          ) : (
+            <SectionIcon name={item.icon || defaultIcons[index % defaultIcons.length]} className="h-6 w-6 text-accent" />
+          )}
           <h3 className="mt-6 font-display text-[17px] font-bold text-text">{item.title}</h3>
           <p className="mt-2 text-[14px] leading-6 text-muted">{item.desc}</p>
         </div>
@@ -307,40 +325,59 @@ function Section({
   if (section.type === "pageHero") {
     const slogan = (section.slogan as string[]) || [];
     const cinema = text(section, "variant") === "cinema";
+    if (cinema) {
+      return (
+        <section className="relative overflow-hidden border-b border-line bg-bg">
+          <div className={`grid items-center gap-10 py-14 lg:grid-cols-2 lg:gap-16 lg:py-24 ${container}`}>
+            <div>
+              {text(section, "subtitle") && <p className={eyebrowClass}>{text(section, "subtitle")}</p>}
+              <h1 className="mt-4 font-display text-[44px] font-extrabold leading-[1.02] text-text md:text-[60px] lg:text-[72px]">
+                {text(section, "title")}
+              </h1>
+              {text(section, "description") && (
+                <p className="mt-6 max-w-lg text-[16px] leading-8 text-muted">{text(section, "description")}</p>
+              )}
+              {slogan.length > 0 && (
+                <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2">
+                  {slogan.map((line) => (
+                    <span key={line} className="font-display text-[12px] font-bold uppercase tracking-[0.3em] text-text-2">
+                      {line}
+                    </span>
+                  ))}
+                  <span aria-hidden className="h-[2px] w-8 bg-accent" />
+                </div>
+              )}
+            </div>
+            <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-line bg-photo lg:aspect-[5/4]">
+              <Image
+                src={text(section, "image") || "/hero-bg.jpg"}
+                alt=""
+                fill
+                priority
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-bg/50 via-transparent to-transparent" />
+            </div>
+          </div>
+        </section>
+      );
+    }
     return (
-      <section
-        className={`relative overflow-hidden bg-bg text-white ${
-          cinema ? "min-h-[440px] py-24 md:min-h-[560px] md:py-32" : "py-12 md:py-16"
-        }`}
-      >
+      <section className="relative overflow-hidden bg-bg py-12 text-white md:py-16">
         <div className="absolute inset-0">
-          <Image
-            src={text(section, "image") || "/hero-bg.jpg"}
-            alt=""
-            fill
-            priority={cinema}
-            sizes="100vw"
-            className={`object-cover ${cinema ? "opacity-55" : "opacity-40"}`}
-          />
+          <Image src={text(section, "image") || "/hero-bg.jpg"} alt="" fill sizes="100vw" className="object-cover opacity-40" />
           <div className="absolute inset-0 bg-gradient-to-r from-bg via-bg/80 to-bg/25" />
           <div className="absolute inset-0 bg-gradient-to-t from-bg via-transparent to-bg/20" />
         </div>
         <div className={`relative z-10 flex flex-col items-start justify-between gap-8 md:flex-row md:items-center ${container}`}>
           <div className="max-w-2xl">
-            <h1
-              className={`font-display font-extrabold ${
-                cinema ? "text-5xl md:text-6xl lg:text-[72px]" : "text-[40px] leading-[1.08] md:text-5xl lg:text-[56px]"
-              }`}
-            >
+            <h1 className="font-display text-[40px] font-extrabold leading-[1.08] md:text-5xl lg:text-[56px]">
               {text(section, "title")}
             </h1>
-            <p className={`mt-4 ${cinema ? "text-base text-text-2 md:text-lg" : "text-[15px] text-muted md:text-base"}`}>
-              {text(section, "subtitle")}
-            </p>
+            <p className="mt-4 text-[15px] text-muted md:text-base">{text(section, "subtitle")}</p>
             {text(section, "description") && (
-              <p className="mt-5 max-w-xl text-sm leading-7 text-muted md:text-[15px]">
-                {text(section, "description")}
-              </p>
+              <p className="mt-5 max-w-xl text-sm leading-7 text-muted md:text-[15px]">{text(section, "description")}</p>
             )}
           </div>
           <div className="hidden flex-col items-end text-right md:flex">
@@ -419,7 +456,7 @@ function Section({
       <section id="values" className={`bg-bg ${spacing}`}>
         <div className={container}>
           <SectionHeading eyebrow={text(section, "eyebrow")} className="mb-10" />
-          <FeatureCells items={items} />
+          <FeatureCells items={items} numbered />
         </div>
       </section>
     );
@@ -449,45 +486,46 @@ function Section({
   }
 
   if (section.type === "team") {
-    const photos = (section.photos as { src: string; alt?: string }[]) || [];
+    const fallbackPhotos = ["/about-team-1.jpg", "/about-team-2.jpg", "/about-team-3.jpg"];
+    const photos = ((section.photos as { src: string; alt?: string }[]) || []).filter((photo) => photo?.src);
+    const cards = photos.length ? photos : fallbackPhotos.map((src) => ({ src, alt: "" }));
     return (
       <section className="bg-bg">
-        <div className={`grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] ${container} ${spacing}`}>
-          <div>
-            <SectionHeading eyebrow={text(section, "eyebrow")} title={text(section, "title")} />
-            <p className="mt-5 max-w-md text-[15px] leading-8 text-muted">{text(section, "body")}</p>
-            <Link href={text(section, "ctaHref") || "/contact"} className="btn btn-primary mt-8">
-              {text(section, "ctaLabel") || "Холбоо барих"}
-            </Link>
+        <div className={`${container} ${spacing}`}>
+          <div className="grid items-end gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <SectionHeading eyebrow={text(section, "eyebrow")} title={text(section, "title")} />
+            </div>
+            <div className="lg:col-span-5">
+              <p className="text-[15px] leading-8 text-muted">{text(section, "body")}</p>
+              <Link href={text(section, "ctaHref") || "/contact"} className="btn btn-primary mt-6">
+                {text(section, "ctaLabel") || "Холбоо барих"}
+              </Link>
+            </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="relative col-span-1 row-span-2 min-h-[280px] overflow-hidden rounded-2xl bg-photo md:min-h-[420px]">
-              <Image
-                src={photos[0]?.src || "/hero-bg.jpg"}
-                alt={photos[0]?.alt || ""}
-                fill
-                sizes="(min-width: 1024px) 30vw, 50vw"
-                className="object-cover"
-              />
-            </div>
-            <div className="relative min-h-[136px] overflow-hidden rounded-2xl bg-photo md:min-h-[204px]">
-              <Image
-                src={photos[1]?.src || "/car-toyota-bz3x.jpg"}
-                alt={photos[1]?.alt || ""}
-                fill
-                sizes="(min-width: 1024px) 20vw, 50vw"
-                className="object-cover"
-              />
-            </div>
-            <div className="relative min-h-[136px] overflow-hidden rounded-2xl bg-photo md:min-h-[204px]">
-              <Image
-                src={photos[2]?.src || "/car-byd-sealion7.jpg"}
-                alt={photos[2]?.alt || ""}
-                fill
-                sizes="(min-width: 1024px) 20vw, 50vw"
-                className="object-cover"
-              />
-            </div>
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {cards.map((photo, index) => (
+              <figure
+                key={`${photo.src}-${index}`}
+                className="group overflow-hidden rounded-2xl border border-line bg-surface transition-[transform,border-color] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-1.5 hover:border-border-strong motion-reduce:hover:translate-y-0"
+              >
+                <div className="relative aspect-[4/5] bg-photo">
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt ? `NDA AUTO баг — ${photo.alt}` : ""}
+                    fill
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                    className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"
+                  />
+                </div>
+                {photo.alt && (
+                  <figcaption className="flex items-center justify-between gap-3 p-5">
+                    <span className="text-[15px] font-semibold text-text">{photo.alt}</span>
+                    <span className="font-display text-[13px] font-bold tabular-nums text-accent">{String(index + 1).padStart(2, "0")}</span>
+                  </figcaption>
+                )}
+              </figure>
+            ))}
           </div>
         </div>
       </section>

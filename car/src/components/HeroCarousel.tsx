@@ -9,6 +9,8 @@ export type HeroStat = { value: number; suffix: string; label: string };
 export type HeroSlide = {
   id: string;
   image: string;
+  /** Meaningful alt for car photos; "" when the image is only a background. */
+  imageAlt?: string;
   eyebrow: string;
   title: string;
   subtitle?: string;
@@ -133,7 +135,7 @@ export function HeroCarousel({ slides, label }: { slides: HeroSlide[]; label: st
             >
               <Image
                 src={slide.image}
-                alt=""
+                alt={slide.imageAlt ?? ""}
                 fill
                 priority={i === 0}
                 sizes="100vw"
@@ -146,11 +148,17 @@ export function HeroCarousel({ slides, label }: { slides: HeroSlide[]; label: st
 
               <div className="relative mx-auto flex h-full max-w-[1240px] flex-col justify-end px-6 pb-36 pt-28 md:pb-40">
                 <p className="text-[12px] font-semibold uppercase tracking-[0.24em] text-accent">{slide.eyebrow}</p>
-                <h1 className="mt-4 max-w-3xl font-display text-[40px] font-extrabold leading-[1.05] text-text md:text-[56px] lg:text-[72px]">
-                  {slide.title.split("\n").filter(Boolean).map((line) => (
-                    <span key={line} className="block">{line}</span>
-                  ))}
-                </h1>
+                {/* One page h1: the first slide carries it; the others repeat the headline visually. */}
+                {(() => {
+                  const Title = i === 0 ? "h1" : "p";
+                  return (
+                    <Title className="mt-4 max-w-3xl font-display text-[40px] font-extrabold leading-[1.05] text-text md:text-[56px] lg:text-[72px]">
+                      {slide.title.split("\n").filter(Boolean).map((line) => (
+                        <span key={line} className="block">{line}</span>
+                      ))}
+                    </Title>
+                  );
+                })()}
                 {slide.subtitle && (
                   <p className="mt-5 max-w-md text-[15px] leading-7 text-text-2 whitespace-pre-line">{slide.subtitle}</p>
                 )}

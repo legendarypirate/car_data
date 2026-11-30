@@ -217,7 +217,7 @@ export function CarDetailOverview({
     <div className="space-y-6">
       <article className="grid overflow-hidden rounded-3xl border border-line bg-surface lg:grid-cols-2">
         <div className="relative min-h-[260px] bg-photo md:min-h-[380px]">
-          <Image src={car.image} alt={car.name} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover object-[70%_center]" />
+          <Image src={car.image} alt={`${car.name.trim()} — гадна төрх`} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover object-[70%_center]" />
         </div>
         <div className="flex flex-col justify-center p-7 md:p-10">
           <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-accent">{tabs.overview.label || "Онцлох"}</p>

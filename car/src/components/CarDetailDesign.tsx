@@ -54,13 +54,13 @@ export function CarDetailDesign({ car }: { car: Car }) {
       {photos.length > 0 && (
         <div className="grid gap-4 lg:grid-cols-12">
           <div className="relative min-h-[260px] overflow-hidden rounded-3xl border border-line bg-photo lg:col-span-8 lg:min-h-[460px]">
-            <Image src={photos[0]} alt={car.name} fill sizes="(min-width: 1024px) 66vw, 100vw" className="object-cover object-[60%_center]" />
+            <Image src={photos[0]} alt={`${car.name.trim()} — гадна дизайн`} fill sizes="(min-width: 1024px) 66vw, 100vw" className="object-cover object-[60%_center]" />
           </div>
           {photos.length > 1 && (
             <div className="grid gap-4 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
-              {photos.slice(1, 3).map((src) => (
+              {photos.slice(1, 3).map((src, index) => (
                 <div key={src} className="relative min-h-[170px] overflow-hidden rounded-3xl border border-line bg-photo lg:min-h-[222px]">
-                  <Image src={src} alt={car.name} fill sizes="(min-width: 1024px) 33vw, 50vw" className="object-cover" />
+                  <Image src={src} alt={`${car.name.trim()} — дизайны зураг ${index + 2}`} fill sizes="(min-width: 1024px) 33vw, 50vw" className="object-cover" />
                 </div>
               ))}
             </div>

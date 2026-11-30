@@ -78,7 +78,8 @@ export function CarDetailTabs({ car, similar }: { car: Car; similar: Car[] }) {
     const tab = row?.querySelector<HTMLElement>(`[data-tab="${currentTab}"]`);
     if (!row || !tab) return;
     const left = tab.offsetLeft - row.clientWidth / 2 + tab.clientWidth / 2;
-    row.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row.scrollTo({ left: Math.max(0, left), behavior: reduced ? "auto" : "smooth" });
   }, [currentTab]);
 
   useEffect(() => {
@@ -132,7 +133,7 @@ export function CarDetailTabs({ car, similar }: { car: Car; similar: Car[] }) {
               >
                 <Image
                   src={item.src}
-                  alt={item.caption}
+                  alt={item.tag ? `${item.caption.trim()} — ${item.tag}` : item.caption.trim()}
                   fill
                   sizes={i < 2 ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
                   className="object-cover transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
@@ -172,7 +173,7 @@ export function CarDetailTabs({ car, similar }: { car: Car; similar: Car[] }) {
         </nav>
 
         <div className="grid gap-10 pb-14 pt-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-14 lg:pb-20">
-          <CarGallery images={heroImages} alt={car.name} badge={car.badge} badgeColor={car.badgeColor} />
+          <CarGallery images={heroImages} alt={car.name.trim()} badge={car.badge} badgeColor={car.badgeColor} />
           <aside className="lg:sticky lg:top-[100px] lg:self-start" aria-label="Машины мэдээлэл">
             <OverviewHeroCopy car={car} />
           </aside>
@@ -283,7 +284,7 @@ export function CarDetailTabs({ car, similar }: { car: Car; similar: Car[] }) {
             onClick={(event) => event.stopPropagation()}
           >
             <div className="relative aspect-video">
-              <Image src={interiorHero} alt={activeVideoModal} fill className="object-cover" sizes="800px" />
+              <Image src={interiorHero} alt={`${activeVideoModal.trim()} — интерьер`} fill className="object-cover" sizes="800px" />
               <div className="absolute inset-0 grid place-items-center bg-black/30">
                 <span className="grid h-16 w-16 place-items-center rounded-full bg-white/90 text-bg">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden>

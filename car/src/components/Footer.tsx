@@ -127,6 +127,7 @@ export function Footer({ data }: { data?: FooterCms | null }) {
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-[1400px] flex-col items-start justify-between gap-3 px-6 py-6 text-[12px] text-subtle sm:flex-row sm:items-center">
           <p>{footer.copyright}</p>
+          {/* TODO(legal): no privacy/terms pages exist yet; the CMS and this fallback point both links at /about. */}
           <div className="flex flex-wrap items-center gap-6">
             {footer.legal.map((link) => (
               <Link key={link.label} href={link.href} className={linkClass}>

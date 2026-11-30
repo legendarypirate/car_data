@@ -636,10 +636,10 @@ function InventoryCard({ car }: { car: Car }) {
 
   return (
     <article className="group grid overflow-hidden rounded-2xl border border-line bg-surface transition-[transform,border-color] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-1.5 hover:border-border-strong motion-reduce:hover:translate-y-0 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
-      <Link href={href} tabIndex={-1} aria-hidden className="relative block aspect-[16/10] bg-photo md:aspect-auto md:min-h-[300px]">
+      <Link href={href} tabIndex={-1} className="relative block aspect-[16/10] bg-photo md:aspect-auto md:min-h-[300px]">
         <Image
           src={car.image || "/hero-bg.jpg"}
-          alt=""
+          alt={`${car.name.trim()} — гадна төрх`}
           fill
           sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 100vw"
           className="object-contain p-6 drop-shadow-[0_24px_30px_rgba(0,0,0,0.55)] transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"

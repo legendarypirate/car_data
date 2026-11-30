@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { fetchCars } from "@/lib/cars";
@@ -152,556 +151,245 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
     }
   };
 
+  const fieldClass =
+    "h-12 w-full rounded-xl border border-border-strong bg-surface-2 px-4 text-[14px] text-text placeholder:text-subtle outline-none transition-colors focus:border-accent";
+  const labelClass = "grid gap-2 text-[13px] font-medium text-text-2";
+  const iconProps = {
+    width: 18,
+    height: 18,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 2,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true,
+  };
+  const socials = [
+    { name: "Facebook", path: <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />, fill: true },
+    {
+      name: "Instagram",
+      path: (
+        <>
+          <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+          <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+        </>
+      ),
+      fill: false,
+    },
+    { name: "YouTube", path: <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33zM9.75 15.02V8.53l5.7 3.25-5.7 3.24z" />, fill: true },
+    { name: "TikTok", path: <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5v3a8 8 0 0 1-5-1.7V16a7 7 0 1 1-7-7c.7 0 1.4.1 2 .3V12z" />, fill: true },
+    { name: "WeChat", path: <path d="M8.5 4C4.9 4 2 6.5 2 9.5c0 1.7.9 3.2 2.3 4.2l-.6 2.3 2.5-1.3c.7.2 1.5.3 2.3.3.3 0 .7 0 1-.1-.3-.6-.5-1.3-.5-2.1 0-3 2.7-5.4 6-5.4.3 0 .5 0 .8.1C15 5.7 12 4 8.5 4zm6.5 6.4c-3 0-5.5 2.1-5.5 4.8 0 2.6 2.5 4.8 5.5 4.8.7 0 1.3-.1 1.9-.3l2.1 1.1-.5-1.9c1.2-.9 2-2.2 2-3.7 0-2.7-2.5-4.8-5.5-4.8z" />, fill: true },
+  ];
+  const cards = [
+    {
+      label: "Утас",
+      icon: <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />,
+      body: (
+        <>
+          <a href="tel:+97677778688" className="block hover:text-accent">+976 7777 8688</a>
+          <a href="tel:+97688882020" className="block hover:text-accent">+976 8888 2020</a>
+        </>
+      ),
+    },
+    {
+      label: "И-мэйл",
+      icon: (
+        <>
+          <rect width="20" height="16" x="2" y="4" rx="2" />
+          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+        </>
+      ),
+      body: <a href="mailto:info@ndaauto.mn" className="block break-all hover:text-accent">info@ndaauto.mn</a>,
+    },
+    {
+      label: "Хаяг",
+      icon: (
+        <>
+          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+          <circle cx="12" cy="10" r="3" />
+        </>
+      ),
+      body: (
+        <p className="leading-snug">
+          Улаанбаатар хот, Хан-Уул дүүрэг
+          <br />
+          Яармагийн авто худалдааны төв (Showroom)
+        </p>
+      ),
+    },
+    {
+      label: "Ажлын цаг",
+      icon: (
+        <>
+          <circle cx="12" cy="12" r="10" />
+          <polyline points="12 6 12 12 16 14" />
+        </>
+      ),
+      body: <p>Даваа – Ням: 09:00 - 19:00</p>,
+    },
+  ];
+
   return (
-    <div className="w-full">
-      {/* 3-Column Section */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Col 1: Contact Info */}
-        <div className="flex flex-col justify-between rounded-2xl bg-surface p-6 shadow-sm border border-line">
-          <div className="space-y-6">
-            <h2 className="text-xl font-bold tracking-tight text-ink">
-              Бидэнтэй холбогдох
-            </h2>
-
-            {/* Phone */}
-            <div className="flex items-start gap-4">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink">
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                </svg>
-              </div>
-              <div>
-                <p className="text-[12px] font-medium text-mute">Утас</p>
-                <a
-                  href="tel:+97677778688"
-                  className="mt-0.5 block text-[14px] font-bold text-ink hover:text-brand transition-colors"
-                >
-                  +976 7777 8688
-                </a>
-                <a
-                  href="tel:+97688882020"
-                  className="block text-[14px] font-bold text-ink hover:text-brand transition-colors"
-                >
-                  +976 8888 2020
-                </a>
-              </div>
-            </div>
-
-            {/* Email */}
-            <div className="flex items-start gap-4">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink">
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <rect width="20" height="16" x="2" y="4" rx="2" />
-                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                </svg>
-              </div>
-              <div>
-                <p className="text-[12px] font-medium text-mute">И-мэйл</p>
-                <a
-                  href="mailto:info@ndaauto.mn"
-                  className="mt-0.5 block text-[14px] font-bold text-ink hover:text-brand transition-colors"
-                >
-                  info@ndaauto.mn
-                </a>
-              </div>
-            </div>
-
-            {/* Address */}
-            <div className="flex items-start gap-4">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink">
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                  <circle cx="12" cy="10" r="3" />
-                </svg>
-              </div>
-              <div>
-                <p className="text-[12px] font-medium text-mute">Хаяг</p>
-                <p className="mt-0.5 text-[13px] font-semibold text-ink leading-snug">
-                  Улаанбаатар хот, Хан-Уул дүүрэг
-                  <br />
-                  Яармагийн авто худалдааны төв (Showroom)
-                </p>
-              </div>
-            </div>
-
-            {/* Hours */}
-            <div className="flex items-start gap-4">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink">
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <polyline points="12 6 12 12 16 14" />
-                </svg>
-              </div>
-              <div>
-                <p className="text-[12px] font-medium text-mute">
-                  Ажлын цаг
-                </p>
-                <p className="mt-0.5 text-[13px] font-semibold text-ink">
-                  Даваа – Ням: 09:00 - 19:00
-                </p>
-              </div>
-            </div>
+    <div className="w-full space-y-16 lg:space-y-20">
+      {/* Contact cards */}
+      <section aria-label="Холбоо барих мэдээлэл" className="grid gap-px overflow-hidden rounded-3xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+        {cards.map((card) => (
+          <div key={card.label} className="bg-surface p-6 md:p-7">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-accent/10 text-accent">
+              <svg {...iconProps}>{card.icon}</svg>
+            </span>
+            <p className="mt-5 text-[12px] font-semibold uppercase tracking-[0.18em] text-subtle">{card.label}</p>
+            <div className="mt-2 text-[15px] font-semibold text-text">{card.body}</div>
           </div>
+        ))}
+      </section>
 
-          {/* Social Icons Row */}
-          <div className="mt-8 pt-6 border-t border-line">
-            <div className="flex items-center gap-3 text-ink">
-              {/* Facebook */}
-              <a
-                href="#"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 transition-all hover:bg-text hover:text-bg"
-                aria-label="Facebook"
-              >
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                >
-                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-                </svg>
-              </a>
-              {/* Instagram */}
-              <a
-                href="#"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 transition-all hover:bg-text hover:text-bg"
-                aria-label="Instagram"
-              >
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-                </svg>
-              </a>
-              {/* YouTube */}
-              <a
-                href="#"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 transition-all hover:bg-text hover:text-bg"
-                aria-label="YouTube"
-              >
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                >
-                  <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33zM9.75 15.02V8.53l5.7 3.25-5.7 3.24z" />
-                </svg>
-              </a>
-              {/* TikTok */}
-              <a
-                href="#"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 transition-all hover:bg-text hover:text-bg"
-                aria-label="TikTok"
-              >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                >
-                  <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5v3a8 8 0 0 1-5-1.7V16a7 7 0 1 1-7-7c.7 0 1.4.1 2 .3V12z" />
-                </svg>
-              </a>
-              {/* WeChat */}
-              <a
-                href="#"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 transition-all hover:bg-text hover:text-bg"
-                aria-label="WeChat"
-              >
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                >
-                  <path d="M8.5 4C4.9 4 2 6.5 2 9.5c0 1.7.9 3.2 2.3 4.2l-.6 2.3 2.5-1.3c.7.2 1.5.3 2.3.3.3 0 .7 0 1-.1-.3-.6-.5-1.3-.5-2.1 0-3 2.7-5.4 6-5.4.3 0 .5 0 .8.1C15 5.7 12 4 8.5 4zm6.5 6.4c-3 0-5.5 2.1-5.5 4.8 0 2.6 2.5 4.8 5.5 4.8.7 0 1.3-.1 1.9-.3l2.1 1.1-.5-1.9c1.2-.9 2-2.2 2-3.7 0-2.7-2.5-4.8-5.5-4.8z" />
-                </svg>
-              </a>
-            </div>
-          </div>
-        </div>
-
-        {/* Col 2: Send a Message Form */}
-        <div className="rounded-2xl bg-surface p-6 shadow-sm border border-line">
-          <h2 className="text-xl font-bold tracking-tight text-ink">
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Inquiry form */}
+        <section className="rounded-3xl border border-line bg-surface-2 p-6 md:p-10 lg:col-span-7" aria-labelledby="contact-form-title">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-accent">{isKhanBank ? "Хаан банк" : "Зурвас"}</p>
+          <h2 id="contact-form-title" className="mt-3 font-display text-[26px] font-bold leading-tight text-text md:text-[32px]">
             {isKhanBank ? "Хаан банкны зээл судлуулах" : "Бидэнд зурвас илгээх"}
           </h2>
-          <p className="mt-1 text-[13px] text-mute">
+          <p className="mt-2 text-[14px] leading-6 text-muted">
             {isKhanBank
               ? "Мэдээллээ үлдээвэл NDA AUTO Хаан банкаар зээлийн боломжийг тань судалж, хариу мэдэгдэнэ."
               : "Доорх маягтыг бөглөж, бид тантай хамгийн түргэн хугацаанд холбогдох болно."}
           </p>
 
           {submitted ? (
-            <div className="mt-8 rounded-xl bg-emerald-50 border border-emerald-200 p-6 text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500 text-white">
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
+            <div className="mt-8 rounded-2xl border border-accent/30 bg-accent/5 px-6 py-8" role="status">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-accent text-bg" aria-hidden>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M20 6 9 17l-5-5" />
                 </svg>
-              </div>
-              <h3 className="mt-3 text-[15px] font-bold text-emerald-900">
+              </span>
+              <h3 className="mt-5 font-display text-[20px] font-bold text-text">
                 {isKhanBank ? "Зээлийн хүсэлт илгээгдлээ!" : "Таны зурвас амжилттай илгээгдлээ!"}
               </h3>
-              <p className="mt-1 text-[12px] text-emerald-700">
+              <p className="mt-2 text-[14px] leading-6 text-muted">
                 {isKhanBank
                   ? "Манай зөвлөх тантай холбогдож, Хаан банкны зээлийн материалыг бүрдүүлнэ."
                   : "Манай зөвлөх тантай тун удахгүй утсаар эсвэл и-мэйлээр холбогдох болно."}
               </p>
-              <button
-                type="button"
-                onClick={() => setSubmitted(false)}
-                className="mt-4 rounded-lg bg-emerald-600 px-4 py-1.5 text-[12px] font-semibold text-white hover:bg-emerald-700"
-              >
+              <button type="button" onClick={() => setSubmitted(false)} className="btn btn-ghost mt-6">
                 Дахин илгээх
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="mt-6 space-y-3.5">
-              {/* Name */}
-              <div>
-                <input
-                  type="text"
-                  required
-                  placeholder="Нэр *"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-[13px] text-ink placeholder-subtle outline-none transition-all focus:border-accent focus:ring-1 focus:ring-accent"
-                />
+            <form onSubmit={handleSubmit} className="mt-8 grid gap-4" aria-busy={sending}>
+              <label className={labelClass}>
+                <span>Нэр *</span>
+                <input type="text" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={fieldClass} />
+              </label>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className={labelClass}>
+                  <span>Утасны дугаар *</span>
+                  <input type="tel" required autoComplete="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className={fieldClass} />
+                </label>
+                <label className={labelClass}>
+                  <span>И-мэйл</span>
+                  <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={fieldClass} />
+                </label>
               </div>
-
-              {/* Phone */}
-              <div>
-                <input
-                  type="tel"
-                  required
-                  placeholder="Утасны дугаар *"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-[13px] text-ink placeholder-subtle outline-none transition-all focus:border-accent focus:ring-1 focus:ring-accent"
-                />
-              </div>
-
-              {/* Email */}
-              <div>
-                <input
-                  type="email"
-                  placeholder="И-мэйл"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-[13px] text-ink placeholder-subtle outline-none transition-all focus:border-accent focus:ring-1 focus:ring-accent"
-                />
-              </div>
-
-              {/* Car selection dropdown */}
-              <div className="relative">
-                <select
-                  value={selectedCar}
-                  onChange={(e) => setSelectedCar(e.target.value)}
-                  className="w-full appearance-none rounded-lg border border-line bg-surface px-3.5 py-2.5 text-[13px] text-ink outline-none transition-all focus:border-accent focus:ring-1 focus:ring-accent cursor-pointer"
-                >
-                  <option value="">Сонирхож буй машин</option>
-                  {cars.map((car) => (
-                    <option key={car.slug} value={car.slug}>
-                      {car.brand} {car.name}
-                    </option>
-                  ))}
-                  <option value="other">Бусад загвар захиалах</option>
-                </select>
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-subtle"
-                >
-                  <path d="m6 9 6 6 6-6" />
-                </svg>
-              </div>
-
-              {/* Message */}
-              <div>
+              <label className={labelClass}>
+                <span>Сонирхож буй машин</span>
+                <span className="relative">
+                  <select value={selectedCar} onChange={(e) => setSelectedCar(e.target.value)} className={`${fieldClass} cursor-pointer appearance-none pr-10`}>
+                    <option value="">Сонгоогүй</option>
+                    {cars.map((car) => (
+                      <option key={car.slug} value={car.slug}>
+                        {car.brand} {car.name}
+                      </option>
+                    ))}
+                    <option value="other">Бусад загвар захиалах</option>
+                  </select>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-subtle">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </span>
+              </label>
+              <label className={labelClass}>
+                <span>Зурвас *</span>
                 <textarea
                   required
-                  rows={3}
-                  placeholder="Зурвас *"
+                  rows={4}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-[13px] text-ink placeholder-subtle outline-none transition-all focus:border-accent focus:ring-1 focus:ring-accent"
+                  className="w-full rounded-xl border border-border-strong bg-surface-2 px-4 py-3 text-[14px] text-text placeholder:text-subtle outline-none transition-colors focus:border-accent"
                 />
-              </div>
-
-              {/* Agreement checkbox */}
-              <label className="flex items-center gap-2 text-[11px] text-mute cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={agree}
-                  onChange={(e) => setAgree(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-border-strong text-ink accent-accent"
-                />
+              </label>
+              <label className="flex cursor-pointer select-none items-center gap-3 text-[13px] text-muted">
+                <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="h-4 w-4 rounded border-border-strong accent-accent" />
                 <span>Би хувийн мэдээллийг боловсруулахыг зөвшөөрч байна.</span>
               </label>
 
               {error && (
-                <p className="text-[12px] font-medium text-red-600">{error}</p>
+                <p role="alert" className="rounded-xl border border-[#e5484d]/40 bg-[#e5484d]/10 px-4 py-3 text-[14px] text-[#ffb3b5]">
+                  {error}
+                </p>
               )}
 
-              {/* Submit button */}
-              <button
-                type="submit"
-                disabled={sending || !agree}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-text py-3 text-[13px] font-bold text-bg shadow-md transition-all hover:bg-white active:scale-[0.98] disabled:opacity-60"
-              >
-                <span>{sending ? "Илгээж байна..." : isKhanBank ? "Зээл судлуулах" : "Илгээх"}</span>
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M5 12h14" />
-                  <path d="m12 5 7 7-7 7" />
-                </svg>
+              <button type="submit" disabled={sending || !agree} className="btn btn-primary mt-1 disabled:opacity-60">
+                {sending && <span aria-hidden className="h-4 w-4 animate-spin rounded-full border-2 border-bg/30 border-t-bg" />}
+                {sending ? "Илгээж байна..." : isKhanBank ? "Зээл судлуулах" : "Илгээх"}
+                {!sending && <span aria-hidden>→</span>}
               </button>
             </form>
           )}
-        </div>
+        </section>
 
-        {/* Col 3: Map & Showroom Visit */}
-        <div className="flex flex-col gap-4">
-          {/* Map Card */}
-          <div className="relative overflow-hidden rounded-2xl border border-line bg-surface p-2 shadow-sm min-h-[220px]">
-            {/* Styled Map Canvas Visual */}
-            <div className="relative h-[210px] w-full overflow-hidden rounded-xl bg-surface-2">
-              {/* Map background svg illustration with roads and river */}
-              <svg
-                viewBox="0 0 400 240"
-                className="h-full w-full object-cover"
-                preserveAspectRatio="none"
-              >
-                {/* Background Land */}
-                <rect width="400" height="240" fill="#f1f5f9" />
-
-                {/* Parks / Greenery */}
-                <path
-                  d="M10 20 Q 80 10 100 60 Q 60 100 10 80 Z"
-                  fill="#e2ece9"
-                />
-                <text x="25" y="55" fontSize="9" fill="#64748b" fontWeight="600">
-                  River Garden
-                </text>
-
-                {/* Tuul River */}
-                <path
-                  d="M-20 140 C 80 120, 200 180, 420 150 L 420 190 C 200 220, 80 160, -20 180 Z"
-                  fill="#bae6fd"
-                />
-                <text x="70" y="160" fontSize="9" fill="#0284c7" fontWeight="600">
-                  Туул гол
-                </text>
-
-                {/* Main Roads */}
-                <path
-                  d="M160 0 L 160 240"
-                  stroke="#cbd5e1"
-                  strokeWidth="12"
-                  fill="none"
-                />
-                <path
-                  d="M160 0 L 160 240"
-                  stroke="#ffffff"
-                  strokeWidth="8"
-                  fill="none"
-                />
-
-                <path
-                  d="M0 80 Q 200 70 400 90"
-                  stroke="#cbd5e1"
-                  strokeWidth="10"
-                  fill="none"
-                />
-                <path
-                  d="M0 80 Q 200 70 400 90"
-                  stroke="#ffffff"
-                  strokeWidth="6"
-                  fill="none"
-                />
-
-                {/* Secondary roads */}
-                <path
-                  d="M260 80 L 260 240"
-                  stroke="#e2e8f0"
-                  strokeWidth="6"
-                  fill="none"
-                />
-                <path
-                  d="M0 200 L 400 200"
-                  stroke="#e2e8f0"
-                  strokeWidth="6"
-                  fill="none"
-                />
-
-                <text x="210" y="110" fontSize="9" fill="#64748b">
-                  Наадам Center
-                </text>
-                <text x="215" y="180" fontSize="8" fill="#64748b">
-                  Яармагийн гүүр
-                </text>
+        {/* Map + showroom */}
+        <div className="flex flex-col gap-6 lg:col-span-5">
+          <div className="relative overflow-hidden rounded-3xl border border-line bg-surface">
+            <div className="relative h-[260px] w-full">
+              <svg viewBox="0 0 400 240" className="h-full w-full" preserveAspectRatio="none" role="img" aria-label="Шоурумын байршлын бүдүүвч зураг">
+                <rect width="400" height="240" fill="#131518" />
+                <path d="M10 20 Q 80 10 100 60 Q 60 100 10 80 Z" fill="#17231f" />
+                <text x="25" y="55" fontSize="9" fill="#8a8580" fontWeight="600">River Garden</text>
+                <path d="M-20 140 C 80 120, 200 180, 420 150 L 420 190 C 200 220, 80 160, -20 180 Z" fill="#14323a" />
+                <text x="70" y="160" fontSize="9" fill="#5fd4c4" fontWeight="600">Туул гол</text>
+                <path d="M160 0 L 160 240" stroke="#2a2e35" strokeWidth="12" fill="none" />
+                <path d="M160 0 L 160 240" stroke="#3a3f47" strokeWidth="6" fill="none" />
+                <path d="M0 80 Q 200 70 400 90" stroke="#2a2e35" strokeWidth="10" fill="none" />
+                <path d="M0 80 Q 200 70 400 90" stroke="#3a3f47" strokeWidth="5" fill="none" />
+                <path d="M260 80 L 260 240" stroke="#1f2226" strokeWidth="6" fill="none" />
+                <path d="M0 200 L 400 200" stroke="#1f2226" strokeWidth="6" fill="none" />
+                <text x="210" y="110" fontSize="9" fill="#8a8580">Наадам Center</text>
+                <text x="215" y="180" fontSize="8" fill="#8a8580">Яармагийн гүүр</text>
               </svg>
-
-              {/* Showroom Map Pin Popup */}
-              <div className="absolute right-4 top-4 z-10 max-w-[200px] rounded-xl bg-surface/95 p-3 shadow-md backdrop-blur-sm border border-line">
-                <div className="flex items-start gap-2">
-                  <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-text text-bg">
-                    <svg
-                      width="10"
-                      height="10"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="3"
-                    >
-                      <circle cx="12" cy="10" r="3" />
-                      <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <h4 className="text-[11px] font-bold text-ink">
-                      NDA AUTO Showroom
-                    </h4>
-                    <p className="mt-0.5 text-[9px] text-mute leading-tight">
-                      Улаанбаатар хот, Хан-Уул дүүрэг Яармагийн авто худалдааны
-                      төв
-                    </p>
-                    <a
-                      href="https://maps.google.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-1.5 inline-flex items-center gap-1 text-[9px] font-bold text-ink hover:underline"
-                    >
-                      Газрын зураг дээр харах →
-                    </a>
-                  </div>
-                </div>
-              </div>
-
-              {/* Map controls */}
-              <div className="absolute right-3 bottom-3 flex flex-col gap-1 rounded-lg bg-surface p-0.5 shadow-sm border border-line">
-                <button
-                  type="button"
-                  aria-label="Томруулах"
-                  className="flex h-5 w-5 items-center justify-center text-[12px] font-bold text-ink hover:bg-white/5 rounded"
-                >
-                  +
-                </button>
-                <div className="h-[1px] bg-border" />
-                <button
-                  type="button"
-                  aria-label="Жижигрүүлэх"
-                  className="flex h-5 w-5 items-center justify-center text-[12px] font-bold text-ink hover:bg-white/5 rounded"
-                >
-                  -
-                </button>
+              <div className="absolute left-4 right-4 top-4 max-w-[240px] rounded-2xl border border-line bg-bg/85 p-4 backdrop-blur-md">
+                <p className="text-[13px] font-bold text-text">NDA AUTO Showroom</p>
+                <p className="mt-1 text-[12px] leading-snug text-muted">Улаанбаатар хот, Хан-Уул дүүрэг Яармагийн авто худалдааны төв</p>
+                <a href="https://maps.google.com" target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-8 items-center gap-1 text-[12px] font-semibold text-accent hover:underline">
+                  Газрын зураг дээр харах <span aria-hidden>→</span>
+                </a>
               </div>
             </div>
           </div>
 
-          {/* Showroom Visit Promo Card */}
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-bg via-surface to-photo p-5 text-white shadow-sm">
-            <div className="relative z-10 flex flex-col justify-between h-full">
-              <div>
-                <h3 className="text-[16px] font-bold text-white tracking-tight">
-                  Манай шоурумд зочлоорой
-                </h3>
-                <p className="mt-1 text-[12px] text-white/70 leading-relaxed max-w-xs">
-                  Шинэ үеийн автомашинуудыг өөрийн нүдээр үзэж, туршиж
-                  мэдрээрэй.
-                </p>
-              </div>
-
-              <div className="mt-4 flex items-center justify-between">
-                <a
-                  href="https://maps.google.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 text-[11px] font-semibold text-white backdrop-blur-sm transition-all hover:bg-white hover:text-dark"
-                >
-                  Чиглэл авах
-                  <svg
-                    width="12"
-                    height="12"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
+          <div className="rounded-3xl border border-line bg-surface p-6 md:p-7">
+            <h3 className="font-display text-[18px] font-bold text-text">Манай шоурумд зочлоорой</h3>
+            <p className="mt-2 text-[14px] leading-6 text-muted">Шинэ үеийн автомашинуудыг өөрийн нүдээр үзэж, туршиж мэдрээрэй.</p>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+              <a href="https://maps.google.com" target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+                Чиглэл авах <span aria-hidden>→</span>
+              </a>
+              <div className="flex flex-wrap gap-2">
+                {socials.map((social) => (
+                  <a
+                    key={social.name}
+                    href="#"
+                    aria-label={social.name}
+                    className="flex h-11 w-11 items-center justify-center rounded-full border border-border-strong text-text-2 transition-colors hover:border-text hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
-                    <path d="M5 12h14" />
-                    <path d="m12 5 7 7-7 7" />
-                  </svg>
-                </a>
-
-                {/* Showroom car graphic badge */}
-                <div className="flex items-center gap-1 text-[10px] font-bold tracking-widest text-white/40 uppercase">
-                  NDA AUTO
-                </div>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill={social.fill ? "currentColor" : "none"} stroke={social.fill ? "none" : "currentColor"} strokeWidth="2" aria-hidden>
+                      {social.path}
+                    </svg>
+                  </a>
+                ))}
               </div>
             </div>
           </div>
@@ -709,55 +397,36 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
       </div>
 
       {/* FAQ Section */}
-      <section className="mt-16">
-        <div className="mb-6 flex items-center justify-between">
-          <h2 className="text-2xl font-bold tracking-tight text-ink">
+      <section aria-labelledby="contact-faq-title">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <h2 id="contact-faq-title" className="font-display text-[26px] font-bold leading-tight text-text md:text-[32px]">
             Түгээмэл асуултууд
           </h2>
-          <Link
-            href="/about"
-            className="inline-flex items-center gap-1 text-[13px] font-semibold text-ink hover:underline"
-          >
-            <span>Бүгдийг харах</span>
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
+          {/* TODO: there is no FAQ page yet; this still points to /about as before. */}
+          <Link href="/about" className="group inline-flex min-h-11 items-center gap-2 text-[14px] font-semibold text-text-2 transition-colors hover:text-text">
+            Бүгдийг харах
+            <span aria-hidden className="transition-transform group-hover:translate-x-1 motion-reduce:group-hover:translate-x-0">→</span>
           </Link>
         </div>
-
-        {/* 2x2 FAQ Grid */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid gap-3 md:grid-cols-2">
           {faqs.map((faq) => {
             const isOpen = openFaq === faq.id;
             return (
-              <div
-                key={faq.id}
-                className="overflow-hidden rounded-xl border border-line bg-surface transition-all shadow-sm"
-              >
+              <div key={faq.id} className="overflow-hidden rounded-2xl border border-line bg-surface">
                 <button
                   type="button"
                   onClick={() => toggleFaq(faq.id)}
-                  className="flex w-full items-center justify-between p-4 text-left font-bold text-[14px] text-ink hover:text-brand transition-colors"
+                  aria-expanded={isOpen}
+                  aria-controls={`contact-faq-${faq.id}`}
+                  className="flex min-h-14 w-full items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold text-text transition-colors hover:text-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
                 >
                   <span>{faq.question}</span>
-                  <span
-                    className={`ml-3 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[16px] text-mute transition-transform ${
-                      isOpen ? "rotate-45" : ""
-                    }`}
-                  >
+                  <span aria-hidden className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border-strong text-[16px] text-muted transition-transform ${isOpen ? "rotate-45" : ""}`}>
                     +
                   </span>
                 </button>
                 {isOpen && (
-                  <div className="px-4 pb-4 pt-1 text-[13px] text-mute leading-relaxed border-t border-line">
+                  <div id={`contact-faq-${faq.id}`} className="border-t border-line px-5 pb-5 pt-4 text-[14px] leading-7 text-muted">
                     {faq.answer}
                   </div>
                 )}

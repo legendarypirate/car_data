@@ -147,7 +147,7 @@ export function Header({ data, phone }: { data?: HeaderCms | null; phone?: strin
                   key={link.label}
                   href={link.href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative rounded-full px-4 py-2 text-[14px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                  className={`relative rounded-full px-3 py-2 text-[14px] font-medium xl:px-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                     active
                       ? "text-text after:absolute after:bottom-0 after:left-1/2 after:h-[2px] after:w-5 after:-translate-x-1/2 after:rounded-full after:bg-accent"
                       : "text-muted hover:text-text"
@@ -227,7 +227,7 @@ export function Header({ data, phone }: { data?: HeaderCms | null; phone?: strin
                   Туршилтын жолоодлого
                 </Link>
 
-                <div className="hidden text-[12px] font-medium text-subtle lg:block">
+                <div className="hidden text-[12px] font-medium text-subtle xl:block">
                   <span className="cursor-pointer font-semibold text-text">{header.langPrimary}</span>
                   <span className="mx-1.5 opacity-40">|</span>
                   <span className="cursor-pointer transition-colors hover:text-text">{header.langSecondary}</span>
