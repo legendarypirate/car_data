@@ -31,6 +31,19 @@ export async function submitInquiry(payload: InquiryPayload) {
   return data;
 }
 
+/** Bracket tag the admin sees at the top of notes, e.g. "[Тест драйв]". Plain messages get none. */
+const INQUIRY_PREFIXES: Record<string, string> = {
+  khanbank: "Хаан банкны зээл",
+  testdrive: "Тест драйв",
+  financing: "Санхүүжилт",
+};
+
+/** Builds the notes field exactly as the contact form always has: "[Prefix]\nmessage". */
+export function inquiryNotes(type: string, message: string) {
+  const prefix = INQUIRY_PREFIXES[type] || "";
+  return prefix ? `[${prefix}]\n${message}` : message;
+}
+
 interface ContactSectionProps {
   defaultCar?: string;
 }
@@ -125,14 +138,6 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
       : selectedCar === "other"
         ? "Бусад загвар"
         : selectedCar || "Тодорхойгүй";
-    const prefix =
-      inquiryType === "khanbank"
-        ? "Хаан банкны зээл"
-        : inquiryType === "testdrive"
-          ? "Тест драйв"
-          : inquiryType === "financing"
-            ? "Санхүүжилт"
-            : "";
     setSending(true);
     setError("");
     try {
@@ -141,7 +146,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
         phone,
         email: email.trim() || "-",
         car: carLabel,
-        notes: prefix ? `[${prefix}]\n${message}` : message,
+        notes: inquiryNotes(inquiryType, message),
       });
       setSubmitted(true);
     } catch (err) {

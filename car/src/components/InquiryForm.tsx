@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { fetchCars } from "@/lib/cars";
-import { submitInquiry, type InquiryPayload } from "@/components/ContactSection";
+import { inquiryNotes, submitInquiry, type InquiryPayload } from "@/components/ContactSection";
 import type { Car } from "@/data/cars";
 
 const field =
@@ -14,12 +14,17 @@ export const INQUIRY_TYPES = {
 } as const;
 export type InquiryType = keyof typeof INQUIRY_TYPES;
 
+const DEFAULT_MESSAGES: Record<InquiryType, string> = {
+  order: "Захиалга өгөх хүсэлт.",
+  testdrive: "Туршилтын жолоодлого хийх хүсэлт.",
+};
+
 type Errors = Partial<Record<"name" | "email" | "phone", string>>;
 type Status = "idle" | "submitting" | "success" | "error";
 
 /**
- * Same fields the contact page sends. The endpoint has no request-type field,
- * so the type goes into notes as text, ahead of the customer's own note.
+ * Same fields and the same notes format as the contact page: a test drive is
+ * tagged "[Тест драйв]" on the first line; an order has no tag, like a plain contact message.
  */
 export function buildInquiryPayload(input: {
   name: string;
@@ -29,13 +34,13 @@ export function buildInquiryPayload(input: {
   notes: string;
   type: InquiryType;
 }): InquiryPayload {
-  const note = input.notes.trim();
   return {
     name: input.name.trim(),
     phone: input.phone.trim(),
     email: input.email.trim() || "-",
     car: input.car || "Тодорхойгүй",
-    notes: [`Төрөл: ${INQUIRY_TYPES[input.type]}`, note].filter(Boolean).join("\n"),
+    // The contact form never sends an empty message, so a blank note gets a short default.
+    notes: inquiryNotes(input.type, input.notes.trim() || DEFAULT_MESSAGES[input.type]),
   };
 }
 
