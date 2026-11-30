@@ -37,11 +37,12 @@ const stages = [
 
 export default function ImportPage() {
   return (
-    <main className="mx-auto w-full max-w-[1200px] px-5 py-12">
-      <h1 className="max-w-3xl text-4xl font-semibold tracking-tight">
+    <main className="mx-auto w-full max-w-[1240px] px-6 py-16 lg:py-24">
+      {/* TODO(content): this page is English template copy for "HBT"; replace with NDA AUTO Mongolian copy. */}
+      <h1 className="max-w-3xl font-display text-[40px] font-extrabold leading-tight text-text md:text-[56px]">
         We import. Then we sell.
       </h1>
-      <p className="mt-4 max-w-2xl text-[15px] leading-8 text-mute">
+      <p className="mt-5 max-w-2xl text-[16px] leading-8 text-muted">
         HBT is not a referral site. The cars on this floor crossed the ocean on
         our bill of lading. That is why a Xiaomi can show as “18 days out” and a
         Seal can be driven this Saturday.
@@ -53,14 +54,14 @@ export default function ImportPage() {
             key={stage.title}
             className="grid gap-3 border-t border-line py-7 md:grid-cols-[80px_220px_1fr]"
           >
-            <p className="text-2xl font-bold text-brand">
+            <p className="font-display text-[28px] font-extrabold tabular-nums text-accent">
               {String(index + 1).padStart(2, "0")}
             </p>
             <div>
-              <h2 className="text-xl font-semibold">{stage.title}</h2>
-              <p className="mt-1 text-[12px] text-mute">{stage.weeks}</p>
+              <h2 className="font-display text-[20px] font-bold text-text">{stage.title}</h2>
+              <p className="mt-1 text-[13px] text-subtle">{stage.weeks}</p>
             </div>
-            <p className="text-sm leading-7 text-mute">{stage.copy}</p>
+            <p className="text-[15px] leading-7 text-muted">{stage.copy}</p>
           </li>
         ))}
       </ol>
@@ -82,10 +83,10 @@ export default function ImportPage() {
         ].map(([title, copy]) => (
           <article
             key={title}
-            className="rounded-xl border border-line bg-white p-5"
+            className="rounded-2xl border border-line bg-surface p-6"
           >
-            <h3 className="text-lg font-semibold">{title}</h3>
-            <p className="mt-2 text-sm leading-7 text-mute">{copy}</p>
+            <h3 className="font-display text-[18px] font-bold text-text">{title}</h3>
+            <p className="mt-2 text-[14px] leading-7 text-muted">{copy}</p>
           </article>
         ))}
       </div>
@@ -93,13 +94,13 @@ export default function ImportPage() {
       <div className="mt-10 flex flex-wrap gap-3">
         <Link
           href="/inventory"
-          className="inline-flex h-11 items-center rounded-lg bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-dark"
+          className="btn btn-primary"
         >
           See what is here
         </Link>
         <Link
           href="/contact"
-          className="inline-flex h-11 items-center rounded-lg border border-line px-5 text-sm font-semibold hover:border-brand hover:text-brand"
+          className="btn btn-ghost"
         >
           Start an order
         </Link>

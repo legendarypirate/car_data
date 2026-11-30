@@ -1,129 +1,123 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { formatPrice } from "@/lib/format";
+import {
+  calculateLoan,
+  DEFAULT_ANNUAL_RATE,
+  DEFAULT_DOWN_PERCENT,
+  DEFAULT_TERM_MONTHS,
+  DOWN_PAYMENT_OPTIONS,
+  LOAN_TERM_OPTIONS,
+} from "@/lib/loan";
 import { KhanBankLoanButton } from "@/components/KhanBankLoanButton";
+
+const pillBase =
+  "inline-flex min-h-11 items-center justify-center rounded-full border px-4 text-[13px] font-semibold tabular-nums transition-[background-color,border-color,color,transform] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:active:scale-100";
+const pillOn = "border-text bg-text text-bg";
+const pillOff = "border-border-strong text-text-2 hover:border-text hover:text-text";
 
 export function CarDetailFinancing({
   carPrice,
   carName,
   carSlug,
+  embedded = false,
 }: {
   carPrice: number;
   carName: string;
   carSlug: string;
+  /** Render without the outer card and heading (used inside FinancingSection). */
+  embedded?: boolean;
 }) {
-  const [downPaymentPercent, setDownPaymentPercent] = useState<number>(30);
-  const [termMonths, setTermMonths] = useState<number>(36);
+  const [downPaymentPercent, setDownPaymentPercent] = useState<number>(DEFAULT_DOWN_PERCENT);
+  const [termMonths, setTermMonths] = useState<number>(DEFAULT_TERM_MONTHS);
+  const price = Number(carPrice) > 0 ? Number(carPrice) : 0;
+  const hasPrice = price > 0;
 
-  const { downPaymentAmount, loanPrincipal, monthlyPayment } = useMemo(() => {
-    const down = Math.round(carPrice * (downPaymentPercent / 100));
-    const principal = Math.max(0, carPrice - down);
-    const monthlyRate = 0.012; // 1.2% per month
-    const n = termMonths;
-    let monthly = 0;
+  const { downPaymentAmount, loanPrincipal, monthlyPayment } = useMemo(
+    () =>
+      calculateLoan({
+        price,
+        downPercent: downPaymentPercent,
+        termMonths,
+        annualRate: DEFAULT_ANNUAL_RATE,
+      }),
+    [price, downPaymentPercent, termMonths],
+  );
 
-    if (principal > 0 && n > 0) {
-      monthly = Math.round(
-        (principal * (monthlyRate * Math.pow(1 + monthlyRate, n))) /
-          (Math.pow(1 + monthlyRate, n) - 1)
-      );
-    }
+  const body = (
+    <div className="grid gap-6 lg:grid-cols-12">
+      <div className="space-y-8 lg:col-span-7">
+        <fieldset>
+          <legend className="mb-3 text-[13px] font-semibold text-text">Урьдчилгаа төлбөр</legend>
+          <div className="flex flex-wrap gap-2">
+            {DOWN_PAYMENT_OPTIONS.map((percent) => (
+              <button
+                key={percent}
+                type="button"
+                aria-pressed={downPaymentPercent === percent}
+                onClick={() => setDownPaymentPercent(percent)}
+                className={`${pillBase} ${downPaymentPercent === percent ? pillOn : pillOff}`}
+              >
+                {percent}%
+              </button>
+            ))}
+          </div>
+        </fieldset>
 
-    return {
-      downPaymentAmount: down,
-      loanPrincipal: principal,
-      monthlyPayment: monthly,
-    };
-  }, [carPrice, downPaymentPercent, termMonths]);
+        <fieldset>
+          <legend className="mb-3 text-[13px] font-semibold text-text">Зээлийн хугацаа</legend>
+          <div className="flex flex-wrap gap-2">
+            {LOAN_TERM_OPTIONS.map((months) => (
+              <button
+                key={months}
+                type="button"
+                aria-pressed={termMonths === months}
+                onClick={() => setTermMonths(months)}
+                className={`${pillBase} ${termMonths === months ? pillOn : pillOff}`}
+              >
+                {months} сар
+              </button>
+            ))}
+          </div>
+        </fieldset>
 
-  return (
-    <div className="rounded-2xl border border-[#e2e8f0] bg-white p-6 lg:p-8 shadow-sm">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h3 className="text-xl font-bold tracking-tight text-ink">
-            {carName} — Санхүүжилтийн тооцоолуур
-          </h3>
-          <p className="mt-1 text-[13px] text-[#64748b]">
-            Урьдчилгаа болон хугацааг тохируулан сарын төлбөрөө урьдчилан
-            тооцоолоорой.
-          </p>
-        </div>
-        <div className="text-right">
-          <span className="text-[12px] text-[#64748b] block">Нийт үнэ</span>
-          <span className="text-xl font-extrabold text-ink font-mono">
-            {formatPrice(carPrice)}
-          </span>
-        </div>
+        <p className="text-[12px] leading-5 text-subtle">
+          *Тооцоолол нь жишиг бөгөөд банк болон ББСБ-ын нөхцөлөөс хамааран өөрчлөгдөх боломжтой.
+        </p>
       </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
-        {/* Sliders & Controls */}
-        <div className="space-y-6 lg:col-span-7">
-          {/* Down Payment Slider */}
-          <div>
-            <div className="flex items-center justify-between mb-2 text-[13px]">
-              <span className="font-semibold text-ink">Урьдчилгаа төлбөр</span>
-              <span className="font-bold text-ink font-mono">
-                {downPaymentPercent}% ({formatPrice(downPaymentAmount)})
-              </span>
-            </div>
-            <input
-              type="range"
-              min="10"
-              max="70"
-              step="5"
-              value={downPaymentPercent}
-              onChange={(e) => setDownPaymentPercent(Number(e.target.value))}
-              className="w-full accent-[#0c121d] h-2 bg-[#e2e8f0] rounded-lg appearance-none cursor-pointer"
-            />
-            <div className="mt-1 flex items-center justify-between text-[11px] text-[#94a3b8]">
-              <span>10% (хамгийн бага)</span>
-              <span>70%</span>
-            </div>
-          </div>
-
-          {/* Term Selector */}
-          <div>
-            <label className="block text-[13px] font-semibold text-ink mb-2">
-              Зээлийн хугацаа
-            </label>
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-              {[12, 24, 36, 48, 60, 84].map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => setTermMonths(m)}
-                  className={`rounded-lg py-2 text-[12px] font-bold transition-all ${
-                    termMonths === m
-                      ? "bg-[#0c121d] text-white shadow-sm"
-                      : "border border-[#e2e8f0] bg-white text-[#475569] hover:border-[#0c121d] hover:text-ink"
-                  }`}
-                >
-                  {m} сар
-                </button>
+      <div className="flex flex-col rounded-2xl border border-line bg-surface p-6 md:p-7 lg:col-span-5">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-subtle">Сарын төлбөр (ойролцоогоор)</p>
+        {hasPrice ? (
+          <>
+            <p className="mt-3 font-display text-[40px] font-extrabold leading-none tabular-nums text-accent md:text-[48px]" aria-live="polite">
+              {formatPrice(monthlyPayment)}
+            </p>
+            <dl className="mt-6 space-y-3 border-t border-line pt-5 text-[14px]">
+              {[
+                ["Машины үнэ", formatPrice(price)],
+                [`Урьдчилгаа (${downPaymentPercent}%)`, formatPrice(downPaymentAmount)],
+                ["Зээлийн дүн", formatPrice(loanPrincipal)],
+                ["Жилийн хүү", `${DEFAULT_ANNUAL_RATE}%`],
+              ].map(([label, value]) => (
+                <div key={label} className="flex items-center justify-between gap-4">
+                  <dt className="text-muted">{label}</dt>
+                  <dd className="font-semibold tabular-nums text-text">{value}</dd>
+                </div>
               ))}
-            </div>
+            </dl>
+          </>
+        ) : (
+          <div className="mt-3">
+            <p className="text-[14px] leading-6 text-muted">Үнийн мэдээлэл ороогүй тул сарын төлбөрийг зөвлөх тооцоолж өгнө.</p>
+            <Link href={`/contact?car=${encodeURIComponent(carSlug)}`} className="btn btn-primary mt-5">
+              Үнэ лавлах
+            </Link>
           </div>
-        </div>
-
-        {/* Output Box */}
-        <div className="rounded-2xl bg-[#0c121d] p-6 text-white shadow-md lg:col-span-5 flex flex-col justify-between">
-          <div>
-            <span className="text-[11px] font-semibold text-white/70 uppercase tracking-wider">
-              Сарын төлбөр (ойролцоогоор)
-            </span>
-            <div className="mt-2 text-3xl font-extrabold text-white font-mono">
-              ₮ {monthlyPayment.toLocaleString("en-US")}
-            </div>
-            <div className="mt-3 flex items-center justify-between text-[12px] text-white/70 border-t border-white/10 pt-3">
-              <span>Зээлийн дүн:</span>
-              <span className="font-bold text-white font-mono">
-                {formatPrice(loanPrincipal)}
-              </span>
-            </div>
-          </div>
-
+        )}
+        <div className="mt-auto pt-6">
           <KhanBankLoanButton
             car={carSlug}
             downPercent={downPaymentPercent}
@@ -131,10 +125,25 @@ export function CarDetailFinancing({
             monthly={monthlyPayment}
             price={carPrice}
             variant="light"
-            className="mt-6 h-10 w-full"
+            className="w-full"
           />
         </div>
       </div>
+    </div>
+  );
+
+  if (embedded) return body;
+
+  return (
+    <div className="rounded-3xl border border-line bg-surface-2 p-6 md:p-10">
+      <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-accent">Санхүүжилт</p>
+      <h2 className="mt-3 font-display text-[28px] font-bold leading-tight text-text md:text-[36px]">
+        {carName} — Санхүүжилтийн тооцоолуур
+      </h2>
+      <p className="mt-2 max-w-2xl text-[14px] leading-6 text-muted">
+        Урьдчилгаа болон хугацааг сонгоод сарын төлбөрөө урьдчилан тооцоолоорой.
+      </p>
+      <div className="mt-8">{body}</div>
     </div>
   );
 }

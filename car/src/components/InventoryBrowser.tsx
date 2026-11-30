@@ -2,9 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { CarCard } from "@/components/CarCard";
+import Image from "next/image";
+import Link from "next/link";
+import { CarCard, carPrice, carRangeKm, priceInquiryHref } from "@/components/CarCard";
+import { Reveal } from "@/components/Reveal";
+import { StatusBadge } from "@/components/StatusBadge";
 import { fetchBrands, type Brand } from "@/lib/brands";
-import { fetchCars } from "@/lib/cars";
+import { carHref, fetchCars } from "@/lib/cars";
+import { formatPrice } from "@/lib/format";
 import { type Car } from "@/data/cars";
 
 const categories = [
@@ -30,7 +35,7 @@ export function InventoryBrowser() {
   const [selectedFuels, setSelectedFuels] = useState<string[]>([]);
   const [selectedDrivetrains, setSelectedDrivetrains] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState<string>("newest");
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("list");
   const [currentPage, setCurrentPage] = useState(1);
   const [brands, setBrands] = useState<Brand[]>([]);
   const [cars, setCars] = useState<Car[]>([]);
@@ -43,12 +48,16 @@ export function InventoryBrowser() {
     });
   }, []);
 
-  useEffect(() => {
+  // Sync filters from the URL whenever the query string changes (adjusting state during render).
+  const paramsKey = params.toString();
+  const [syncedParams, setSyncedParams] = useState<string | null>(null);
+  if (paramsKey !== syncedParams) {
+    setSyncedParams(paramsKey);
     setSearchQuery(params.get("q") ?? "");
     setCurrentPage(1);
     const brand = params.get("brand");
     if (brand) setSelectedBrands([brand]);
-  }, [params]);
+  }
 
   // Toggle brand selection
   const toggleBrand = (brand: string) => {
@@ -179,28 +188,71 @@ export function InventoryBrowser() {
     return counts;
   }, [brands, cars]);
 
+  const visibleBrands = brands.slice(0, showMoreBrands ? brands.length : 8);
+
   return (
     <div className="w-full">
-      {/* Category Icons Bar */}
-      <div className="mb-10 w-full overflow-x-auto pb-2 scrollbar-none">
-        <div className="flex min-w-[780px] items-center justify-between rounded-xl bg-white p-2 shadow-sm border border-[#e2e8f0]">
+      {/* Brand pills + result count */}
+      <div className="mb-6 flex flex-col gap-4">
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Брэндээр шүүх">
+          <button
+            type="button"
+            aria-pressed={selectedBrands.length === 0}
+            onClick={() => {
+              setSelectedBrands([]);
+              setCurrentPage(1);
+            }}
+            className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-[13px] font-semibold transition-[background-color,border-color,color,transform] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:active:scale-100 ${selectedBrands.length === 0 ? "border-text bg-text text-bg" : "border-border-strong text-text-2 hover:border-text hover:text-text"}`}
+          >
+            Бүгд
+          </button>
+          {visibleBrands.map((b) => {
+            const active = selectedBrands.includes(b.name);
+            return (
+              <button
+                key={b.id || b.name}
+                type="button"
+                aria-pressed={active}
+                onClick={() => toggleBrand(b.name)}
+                className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-[13px] font-semibold transition-[background-color,border-color,color,transform] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:active:scale-100 ${active ? "border-text bg-text text-bg" : "border-border-strong text-text-2 hover:border-text hover:text-text"}`}
+              >
+                {b.name}
+                <span className={`text-[12px] font-medium tabular-nums ${active ? "text-bg/60" : "text-subtle"}`}>
+                  {brandCounts[b.name] || 0}
+                </span>
+              </button>
+            );
+          })}
+          {brands.length > 8 && (
+            <button
+              type="button"
+              onClick={() => setShowMoreBrands(!showMoreBrands)}
+              className="inline-flex min-h-11 items-center px-2 text-[13px] font-semibold text-muted hover:text-text"
+            >
+              {showMoreBrands ? "Хураах" : "Бусад брэндүүд"}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Body-type pills (scroll inside the row on narrow screens) */}
+      <div className="mb-10 -mx-1 overflow-x-auto px-1 pb-1">
+        <div className="flex w-max gap-2" role="group" aria-label="Төрлөөр шүүх">
           {categories.map((cat) => {
             const isActive = selectedCategory === cat.id;
             return (
               <button
                 key={cat.id}
+                type="button"
+                aria-pressed={isActive}
                 onClick={() => {
                   setSelectedCategory(cat.id);
                   setCurrentPage(1);
                 }}
-                className={`flex flex-1 flex-col items-center justify-center gap-1.5 rounded-lg py-3 px-2 text-center transition-all ${
-                  isActive
-                    ? "bg-[#0c121d] text-white shadow-md"
-                    : "text-[#475569] hover:bg-[#f8fafc] hover:text-[#0c121d]"
-                }`}
+                className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-[13px] font-semibold transition-[background-color,border-color,color,transform] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:active:scale-100 ${isActive ? "border-text bg-text text-bg" : "border-border-strong text-text-2 hover:border-text hover:text-text"}`}
               >
                 {/* Icons */}
-                <div className="h-5 w-5 flex items-center justify-center">
+                <span aria-hidden className="flex h-5 w-5 items-center justify-center">
                   {cat.icon === "all" && (
                     <svg
                       width="20"
@@ -336,23 +388,19 @@ export function InventoryBrowser() {
                       <path d="M6 3h12l4 6-10 12L2 9z" />
                     </svg>
                   )}
-                </div>
-                <span className="text-[12px] font-semibold whitespace-nowrap">
-                  {cat.label}
                 </span>
+                <span className="whitespace-nowrap">{cat.label}</span>
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* Main Content Layout: Sidebar + Car Grid */}
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[260px_1fr] xl:grid-cols-[280px_1fr]">
-        {/* Left Filter Sidebar */}
-        <aside className="flex flex-col gap-6">
-          {/* Search Filter */}
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[260px_minmax(0,1fr)]">
+        {/* Filter sidebar */}
+        <aside className="flex flex-col gap-8 lg:sticky lg:top-24 lg:self-start">
           <div>
-            <h3 className="mb-2.5 text-[14px] font-bold text-ink">Хайлт</h3>
+            <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-subtle">Хайлт</h3>
             <div className="relative">
               <input
                 type="text"
@@ -362,77 +410,18 @@ export function InventoryBrowser() {
                   setCurrentPage(1);
                 }}
                 placeholder="Машины нэр, брэнд..."
-                className="w-full rounded-lg border border-[#e2e8f0] bg-white py-2.5 pl-3.5 pr-9 text-[13px] text-ink placeholder-[#94a3b8] shadow-sm outline-none transition-all focus:border-[#0c121d] focus:ring-1 focus:ring-[#0c121d]"
+                aria-label="Машины нэр, брэнд хайх"
+                className="h-12 w-full rounded-full border border-border-strong bg-surface pl-5 pr-11 text-[14px] text-text placeholder:text-subtle outline-none transition-colors focus:border-accent"
               />
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94a3b8]"
-              >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="absolute right-4 top-1/2 -translate-y-1/2 text-subtle">
                 <circle cx="11" cy="11" r="8" />
                 <path d="m21 21-4.3-4.3" />
               </svg>
             </div>
           </div>
 
-          {/* Brand Filter */}
           <div>
-            <h3 className="mb-3 text-[14px] font-bold text-ink">Брэнд</h3>
-            <div className="space-y-2.5">
-              {brands.slice(0, showMoreBrands ? brands.length : 6).map((b) => (
-                <label
-                  key={b.id || b.name}
-                  className="flex items-center justify-between text-[13px] text-[#334155] cursor-pointer hover:text-ink select-none"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <input
-                      type="checkbox"
-                      checked={selectedBrands.includes(b.name)}
-                      onChange={() => toggleBrand(b.name)}
-                      className="h-4 w-4 rounded border-[#cbd5e1] text-[#0c121d] accent-[#0c121d] focus:ring-0"
-                    />
-                    <span>{b.name}</span>
-                  </div>
-                  <span className="text-[12px] text-[#94a3b8]">
-                    ({brandCounts[b.name] || 0})
-                  </span>
-                </label>
-              ))}
-            </div>
-
-            {brands.length > 6 && (
-              <button
-                type="button"
-                onClick={() => setShowMoreBrands(!showMoreBrands)}
-                className="mt-3 flex items-center gap-1 text-[12px] font-semibold text-[#64748b] hover:text-ink"
-              >
-                <span>{showMoreBrands ? "Хураах" : "Бусад брэндүүд"}</span>
-                <svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  className={`transition-transform ${showMoreBrands ? "rotate-180" : ""}`}
-                >
-                  <path d="m6 9 6 6 6-6" />
-                </svg>
-              </button>
-            )}
-          </div>
-
-          {/* Price Range */}
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-[14px] font-bold text-ink">Үнэ (₮)</h3>
-            </div>
+            <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-subtle">Үнэ (₮)</h3>
             <input
               type="range"
               min="50000000"
@@ -443,275 +432,185 @@ export function InventoryBrowser() {
                 setMaxPrice(Number(e.target.value));
                 setCurrentPage(1);
               }}
-              className="w-full accent-[#0c121d] h-1.5 bg-[#e2e8f0] rounded-lg appearance-none cursor-pointer"
+              aria-label="Дээд үнэ"
+              className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-border accent-accent"
             />
-            <div className="mt-2 flex items-center justify-between text-[11px] font-medium text-[#64748b]">
+            <div className="mt-2 flex items-center justify-between text-[12px] font-medium tabular-nums text-muted">
               <span>50,000,000</span>
               <span>{maxPrice >= 300000000 ? "300,000,000+" : maxPrice.toLocaleString()}</span>
             </div>
           </div>
 
-          {/* Fuel / Energy Filter */}
-          <div>
-            <h3 className="mb-3 text-[14px] font-bold text-ink">
-              Түлш / Эрчим хүч
-            </h3>
-            <div className="space-y-2.5">
+          <fieldset>
+            <legend className="mb-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-subtle">Түлш / Эрчим хүч</legend>
+            <div className="space-y-3">
               {[
                 { id: "EV", label: "Цахилгаан (EV)" },
                 { id: "HEV", label: "Хайбрид (HEV)" },
                 { id: "Petrol", label: "Бензин" },
                 { id: "Diesel", label: "Дизель" },
               ].map((f) => (
-                <label
-                  key={f.id}
-                  className="flex items-center gap-2.5 text-[13px] text-[#334155] cursor-pointer hover:text-ink select-none"
-                >
-                  <input
-                    type="checkbox"
-                    checked={selectedFuels.includes(f.id)}
-                    onChange={() => toggleFuel(f.id)}
-                    className="h-4 w-4 rounded border-[#cbd5e1] text-[#0c121d] accent-[#0c121d] focus:ring-0"
-                  />
+                <label key={f.id} className="flex cursor-pointer select-none items-center gap-3 text-[14px] text-text-2 hover:text-text">
+                  <input type="checkbox" checked={selectedFuels.includes(f.id)} onChange={() => toggleFuel(f.id)} className="h-4 w-4 rounded border-border-strong accent-accent" />
                   <span>{f.label}</span>
                 </label>
               ))}
             </div>
-          </div>
+          </fieldset>
 
-          {/* Drivetrain Filter */}
-          <div>
-            <h3 className="mb-3 text-[14px] font-bold text-ink">Явах анги</h3>
-            <div className="space-y-2.5">
+          <fieldset>
+            <legend className="mb-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-subtle">Явах анги</legend>
+            <div className="space-y-3">
               {[
                 { id: "2WD", label: "2WD (Хоёр дугуй)" },
                 { id: "AWD", label: "AWD (Бүх дугуй)" },
                 { id: "FWD", label: "FWD (Урд дугуй)" },
               ].map((d) => (
-                <label
-                  key={d.id}
-                  className="flex items-center gap-2.5 text-[13px] text-[#334155] cursor-pointer hover:text-ink select-none"
-                >
-                  <input
-                    type="checkbox"
-                    checked={selectedDrivetrains.includes(d.id)}
-                    onChange={() => toggleDrivetrain(d.id)}
-                    className="h-4 w-4 rounded border-[#cbd5e1] text-[#0c121d] accent-[#0c121d] focus:ring-0"
-                  />
+                <label key={d.id} className="flex cursor-pointer select-none items-center gap-3 text-[14px] text-text-2 hover:text-text">
+                  <input type="checkbox" checked={selectedDrivetrains.includes(d.id)} onChange={() => toggleDrivetrain(d.id)} className="h-4 w-4 rounded border-border-strong accent-accent" />
                   <span>{d.label}</span>
                 </label>
               ))}
             </div>
-          </div>
+          </fieldset>
 
-          {/* Action Buttons */}
-          <div className="pt-2 flex flex-col gap-3">
-            <button
-              type="button"
-              onClick={() => setCurrentPage(1)}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0c121d] py-3 text-[13px] font-bold text-white shadow-md transition-all hover:bg-[#1e293b] active:scale-[0.98]"
-            >
-              <span>Хайлт хийх</span>
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M5 12h14" />
-                <path d="m12 5 7 7-7 7" />
-              </svg>
+          <div className="flex flex-col gap-2">
+            <button type="button" onClick={() => setCurrentPage(1)} className="btn btn-primary w-full">
+              Хайлт хийх
             </button>
-
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="text-center text-[12px] font-medium text-[#64748b] hover:text-ink underline transition-colors"
-            >
+            <button type="button" onClick={resetFilters} className="btn btn-ghost w-full">
               Шүүлтүүрийг цэвэрлэх
             </button>
           </div>
         </aside>
 
-        {/* Right Content Area */}
-        <section className="flex flex-col">
-          {/* Top Bar: Count + Sort + Grid/List View Toggle */}
+        {/* Results */}
+        <section className="flex min-w-0 flex-col" aria-label="Машинууд">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-            <p className="text-[15px] font-bold text-ink">
-              Нийт {sortedCars.length} машин байна
+            <p className="font-display text-[18px] font-bold text-text" aria-live="polite">
+              <span className="tabular-nums">{sortedCars.length}</span> машин олдлоо
             </p>
 
-            <div className="flex items-center gap-3">
-              {/* Sort dropdown */}
+            <div className="flex items-center gap-2">
               <div className="relative">
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="appearance-none rounded-lg border border-[#e2e8f0] bg-white py-2 pl-3 pr-8 text-[13px] font-medium text-ink shadow-sm outline-none transition-colors hover:border-[#cbd5e1] cursor-pointer"
+                  aria-label="Эрэмбэлэх"
+                  className="h-11 cursor-pointer appearance-none rounded-full border border-border-strong bg-surface pl-4 pr-9 text-[13px] font-medium text-text outline-none transition-colors hover:border-text focus-visible:border-accent"
                 >
                   <option value="newest">Шинээр орсон</option>
                   <option value="price-asc">Үнэ: Багаас их</option>
                   <option value="price-desc">Үнэ: Ихээс бага</option>
                   <option value="range-desc">Туулах зай: Ихээс бага</option>
                 </select>
-                <svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748b]"
-                >
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-muted">
                   <path d="m6 9 6 6 6-6" />
                 </svg>
               </div>
 
-              {/* View Switcher Icons */}
-              <div className="flex items-center rounded-lg border border-[#e2e8f0] bg-white p-0.5 shadow-sm">
+              <div className="flex items-center rounded-full border border-border-strong p-1" role="group" aria-label="Харагдац">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("list")}
+                  aria-label="Том карт"
+                  aria-pressed={viewMode === "list"}
+                  className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors ${viewMode === "list" ? "bg-text text-bg" : "text-muted hover:text-text"}`}
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+                    <rect x="3" y="4" width="18" height="7" rx="1.5" />
+                    <rect x="3" y="13" width="18" height="7" rx="1.5" />
+                  </svg>
+                </button>
                 <button
                   type="button"
                   onClick={() => setViewMode("grid")}
-                  aria-label="Grid view"
-                  className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
-                    viewMode === "grid"
-                      ? "bg-[#0c121d] text-white"
-                      : "text-[#64748b] hover:text-ink"
-                  }`}
+                  aria-label="Жижиг карт"
+                  aria-pressed={viewMode === "grid"}
+                  className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors ${viewMode === "grid" ? "bg-text text-bg" : "text-muted hover:text-text"}`}
                 >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                     <rect x="3" y="3" width="7" height="7" rx="1" />
                     <rect x="14" y="3" width="7" height="7" rx="1" />
                     <rect x="3" y="14" width="7" height="7" rx="1" />
                     <rect x="14" y="14" width="7" height="7" rx="1" />
                   </svg>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode("list")}
-                  aria-label="List view"
-                  className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
-                    viewMode === "list"
-                      ? "bg-[#0c121d] text-white"
-                      : "text-[#64748b] hover:text-ink"
-                  }`}
-                >
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <line x1="8" x2="21" y1="6" y2="6" />
-                    <line x1="8" x2="21" y1="12" y2="12" />
-                    <line x1="8" x2="21" y1="18" y2="18" />
-                    <line x1="3" x2="3.01" y1="6" y2="6" />
-                    <line x1="3" x2="3.01" y1="12" y2="12" />
-                    <line x1="3" x2="3.01" y1="18" y2="18" />
-                  </svg>
-                </button>
               </div>
             </div>
           </div>
 
-          {/* Cars Grid / List */}
           {cars.length === 0 ? null : sortedCars.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#cbd5e1] bg-white py-16 px-6 text-center">
-              <svg
-                width="40"
-                height="40"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                className="text-[#94a3b8] mb-3"
-              >
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border-strong px-6 py-16 text-center">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden className="mb-3 text-subtle">
                 <circle cx="11" cy="11" r="8" />
                 <path d="m21 21-4.3-4.3" />
               </svg>
-              <h4 className="text-[16px] font-bold text-ink">
-                Тохирох машин олдсонгүй
-              </h4>
-              <p className="mt-1 text-[13px] text-[#64748b] max-w-sm">
+              <h4 className="font-display text-[18px] font-bold text-text">Тохирох машин олдсонгүй</h4>
+              <p className="mt-1 max-w-sm text-[14px] text-muted">
                 Та шүүлтүүрийн утгаа өөрчлөх эсвэл цэвэрлээд дахин хайна уу.
               </p>
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="mt-4 rounded-lg bg-[#0c121d] px-4 py-2 text-[12px] font-semibold text-white transition-all hover:bg-[#1e293b]"
-              >
+              <button type="button" onClick={resetFilters} className="btn btn-primary mt-6">
                 Шүүлтүүрийг цэвэрлэх
               </button>
             </div>
-          ) : (
-            <div
-              className={`grid gap-5 ${
-                viewMode === "grid"
-                  ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-                  : "grid-cols-1"
-              }`}
-            >
+          ) : viewMode === "list" ? (
+            <div className="flex flex-col gap-5">
               {paginatedCars.map((car) => (
-                <CarCard key={car.uuid || car.slug} car={car} />
+                <Reveal key={car.uuid || car.slug}>
+                  <InventoryCard car={car} />
+                </Reveal>
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {paginatedCars.map((car) => (
+                <Reveal key={car.uuid || car.slug}>
+                  <CarCard car={car} />
+                </Reveal>
               ))}
             </div>
           )}
 
-          {/* Pagination Controls */}
+          <p className="mt-8 text-[13px] leading-6 text-subtle">
+            Бодит зай нь цаг агаар, хурд, халаалт, замын нөхцөлөөс хамаарч өөрчлөгдөнө.
+          </p>
+
           {sortedCars.length > 0 && (
-            <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[#e2e8f0] pt-6">
-              {/* Page Buttons */}
-              <div className="flex items-center gap-1.5">
-                {/* Previous */}
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+              <nav className="flex flex-wrap items-center gap-1.5" aria-label="Хуудаслалт">
                 <button
                   type="button"
                   disabled={currentPage === 1}
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#e2e8f0] bg-white text-[13px] text-[#64748b] transition-colors hover:border-[#0c121d] hover:text-ink disabled:opacity-40 disabled:pointer-events-none"
+                  aria-label="Өмнөх хуудас"
+                  className="flex h-11 min-w-11 items-center justify-center rounded-full border border-border-strong px-3 text-[13px] font-semibold text-text-2 transition-colors hover:border-text hover:text-text disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   ←
                 </button>
-
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                  (pageNum) => (
-                    <button
-                      key={pageNum}
-                      type="button"
-                      onClick={() => setCurrentPage(pageNum)}
-                      className={`flex h-9 min-w-[36px] px-3 items-center justify-center rounded-lg text-[13px] font-bold transition-all ${
-                        currentPage === pageNum
-                          ? "bg-[#0c121d] text-white shadow-sm"
-                          : "border border-[#e2e8f0] bg-white text-[#64748b] hover:border-[#0c121d] hover:text-ink"
-                      }`}
-                    >
-                      {pageNum}
-                    </button>
-                  )
-                )}
-
-                {/* Next */}
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                  <button
+                    key={pageNum}
+                    type="button"
+                    onClick={() => setCurrentPage(pageNum)}
+                    aria-current={currentPage === pageNum ? "page" : undefined}
+                    className={currentPage === pageNum ? "flex h-11 min-w-11 items-center justify-center rounded-full bg-text px-3 text-[13px] font-semibold text-bg" : "flex h-11 min-w-11 items-center justify-center rounded-full border border-border-strong px-3 text-[13px] font-semibold text-text-2 transition-colors hover:border-text hover:text-text disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"}
+                  >
+                    {pageNum}
+                  </button>
+                ))}
                 <button
                   type="button"
                   disabled={currentPage === totalPages}
-                  onClick={() =>
-                    setCurrentPage((p) => Math.min(totalPages, p + 1))
-                  }
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#e2e8f0] bg-white text-[13px] text-[#64748b] transition-colors hover:border-[#0c121d] hover:text-ink disabled:opacity-40 disabled:pointer-events-none"
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  aria-label="Дараагийн хуудас"
+                  className="flex h-11 min-w-11 items-center justify-center rounded-full border border-border-strong px-3 text-[13px] font-semibold text-text-2 transition-colors hover:border-text hover:text-text disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   →
                 </button>
-              </div>
+              </nav>
 
-              {/* Showing stats */}
-              <p className="text-[12px] font-medium text-[#64748b]">
+              <p className="text-[12px] font-medium text-subtle">
                 Нийт {sortedCars.length} машинаас{" "}
                 {(currentPage - 1) * itemsPerPage + 1}-
                 {Math.min(currentPage * itemsPerPage, sortedCars.length)} харуулж
@@ -722,5 +621,77 @@ export function InventoryBrowser() {
         </section>
       </div>
     </div>
+  );
+}
+
+function InventoryCard({ car }: { car: Car }) {
+  const href = carHref(car);
+  const price = carPrice(car);
+  const hasPrice = price > 0;
+  const stats = [
+    { value: carRangeKm(car) > 0 ? carRangeKm(car).toLocaleString("en-US") : "—", unit: "км", label: "Туулах зай" },
+    { value: car.powerKw > 0 ? String(car.powerKw) : "—", unit: "кВт", label: "Хүчин чадал" },
+    { value: car.seats > 0 ? String(car.seats) : "—", unit: "", label: "Суудал" },
+  ];
+
+  return (
+    <article className="group grid overflow-hidden rounded-2xl border border-line bg-surface transition-[transform,border-color] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-1.5 hover:border-border-strong motion-reduce:hover:translate-y-0 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+      <Link href={href} tabIndex={-1} className="relative block aspect-[16/10] bg-photo md:aspect-auto md:min-h-[300px]">
+        <Image
+          src={car.image || "/hero-bg.jpg"}
+          alt={`${car.name.trim()} — гадна төрх`}
+          fill
+          sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 100vw"
+          className="object-contain p-6 drop-shadow-[0_24px_30px_rgba(0,0,0,0.55)] transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"
+        />
+        {car.badge && (
+          <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-bg/60 px-2.5 py-1 text-[11px] font-semibold text-text backdrop-blur-sm">
+            {car.badge}
+          </span>
+        )}
+      </Link>
+
+      <div className="flex min-w-0 flex-col p-6 md:p-8">
+        <StatusBadge status={car.status} className="self-start" />
+        <p className="mt-4 text-[12px] font-medium text-subtle">
+          {car.brand} · {car.bodyLabel || car.type}
+        </p>
+        <h3 className="mt-1 font-display text-[22px] font-bold leading-tight text-text md:text-[26px]">
+          <Link href={href} className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            {car.name}
+          </Link>
+        </h3>
+        {car.description && (
+          <p className="mt-3 line-clamp-2 text-[14px] leading-6 text-muted">{car.description}</p>
+        )}
+        {hasPrice && (
+          <p className="mt-3 font-display text-[17px] font-bold tabular-nums text-text-2">
+            {formatPrice(price)}
+            <span className="ml-1 font-sans text-[12px] font-normal text-subtle">-ээс</span>
+          </p>
+        )}
+
+        <dl className="mt-6 grid grid-cols-3 divide-x divide-line border-y border-line py-4">
+          {stats.map((stat) => (
+            <div key={stat.label} className="flex min-w-0 flex-col-reverse px-3 first:pl-0">
+              <dt className="mt-1 truncate text-[11px] text-subtle">{stat.label}</dt>
+              <dd className="font-display text-[22px] font-bold leading-none tabular-nums text-text md:text-[26px]">
+                {stat.value}
+                {stat.unit && <span className="ml-1 font-sans text-[12px] font-medium text-muted">{stat.unit}</span>}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="mt-auto grid grid-cols-2 gap-2 pt-6">
+          <Link href={href} className="btn btn-ghost px-3">
+            Дэлгэрэнгүй
+          </Link>
+          <Link href={priceInquiryHref(car)} className="btn btn-primary px-3">
+            Үнэ лавлах
+          </Link>
+        </div>
+      </div>
+    </article>
   );
 }

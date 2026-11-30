@@ -27,7 +27,7 @@ function readNumber(value: string | null, fallback: number) {
 
 function StatIcon({ children }: { children: ReactNode }) {
   return (
-    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5 text-white/80">
+    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent/10 text-accent">
       {children}
     </span>
   );
@@ -52,25 +52,25 @@ function StatCard({
     <div
       className={`rounded-xl border p-4 ${
         highlight
-          ? "border-white/20 bg-white/12"
-          : "border-white/10 bg-white/[0.04]"
+          ? "border-accent/40 bg-accent/[0.06]"
+          : "border-line bg-surface-2"
       }`}
     >
       <div className="flex items-start gap-3">
         <StatIcon>{icon}</StatIcon>
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/50">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
             {label}
           </p>
-          <p className="mt-1.5 font-mono text-[18px] font-bold leading-tight text-white md:text-[20px]">
+          <p className={`mt-1.5 font-display text-[20px] font-bold leading-tight tabular-nums md:text-[22px] ${highlight ? "text-accent" : "text-text"}`}>
             {value}
           </p>
           {subLabel && subValue && (
-            <div className="mt-2.5 border-t border-white/10 pt-2.5">
-              <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-white/40">
+            <div className="mt-2.5 border-t border-line pt-2.5">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-subtle">
                 {subLabel}
               </p>
-              <p className="mt-0.5 font-mono text-[13px] font-semibold text-white/85">
+              <p className="mt-0.5 text-[14px] font-semibold tabular-nums text-text-2">
                 {subValue}
               </p>
             </div>
@@ -82,9 +82,9 @@ function StatCard({
 }
 
 const selectClass =
-  "w-full cursor-pointer appearance-none rounded-lg border border-[#e2e8f0] bg-white px-3.5 py-2.5 text-[13px] font-medium text-[#0f172a] outline-none transition-all focus:border-[#0c121d] focus:ring-1 focus:ring-[#0c121d]";
+  "h-12 w-full cursor-pointer appearance-none rounded-xl border border-border-strong bg-surface-2 px-4 text-[14px] font-medium text-text outline-none transition-colors focus:border-accent";
 
-const labelClass = "mb-1.5 block text-[11px] font-semibold text-[#64748b]";
+const labelClass = "mb-2 block text-[13px] font-medium text-text-2";
 
 export function LoanCalculatorPage() {
   const searchParams = useSearchParams();
@@ -110,10 +110,10 @@ export function LoanCalculatorPage() {
 
       if (match) {
         setSelectedCarSlug(match.slug);
-        setPrice(paramPrice > 0 ? paramPrice : match.price);
+        setPrice(paramPrice > 0 ? paramPrice : Number(match.price) || 0);
       } else if (list[0]) {
         setSelectedCarSlug(list[0].slug);
-        setPrice(paramPrice > 0 ? paramPrice : list[0].price);
+        setPrice(paramPrice > 0 ? paramPrice : Number(list[0].price) || 0);
       } else if (paramPrice > 0) {
         setPrice(paramPrice);
       }
@@ -123,7 +123,7 @@ export function LoanCalculatorPage() {
   const handleCarChange = (slug: string) => {
     setSelectedCarSlug(slug);
     const car = cars.find((item) => item.slug === slug);
-    if (car) setPrice(car.price);
+    if (car) setPrice(Number(car.price) || 0);
   };
 
   const calculation = useMemo(
@@ -155,24 +155,24 @@ export function LoanCalculatorPage() {
     <div className="w-full space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-bold tracking-tight text-[#0f172a] md:text-[32px]">
+          <h1 className="font-display text-[36px] font-extrabold leading-tight text-text md:text-[48px]">
             Зээлийн тооцоолуур
           </h1>
-          <p className="mt-1 text-[13px] text-[#64748b]">
+          <p className="mt-2 text-[15px] text-muted">
             Хаан банк · урьдчилсан зээлийн тооцоолол
           </p>
         </div>
         <Link
           href={contactHref}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#0c121d] px-5 text-[13px] font-semibold text-white transition-colors hover:bg-[#1e293b]"
+          className="btn btn-primary"
         >
           Зээл судлуулах
-          <span>→</span>
+          <span aria-hidden>→</span>
         </Link>
       </div>
 
-      <div className="rounded-2xl border border-[#e2e8f0] bg-white p-4 shadow-sm md:p-5">
-        <h2 className="text-[15px] font-bold text-[#0f172a]">Машин ба урьдчилгаа</h2>
+      <div className="rounded-3xl border border-line bg-surface p-5 md:p-7">
+        <h2 className="font-display text-[18px] font-bold text-text">Машин ба урьдчилгаа</h2>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <div>
@@ -184,7 +184,7 @@ export function LoanCalculatorPage() {
             >
               {cars.map((car) => (
                 <option key={car.slug} value={car.slug}>
-                  {car.name} - {formatAmount(car.price)}₮
+                  {car.name} - {formatAmount(Number(car.price))}₮
                 </option>
               ))}
             </select>
@@ -236,12 +236,12 @@ export function LoanCalculatorPage() {
           </div>
         </div>
 
-        <p className="mt-3 rounded-lg bg-[#f8fafc] px-3 py-2 text-[12px] text-[#64748b]">
+        <p className="mt-4 rounded-xl bg-surface-2 px-4 py-3 text-[13px] text-muted">
           Урьдчилгаа {MIN_DOWN_PERCENT}%-иос дээш үед тооцоолол идэвхтэй.
         </p>
       </div>
 
-      <div className="rounded-2xl bg-[#0c121d] p-4 text-white md:p-5">
+      <div className="rounded-3xl border border-line bg-surface p-5 md:p-7">
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           <StatCard
             icon={
@@ -320,37 +320,37 @@ export function LoanCalculatorPage() {
       </div>
 
       {calculation.isActive && calculation.schedule.length > 0 && (
-        <div className="overflow-hidden rounded-2xl bg-[#0b1220] text-white">
-          <div className="flex flex-col gap-3 border-b border-white/10 px-4 py-4 md:flex-row md:items-end md:justify-between md:px-5">
+        <div className="overflow-hidden rounded-3xl border border-line bg-surface text-text">
+          <div className="flex flex-col gap-3 border-b border-line px-5 py-5 md:flex-row md:items-end md:justify-between md:px-7">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/45">
+              <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-accent">
                 Төлөлтийн хуваарь
               </p>
-              <h3 className="mt-1 text-[22px] font-bold tracking-tight">Хаан банк</h3>
+              <h3 className="mt-1 font-display text-[22px] font-bold">Хаан банк</h3>
             </div>
-            <div className="flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-white/65">
+            <div className="flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted">
               <span>
                 Дуусах хугацаа:{" "}
-                <strong className="text-white">{termMonths} сар</strong>
+                <strong className="text-text">{termMonths} сар</strong>
               </span>
               <span>
                 Нийт төлөх:{" "}
-                <strong className="font-mono text-white">
+                <strong className="tabular-nums text-text">
                   {formatAmount(calculation.totalPayment)}₮
                 </strong>
               </span>
               <span>
                 Нийт хүү:{" "}
-                <strong className="font-mono text-white">
+                <strong className="tabular-nums text-text">
                   {formatAmount(calculation.totalInterest)}₮
                 </strong>
               </span>
             </div>
           </div>
 
-          <div className="max-h-[420px] overflow-auto">
+          <div className="max-h-[420px] overflow-auto overscroll-contain" data-lenis-prevent>
             <table className="min-w-full text-left text-[12px]">
-              <thead className="sticky top-0 z-10 bg-[#111827] text-[10px] uppercase tracking-[0.14em] text-white/55">
+              <thead className="sticky top-0 z-10 bg-surface text-[11px] uppercase tracking-[0.14em] text-muted">
                 <tr>
                   <th className="px-4 py-3 font-semibold md:px-5">Сар</th>
                   <th className="px-4 py-3 font-semibold md:px-5">Төлөх дүн</th>
@@ -364,18 +364,18 @@ export function LoanCalculatorPage() {
                 {calculation.schedule.map((row, index) => (
                   <tr
                     key={row.month}
-                    className={index % 2 === 0 ? "bg-white/[0.03]" : "bg-white/[0.06]"}
+                    className={index % 2 === 0 ? "bg-transparent" : "bg-white/[0.03]"}
                   >
-                    <td className="px-4 py-2.5 font-medium text-white/90 md:px-5">{row.month}</td>
-                    <td className="px-4 py-2.5 font-mono md:px-5">{formatAmount(row.payment)}₮</td>
-                    <td className="px-4 py-2.5 font-mono text-white/60 md:px-5">
+                    <td className="px-4 py-2.5 font-medium text-text md:px-5">{row.month}</td>
+                    <td className="px-4 py-2.5 tabular-nums md:px-5">{formatAmount(row.payment)}₮</td>
+                    <td className="px-4 py-2.5 tabular-nums text-muted md:px-5">
                       {row.additionalPayment > 0 ? `${formatAmount(row.additionalPayment)}₮` : "—"}
                     </td>
-                    <td className="px-4 py-2.5 font-mono md:px-5">{formatAmount(row.principal)}₮</td>
-                    <td className="px-4 py-2.5 font-mono text-white/75 md:px-5">
+                    <td className="px-4 py-2.5 tabular-nums md:px-5">{formatAmount(row.principal)}₮</td>
+                    <td className="px-4 py-2.5 tabular-nums text-text-2 md:px-5">
                       {formatAmount(row.interest)}₮
                     </td>
-                    <td className="px-4 py-2.5 font-mono md:px-5">{formatAmount(row.balance)}₮</td>
+                    <td className="px-4 py-2.5 tabular-nums md:px-5">{formatAmount(row.balance)}₮</td>
                   </tr>
                 ))}
               </tbody>
@@ -384,7 +384,7 @@ export function LoanCalculatorPage() {
         </div>
       )}
 
-      <p className="text-[11px] leading-relaxed text-[#94a3b8]">
+      <p className="text-[12px] leading-relaxed text-subtle">
         *Тооцоолол нь жишиг бөгөөд Хаан банкны бодит нөхцөл, хүү, шимтгэлээс хамааран
         өөрчлөгдөх боломжтой.
       </p>
