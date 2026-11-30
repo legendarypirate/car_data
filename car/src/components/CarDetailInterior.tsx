@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import type { Car } from "@/data/cars";
 import { mergeCarTabs } from "@/lib/car-tabs";
@@ -31,7 +31,6 @@ export function interiorHeroSrc(car: Car) {
 export function CarDetailInterior({ car }: { car: Car }) {
   const tabs = mergeCarTabs(car.tabs);
   const [lightbox, setLightbox] = useState<string | null>(null);
-  const shortName = car.name.replace(new RegExp(`^${car.brand}\\s+`, "i"), "");
   const features = (tabs.interior.features || []).filter((item) => item.title || item.sub);
   const details = (tabs.interior.details || [])
     .filter((item) => item.title || item.sub || item.image)
@@ -43,28 +42,35 @@ export function CarDetailInterior({ car }: { car: Car }) {
   const heroSrc = interiorHeroSrc(car);
   const sidePhotos = details.slice(0, 2);
 
+  useEffect(() => {
+    if (!lightbox) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setLightbox(null);
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [lightbox]);
+
   return (
-    <div className="space-y-10">
-      <div className="grid items-start gap-10 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-subtle">
-            {tabs.interior.label || "INTERIOR"}
-          </p>
-          <h2 className="mt-2 max-w-lg text-[36px] font-bold leading-[1.15] tracking-tight text-ink md:text-[42px]">
+    <div className="space-y-6">
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        <div className="lg:col-span-6">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-accent">{tabs.interior.label || "Интерьер"}</p>
+          <h2 className="mt-3 max-w-lg font-display text-[32px] font-bold leading-tight text-text md:text-[44px]">
             {tabs.interior.title}
           </h2>
           {tabs.interior.subtitle && (
-            <p className="mt-4 max-w-xl text-[15px] leading-7 text-mute">{tabs.interior.subtitle}</p>
+            <p className="mt-4 max-w-xl text-[15px] leading-7 text-muted">{tabs.interior.subtitle}</p>
           )}
         </div>
         {features.length > 0 && (
-          <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:col-span-5">
+          <div className="grid gap-3 sm:grid-cols-2 lg:col-span-6">
             {features.map((item, index) => (
-              <div key={`${item.title}-${index}`} className="flex items-start gap-3">
-                <span className="mt-0.5 text-ink">{featureIcons[index % featureIcons.length]}</span>
+              <div key={`${item.title}-${index}`} className="flex items-start gap-3 rounded-2xl border border-line bg-surface p-4">
+                <span className="mt-0.5 text-accent" aria-hidden>{featureIcons[index % featureIcons.length]}</span>
                 <div>
-                  <p className="text-[14px] font-semibold text-ink">{item.title}</p>
-                  <p className="mt-0.5 text-[12px] text-subtle">{item.sub}</p>
+                  <p className="text-[14px] font-semibold text-text">{item.title}</p>
+                  {item.sub && <p className="mt-0.5 text-[13px] text-muted">{item.sub}</p>}
                 </div>
               </div>
             ))}
@@ -74,31 +80,31 @@ export function CarDetailInterior({ car }: { car: Car }) {
 
       {heroSrc && (
         <div className="grid gap-4 lg:grid-cols-12">
-          <div className="relative min-h-[320px] overflow-hidden rounded-[22px] lg:col-span-7 lg:min-h-[520px]">
-            <Image src={heroSrc} alt={`${car.name} interior`} fill sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover" />
+          <div className="relative min-h-[300px] overflow-hidden rounded-3xl border border-line bg-photo lg:col-span-7 lg:min-h-[520px]">
+            <Image src={heroSrc} alt={`${car.name} интерьер`} fill sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover" />
           </div>
           {sidePhotos.length > 0 && (
             <div className="grid gap-4 lg:col-span-5">
               {sidePhotos.map((item) => (
-                <div key={item.title} className="relative overflow-hidden rounded-[22px]">
-                  <div className="relative aspect-[16/9] lg:aspect-auto lg:h-[252px]">
+                <figure key={item.title} className="overflow-hidden rounded-3xl border border-line bg-surface">
+                  <div className="relative aspect-[16/9] bg-photo lg:aspect-auto lg:h-[200px]">
                     <Image src={item.src} alt={item.title} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
                   </div>
-                  <div className="flex items-start justify-between gap-3 px-1 pt-3">
+                  <figcaption className="flex items-start justify-between gap-3 p-5">
                     <div>
-                      <p className="text-[15px] font-semibold text-ink">{item.title}</p>
-                      <p className="mt-0.5 text-[12px] text-subtle">{item.sub}</p>
+                      <p className="text-[15px] font-semibold text-text">{item.title}</p>
+                      {item.sub && <p className="mt-0.5 text-[13px] text-muted">{item.sub}</p>}
                     </div>
                     <button
                       type="button"
                       onClick={() => setLightbox(item.src)}
-                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line text-lg leading-none text-ink hover:bg-white/5"
-                      aria-label="Томруулах"
+                      className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-border-strong text-lg leading-none text-text transition-colors hover:border-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      aria-label={`${item.title} — томруулах`}
                     >
                       +
                     </button>
-                  </div>
-                </div>
+                  </figcaption>
+                </figure>
               ))}
             </div>
           )}
@@ -108,31 +114,45 @@ export function CarDetailInterior({ car }: { car: Car }) {
       {details.length > 2 && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {details.slice(2).map((item) => (
-            <button key={item.title} type="button" onClick={() => setLightbox(item.src)} className="text-left">
-              <div className="relative aspect-[16/10] overflow-hidden rounded-[18px]">
-                <Image src={item.src} alt={item.title} fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />
+            <button
+              key={item.title}
+              type="button"
+              onClick={() => setLightbox(item.src)}
+              className="group overflow-hidden rounded-2xl border border-line bg-surface text-left transition-[transform,border-color] duration-300 hover:-translate-y-1.5 hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:hover:translate-y-0"
+            >
+              <div className="relative aspect-[16/10] bg-photo">
+                <Image src={item.src} alt="" fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />
               </div>
-              <p className="mt-3 text-[15px] font-semibold text-ink">{item.title}</p>
-              <p className="mt-0.5 text-[12px] leading-5 text-subtle">{item.sub}</p>
+              <div className="p-4">
+                <p className="text-[14px] font-semibold text-text">{item.title}</p>
+                {item.sub && <p className="mt-0.5 text-[13px] leading-5 text-muted">{item.sub}</p>}
+              </div>
             </button>
           ))}
         </div>
       )}
 
-      <section className="relative overflow-hidden rounded-[28px] bg-surface px-7 py-10 text-white md:px-12 md:py-12">
-        <div className="relative z-10 flex max-w-lg flex-col justify-center">
-          <h3 className="text-[32px] font-bold leading-tight tracking-tight md:text-[36px]">
-            {tabs.interior.title || shortName}
-          </h3>
-          <p className="mt-3 text-[14px] text-white/70">
-            {tabs.interior.subtitle || `${car.brand} ${shortName}`}
-          </p>
-        </div>
-      </section>
-
       {lightbox && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-6" onClick={() => setLightbox(null)}>
-          <div className="relative aspect-[16/10] w-full max-w-4xl overflow-hidden rounded-2xl">
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-black/85 p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Зураг"
+          data-lenis-prevent
+          onClick={() => setLightbox(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setLightbox(null)}
+            autoFocus
+            className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full border border-white/25 text-text hover:border-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            aria-label="Хаах"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+          <div className="relative aspect-[16/10] w-full max-w-5xl overflow-hidden rounded-2xl" onClick={(event) => event.stopPropagation()}>
             <Image src={lightbox} alt="" fill className="object-cover" sizes="90vw" />
           </div>
         </div>

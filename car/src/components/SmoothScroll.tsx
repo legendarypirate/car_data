@@ -33,7 +33,9 @@ export function SmoothScroll() {
       if (!target) return;
 
       event.preventDefault();
-      lenis.scrollTo(target, { offset: -HEADER_OFFSET });
+      // Links can ask for a larger offset (e.g. header + the car detail tab bar).
+      const offset = Number(anchor.dataset.scrollOffset) || HEADER_OFFSET;
+      lenis.scrollTo(target, { offset: -offset });
       if (url.hash !== window.location.hash) {
         window.history.pushState(window.history.state, "", url.hash || url.pathname);
       }

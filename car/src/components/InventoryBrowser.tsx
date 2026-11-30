@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { CarCard, priceInquiryHref } from "@/components/CarCard";
+import { CarCard, carPrice, carRangeKm, priceInquiryHref } from "@/components/CarCard";
 import { Reveal } from "@/components/Reveal";
 import { StatusBadge } from "@/components/StatusBadge";
 import { fetchBrands, type Brand } from "@/lib/brands";
@@ -626,9 +626,10 @@ export function InventoryBrowser() {
 
 function InventoryCard({ car }: { car: Car }) {
   const href = carHref(car);
-  const hasPrice = Number.isFinite(car.price) && car.price > 0;
+  const price = carPrice(car);
+  const hasPrice = price > 0;
   const stats = [
-    { value: car.rangeKm > 0 ? car.rangeKm.toLocaleString("en-US") : "—", unit: "км", label: "Туулах зай" },
+    { value: carRangeKm(car) > 0 ? carRangeKm(car).toLocaleString("en-US") : "—", unit: "км", label: "Туулах зай" },
     { value: car.powerKw > 0 ? String(car.powerKw) : "—", unit: "кВт", label: "Хүчин чадал" },
     { value: car.seats > 0 ? String(car.seats) : "—", unit: "", label: "Суудал" },
   ];
@@ -665,7 +666,7 @@ function InventoryCard({ car }: { car: Car }) {
         )}
         {hasPrice && (
           <p className="mt-3 font-display text-[17px] font-bold tabular-nums text-text-2">
-            {formatPrice(car.price)}
+            {formatPrice(price)}
             <span className="ml-1 font-sans text-[12px] font-normal text-subtle">-ээс</span>
           </p>
         )}

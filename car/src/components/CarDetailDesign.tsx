@@ -4,6 +4,7 @@ import Image from "next/image";
 import type { Car } from "@/data/cars";
 import { formatPrice } from "@/lib/format";
 import { mergeCarTabs } from "@/lib/car-tabs";
+import { carPrice } from "@/components/CarCard";
 
 const featureIcons = [
   <svg key="1" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -36,39 +37,30 @@ export function CarDetailDesign({ car }: { car: Car }) {
   const features = (tabs.design.features || []).filter((item) => item.title || item.sub);
 
   return (
-    <div className="space-y-12">
-      <div className="grid items-end gap-8 lg:grid-cols-12">
-        <div className="lg:col-span-6">
-          <h2 className="text-[42px] font-bold tracking-tight text-ink">
+    <div className="space-y-6">
+      <div className="grid items-end gap-6 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-accent">{tabs.design.label || "Дизайн"}</p>
+          <h2 className="mt-3 font-display text-[32px] font-bold leading-tight text-text md:text-[44px]">
             {tabs.design.title || "Дизайн"}
           </h2>
-          {tabs.design.subtitle && (
-            <p className="mt-1 text-[18px] text-mute">{tabs.design.subtitle}</p>
-          )}
+          {tabs.design.subtitle && <p className="mt-3 text-[16px] text-text-2">{tabs.design.subtitle}</p>}
         </div>
         {car.description && (
-          <p className="text-[14px] leading-7 text-mute lg:col-span-6 lg:text-right">
-            {car.description}
-          </p>
+          <p className="text-[15px] leading-7 text-muted lg:col-span-5">{car.description}</p>
         )}
       </div>
 
       {photos.length > 0 && (
         <div className="grid gap-4 lg:grid-cols-12">
-          <div className="relative min-h-[280px] overflow-hidden rounded-[22px] bg-surface-2 lg:col-span-8 lg:min-h-[460px]">
-            <Image
-              src={photos[0]}
-              alt={car.name}
-              fill
-              sizes="(min-width: 1024px) 66vw, 100vw"
-              className="object-cover object-[60%_center]"
-            />
+          <div className="relative min-h-[260px] overflow-hidden rounded-3xl border border-line bg-photo lg:col-span-8 lg:min-h-[460px]">
+            <Image src={photos[0]} alt={car.name} fill sizes="(min-width: 1024px) 66vw, 100vw" className="object-cover object-[60%_center]" />
           </div>
           {photos.length > 1 && (
-            <div className="grid gap-4 lg:col-span-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
               {photos.slice(1, 3).map((src) => (
-                <div key={src} className="relative min-h-[170px] overflow-hidden rounded-[22px] bg-surface-2 lg:min-h-[222px]">
-                  <Image src={src} alt={car.name} fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover" />
+                <div key={src} className="relative min-h-[170px] overflow-hidden rounded-3xl border border-line bg-photo lg:min-h-[222px]">
+                  <Image src={src} alt={car.name} fill sizes="(min-width: 1024px) 33vw, 50vw" className="object-cover" />
                 </div>
               ))}
             </div>
@@ -77,14 +69,14 @@ export function CarDetailDesign({ car }: { car: Car }) {
       )}
 
       {features.length > 0 && (
-        <div className="grid gap-8 border-t border-line pt-8 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {features.map((item, index) => (
-            <div key={`${item.title}-${index}`} className="text-center sm:text-left">
-              <div className="mx-auto mb-3 text-ink sm:mx-0">
+            <div key={`${item.title}-${index}`} className="rounded-2xl border border-line bg-surface p-5">
+              <span className="block text-accent [&_svg]:h-6 [&_svg]:w-6" aria-hidden>
                 {featureIcons[index % featureIcons.length]}
-              </div>
-              <p className="text-[14px] font-semibold text-ink">{item.title}</p>
-              <p className="mt-1 text-[12px] leading-5 text-subtle">{item.sub}</p>
+              </span>
+              <p className="mt-4 text-[14px] font-semibold text-text">{item.title}</p>
+              {item.sub && <p className="mt-1 text-[13px] leading-5 text-muted">{item.sub}</p>}
             </div>
           ))}
         </div>
@@ -95,15 +87,18 @@ export function CarDetailDesign({ car }: { car: Car }) {
 
 export function DesignHeroCopy({ car }: { car: Car }) {
   const tabs = mergeCarTabs(car.tabs);
+  const price = carPrice(car);
+  const hasPrice = price > 0;
   return (
     <>
       {tabs.design.subtitle && (
-        <p className="mt-3 max-w-md text-[16px] leading-7 text-white/80">{tabs.design.subtitle}</p>
+        <p className="mt-3 max-w-md text-[16px] leading-7 text-text-2">{tabs.design.subtitle}</p>
       )}
-      <p className="mt-5 text-[22px] font-semibold tracking-tight">
-        {formatPrice(car.price)}{" "}
-        <span className="text-[13px] font-normal text-white/55">~ эхс</span>
-      </p>
+      {hasPrice && (
+        <p className="mt-5 font-display text-[22px] font-bold tabular-nums text-text">
+          {formatPrice(price)} <span className="font-sans text-[13px] font-normal text-subtle">-ээс</span>
+        </p>
+      )}
     </>
   );
 }

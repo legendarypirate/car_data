@@ -3,6 +3,7 @@
 import Image from "next/image";
 import type { Car } from "@/data/cars";
 import { mergeCarTabs } from "@/lib/car-tabs";
+import { carRangeKm } from "@/components/CarCard";
 
 const highlightIcons = [
   <svg key="1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
@@ -27,42 +28,38 @@ const highlightIcons = [
 export function CarDetailTechnology({ car }: { car: Car }) {
   const tabs = mergeCarTabs(car.tabs);
   const highlights = (tabs.technology.highlights || []).filter((item) => item.title || item.sub);
+  const range = carRangeKm(car);
   const stats = [
-    { value: car.rangeLabel || (car.rangeKm ? `${car.rangeKm} км` : ""), label: "Нэг цэнэгээр" },
-    { value: car.batteryKwh ? `${car.batteryKwh} кВт·ц` : "", label: "Батарейн багтаамж" },
+    { value: range ? `${range} км` : "", label: "Нэг цэнэгээр" },
+    { value: car.batteryKwh ? `${car.batteryKwh} кВт·ц` : "", label: "Батерейн багтаамж" },
     { value: car.chargeMinutes ? `${car.chargeMinutes} мин` : "", label: "Хурдан цэнэглэлт" },
   ].filter((item) => item.value);
 
   return (
-    <div className="space-y-8">
-      <div className="grid items-start gap-10 lg:grid-cols-12">
-        <div className="lg:col-span-6">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-subtle">
-            {tabs.technology.label || "TECHNOLOGY"}
-          </p>
-          <h2 className="mt-2 max-w-md text-[32px] font-bold leading-[1.15] tracking-tight text-ink md:text-[40px]">
+    <div className="space-y-6">
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-accent">{tabs.technology.label || "Технологи"}</p>
+          <h2 className="mt-3 max-w-md font-display text-[32px] font-bold leading-tight text-text md:text-[44px]">
             {tabs.technology.heading || tabs.technology.title}
           </h2>
           {(tabs.technology.body || tabs.technology.subtitle) && (
-            <p className="mt-4 max-w-xl text-[15px] leading-7 text-mute">
+            <p className="mt-4 max-w-xl text-[15px] leading-7 text-muted">
               {tabs.technology.body || tabs.technology.subtitle}
             </p>
           )}
         </div>
 
         {highlights.length > 0 && (
-          <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:col-span-6">
+          <div className="grid gap-3 sm:grid-cols-2 lg:col-span-7">
             {highlights.map((item, index) => (
-              <div
-                key={`${item.title}-${index}`}
-                className="flex items-start gap-3.5 rounded-2xl border border-line bg-surface px-4 py-4 shadow-[0_8px_24px_rgba(15,23,42,0.04)]"
-              >
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-surface-2 text-ink">
+              <div key={`${item.title}-${index}`} className="flex items-start gap-4 rounded-2xl border border-line bg-surface p-5">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent" aria-hidden>
                   {highlightIcons[index % highlightIcons.length]}
                 </span>
                 <span>
-                  <span className="block text-[14px] font-semibold leading-snug text-ink">{item.title}</span>
-                  <span className="mt-1 block text-[12px] text-subtle">{item.sub}</span>
+                  <span className="block text-[14px] font-semibold leading-snug text-text">{item.title}</span>
+                  {item.sub && <span className="mt-1 block text-[13px] text-muted">{item.sub}</span>}
                 </span>
               </div>
             ))}
@@ -71,45 +68,24 @@ export function CarDetailTechnology({ car }: { car: Car }) {
       </div>
 
       {stats.length > 0 && (
-        <section className="rounded-[28px] border border-line bg-surface p-7 shadow-[0_8px_24px_rgba(15,23,42,0.04)] md:p-8">
-          <div className="grid gap-6 lg:grid-cols-2">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-subtle">ҮЗҮҮЛЭЛТ</p>
-              <h3 className="mt-3 text-[26px] font-bold leading-tight tracking-tight text-ink">
-                {tabs.technology.title}
-              </h3>
-              <div className="mt-8 grid grid-cols-3 gap-3">
-                {stats.map((item) => (
-                  <div key={item.label}>
-                    <p className="text-[26px] font-bold tracking-tight text-ink md:text-[30px]">{item.value}</p>
-                    <p className="mt-1 text-[11px] leading-4 text-subtle">{item.label}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="relative min-h-[220px] overflow-hidden rounded-2xl bg-photo">
-              {car.image && (
-                <Image src={car.image} alt={car.name} fill className="object-cover opacity-80" />
-              )}
-            </div>
+        <article className="grid overflow-hidden rounded-3xl border border-line bg-surface lg:grid-cols-2">
+          <div className="p-7 md:p-10">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-accent">Үзүүлэлт</p>
+            <h3 className="mt-3 font-display text-[24px] font-bold leading-tight text-text md:text-[28px]">{tabs.technology.title}</h3>
+            <dl className="mt-8 grid grid-cols-3 gap-4">
+              {stats.map((item) => (
+                <div key={item.label} className="flex flex-col-reverse">
+                  <dt className="mt-2 text-[12px] leading-4 text-subtle">{item.label}</dt>
+                  <dd className="font-display text-[22px] font-bold leading-none tabular-nums text-text md:text-[30px]">{item.value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-        </section>
+          <div className="relative min-h-[220px] bg-photo">
+            {car.image && <Image src={car.image} alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover opacity-85" />}
+          </div>
+        </article>
       )}
-
-      <section className="relative overflow-hidden rounded-[28px] px-7 py-12 text-white md:px-12 md:py-16">
-        <Image src={car.image || "/cta-scenic.jpg"} alt="" fill sizes="100vw" className="object-cover" />
-        <div className="absolute inset-0 bg-bg/55" />
-        <div className="relative z-10 flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
-          <div>
-            <h3 className="max-w-md text-[32px] font-bold leading-tight tracking-tight md:text-[36px]">
-              {tabs.technology.title}
-            </h3>
-            {tabs.technology.subtitle && (
-              <p className="mt-3 text-[15px] text-white/80">{tabs.technology.subtitle}</p>
-            )}
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

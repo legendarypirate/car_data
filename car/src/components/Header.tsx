@@ -129,7 +129,7 @@ export function Header({ data, phone }: { data?: HeaderCms | null; phone?: strin
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-border bg-[rgba(11,12,14,0.86)] backdrop-blur-xl backdrop-saturate-150">
-        <div className="mx-auto flex h-[72px] max-w-[1400px] items-center justify-between gap-4 px-6">
+        <div className="mx-auto flex h-[75px] max-w-[1400px] items-center justify-between gap-4 px-6">
           <Link href="/" className="flex flex-col rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
             <span className="font-display text-[20px] font-extrabold leading-tight text-text">
               {header.brand}
@@ -261,7 +261,7 @@ export function Header({ data, phone }: { data?: HeaderCms | null; phone?: strin
           data-lenis-prevent
           className="page-enter fixed inset-0 z-50 flex h-dvh flex-col overflow-y-auto overscroll-contain bg-bg lg:hidden"
         >
-          <div className="flex h-[72px] shrink-0 items-center justify-between border-b border-border px-6">
+          <div className="flex h-[75px] shrink-0 items-center justify-between border-b border-border px-6">
             <Link href="/" onClick={() => setMenuOpen(false)} className="flex flex-col">
               <span className="font-display text-[20px] font-extrabold leading-tight text-text">{header.brand}</span>
               <span className="mt-0.5 text-[8px] font-semibold uppercase leading-tight tracking-[0.28em] text-subtle">

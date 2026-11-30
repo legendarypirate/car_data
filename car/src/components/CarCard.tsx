@@ -19,12 +19,42 @@ export function priceInquiryHref(car: Car) {
   return `/contact?car=${encodeURIComponent(car.uuid || car.slug)}`;
 }
 
+/** The API sends price as a string (e.g. "999999"); always read it through this. 0 means "no price". */
+export function carPrice(car: Pick<Car, "price">) {
+  const value = Number(car.price);
+  return Number.isFinite(value) && value > 0 ? value : 0;
+}
+
+export type RangeOption = { km: number; label: string };
+
+/** Ranges per wheel size parsed from rangeLabel, e.g. "520 — 18 инчийн дугуйтай / 455 — 20 инчийн дугуйтай". */
+export function rangeOptions(car: Pick<Car, "rangeLabel">): RangeOption[] {
+  if (!car.rangeLabel) return [];
+  const options = car.rangeLabel
+    .split("/")
+    .map((part) => {
+      const km = part.match(/(\d[\d\s,.]{1,6})\s*(?:км)?\s*[—–-]/);
+      const wheel = part.match(/(\d{2})\s*инч/);
+      return km && wheel ? { km: Number(km[1].replace(/[^\d]/g, "")), label: `${wheel[1]}"` } : null;
+    })
+    .filter((option): option is RangeOption => option !== null && option.km > 0);
+  return options.length > 1 ? options : [];
+}
+
+/** Range in km: rangeKm when set, otherwise the first number found in rangeLabel. */
+export function carRangeKm(car: Pick<Car, "rangeKm" | "rangeLabel">) {
+  if (car.rangeKm > 0) return car.rangeKm;
+  const match = car.rangeLabel?.match(/\d{2,4}/);
+  return match ? Number(match[0]) : 0;
+}
+
 export function CarCard({ car }: { car: Car }) {
   const href = carHref(car);
   // Never render "₮0": without a real price the card only offers "Үнэ лавлах".
-  const hasPrice = Number.isFinite(car.price) && car.price > 0;
+  const price = carPrice(car);
+  const hasPrice = price > 0;
   const stats = [
-    { value: car.rangeKm > 0 ? car.rangeKm.toLocaleString("en-US") : "—", unit: "км" },
+    { value: carRangeKm(car) > 0 ? carRangeKm(car).toLocaleString("en-US") : "—", unit: "км" },
     { value: car.powerKw > 0 ? String(car.powerKw) : "—", unit: "кВт" },
     { value: car.seats > 0 ? String(car.seats) : "—", unit: "суудал" },
   ];
@@ -60,7 +90,7 @@ export function CarCard({ car }: { car: Car }) {
 
         {hasPrice && (
           <p className="mt-2 font-display text-[16px] font-bold tabular-nums text-text-2">
-            {formatPrice(car.price)}
+            {formatPrice(price)}
             <span className="ml-1 font-sans text-[12px] font-normal text-subtle">-ээс</span>
           </p>
         )}

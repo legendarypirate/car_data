@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { CarCard } from "@/components/CarCard";
+import { CarCard, carRangeKm } from "@/components/CarCard";
 import { ContactSection } from "@/components/ContactSection";
 import { FinancingSection } from "@/components/FinancingSection";
 import { HeroCarousel, type HeroSlide, type HeroStat } from "@/components/HeroCarousel";
@@ -59,7 +59,7 @@ function carTypeLabel(car: Car) {
 
 function carStats(car: Car): HeroStat[] {
   const stats: HeroStat[] = [];
-  if (car.rangeKm > 0) stats.push({ value: car.rangeKm, suffix: "км", label: "Нэг цэнэглэлтээр" });
+  if (carRangeKm(car) > 0) stats.push({ value: carRangeKm(car), suffix: "км", label: "Нэг цэнэглэлтээр" });
   if (car.powerKw > 0) stats.push({ value: car.powerKw, suffix: "кВт", label: "Хүчин чадал" });
   if (car.fuelType === "EV") stats.push({ value: 100, suffix: "%", label: "Цахилгаан" });
   return stats;

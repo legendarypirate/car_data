@@ -110,10 +110,10 @@ export function LoanCalculatorPage() {
 
       if (match) {
         setSelectedCarSlug(match.slug);
-        setPrice(paramPrice > 0 ? paramPrice : match.price);
+        setPrice(paramPrice > 0 ? paramPrice : Number(match.price) || 0);
       } else if (list[0]) {
         setSelectedCarSlug(list[0].slug);
-        setPrice(paramPrice > 0 ? paramPrice : list[0].price);
+        setPrice(paramPrice > 0 ? paramPrice : Number(list[0].price) || 0);
       } else if (paramPrice > 0) {
         setPrice(paramPrice);
       }
@@ -123,7 +123,7 @@ export function LoanCalculatorPage() {
   const handleCarChange = (slug: string) => {
     setSelectedCarSlug(slug);
     const car = cars.find((item) => item.slug === slug);
-    if (car) setPrice(car.price);
+    if (car) setPrice(Number(car.price) || 0);
   };
 
   const calculation = useMemo(
@@ -184,7 +184,7 @@ export function LoanCalculatorPage() {
             >
               {cars.map((car) => (
                 <option key={car.slug} value={car.slug}>
-                  {car.name} - {formatAmount(car.price)}₮
+                  {car.name} - {formatAmount(Number(car.price))}₮
                 </option>
               ))}
             </select>
