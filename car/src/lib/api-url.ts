@@ -1,5 +1,5 @@
-const PRODUCTION_API = "https://carapi.teensclub.mn";
 const LOCAL_API = "http://localhost:4001";
+const DEFAULT_PRODUCTION_API = "https://carapi.teensclub.mn";
 
 declare global {
   interface Window {
@@ -11,30 +11,38 @@ function strip(url: string) {
   return url.trim().replace(/\/$/, "");
 }
 
-function isLocalHostName(host: string) {
+function isLocalDevHost(host: string) {
   return (
     host === "localhost" ||
     host === "127.0.0.1" ||
     host === "::1" ||
-    host.endsWith(".local") ||
-    /^\d+\.\d+\.\d+\.\d+$/.test(host)
+    host.endsWith(".local")
+  );
+}
+
+/** API base from env (NEXT_PUBLIC_* is inlined for browser + server). */
+function apiUrlFromEnv() {
+  if (typeof window !== "undefined" && window.__NDA_API_URL__) {
+    return strip(window.__NDA_API_URL__);
+  }
+  return strip(
+    process.env.NEXT_PUBLIC_API_URL || process.env.API_URL || "",
   );
 }
 
 export function getApiUrl() {
-  if (typeof window !== "undefined") {
-    const host = window.location.hostname;
-    if (isLocalHostName(host)) return LOCAL_API;
-    if (host.includes("teensclub.mn")) return PRODUCTION_API;
-    return LOCAL_API;
-  }
-
-  const fromEnv = strip(
-    process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "",
-  );
+  const fromEnv = apiUrlFromEnv();
   if (fromEnv) return fromEnv;
 
-  if (process.env.NODE_ENV === "production") return PRODUCTION_API;
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (isLocalDevHost(host)) return LOCAL_API;
+    if (host.includes("teensclub.mn")) return DEFAULT_PRODUCTION_API;
+    // Custom domain / server IP in production — never use localhost in the browser.
+    return DEFAULT_PRODUCTION_API;
+  }
+
+  if (process.env.NODE_ENV === "production") return DEFAULT_PRODUCTION_API;
   return LOCAL_API;
 }
 
