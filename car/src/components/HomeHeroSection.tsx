@@ -49,7 +49,7 @@ export function HomeHeroSection({
         <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
           <div className="max-w-xl">
             <p className="text-[11px] font-bold tracking-[0.22em] text-amber-600 uppercase">
-              AUTOBRIDGE · Pickles дуудлага
+              AusCars · Pickles дуудлага
             </p>
             <h1 className="mt-3 text-[32px] font-extrabold leading-[1.12] tracking-tight text-ink sm:text-[40px] lg:text-[44px]">
               {titleLines(title).map((line, i) => (

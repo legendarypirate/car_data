@@ -380,7 +380,7 @@ export function PeekArena() {
         href="/"
         className="absolute bottom-5 right-5 text-[12px] text-white/70 underline-offset-2 hover:text-white hover:underline"
       >
-        Back to AUTOBRIDGE
+        Back to AusCars
       </Link>
 
       {!started && (

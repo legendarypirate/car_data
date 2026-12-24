@@ -9,7 +9,7 @@ import { apiPath } from "@/lib/api-url";
 import type { FooterCms, HeaderCms } from "@/lib/cms";
 
 const fallback: HeaderCms = {
-  brand: "AUTOBRIDGE",
+  brand: "AusCars",
   tagline: "GLOBAL AUTO AUCTIONS",
   links: [
     { href: "/", label: "Шууд дуудлага" },

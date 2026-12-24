@@ -29,6 +29,11 @@ async function resolveVerifiedCustomer(phone) {
   let user = await findUserByPhone(digits);
   if (!user) {
     user = await User.findOne({
+      where: { email: `phone-${digits}@auscars.internal` },
+    });
+  }
+  if (!user) {
+    user = await User.findOne({
       where: { email: `phone-${digits}@autobridge.internal` },
     });
   }
@@ -36,7 +41,7 @@ async function resolveVerifiedCustomer(phone) {
     user = await User.create({
       name: `Хэрэглэгч ${digits.slice(-4)}`,
       phone: formatPhone(digits),
-      email: `phone-${digits}@autobridge.internal`,
+      email: `phone-${digits}@auscars.internal`,
       isActive: true,
       phoneVerifiedAt: new Date(),
     });

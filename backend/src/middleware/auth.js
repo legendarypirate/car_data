@@ -1,7 +1,7 @@
 const crypto = require("crypto");
 const { User } = require("../models/User");
 
-const AUTH_SECRET = process.env.AUTH_SECRET || "autobridge-dev-auth-secret";
+const AUTH_SECRET = process.env.AUTH_SECRET || "auscars-dev-auth-secret";
 const revokedTokens = new Set();
 
 function signToken(userId) {

@@ -5,6 +5,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { fetchCars } from "@/lib/cars";
 import type { Car } from "@/data/cars";
 import { apiPath } from "@/lib/api-url";
+import { isPlaceholderUserEmail } from "@/lib/brand";
 import { authHeaders } from "@/lib/auth";
 
 const field =
@@ -95,7 +96,7 @@ export function InquiryForm({ defaultCar }: { defaultCar?: string }) {
       <div className="rounded-xl border border-brand/20 bg-brand/5 px-5 py-6">
         <p className="text-lg font-semibold">Хүсэлт хүлээн авлаа</p>
         <p className="mt-2 text-sm leading-7 text-mute">
-          AUTOBRIDGE-ийн зөвлөх тантай холбогдож, машины бэлэн байдал,
+          AusCars-ийн зөвлөх тантай холбогдож, машины бэлэн байдал,
           үнийн мэдээлэл, үзлэгийн цагийг мэдэгдэх болно.
         </p>
       </div>
@@ -121,7 +122,7 @@ export function InquiryForm({ defaultCar }: { defaultCar?: string }) {
             type="email"
             name="email"
             defaultValue={
-              user?.email && !user.email.includes("@autobridge.internal")
+              user?.email && !isPlaceholderUserEmail(user.email)
                 ? user.email
                 : undefined
             }

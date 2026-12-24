@@ -125,7 +125,7 @@ export function CarDetailSpecs({ car }: { car: Car }) {
           </h3>
           <p className="mt-1.5 text-sm text-white/70">
             {car.status === "auction"
-              ? "AUTOBRIDGE-тай холбогдож дуудлага болон тээврийн талаар зөвлөгөө аваарай."
+              ? "AusCars-тай холбогдож дуудлага болон тээврийн талаар зөвлөгөө аваарай."
               : "Тест драйв захиалаад, энэ загварыг биеэр үзээрэй."}
           </p>
         </div>

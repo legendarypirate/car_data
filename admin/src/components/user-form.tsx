@@ -14,7 +14,10 @@ export function UserForm({ user }: { user: AppUser }) {
   const router = useRouter();
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(
-    user.email.includes("@autobridge.internal") ? "" : user.email,
+    user.email.includes("@auscars.internal") ||
+    user.email.includes("@autobridge.internal")
+      ? ""
+      : user.email,
   );
   const [phone, setPhone] = useState(user.phone.replace(/\D/g, "").slice(-8));
   const [isActive, setIsActive] = useState(user.isActive);

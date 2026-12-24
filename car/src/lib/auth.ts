@@ -2,7 +2,7 @@
 
 import { apiPath } from "@/lib/api-url";
 
-const TOKEN_KEY = "autobridge_auth_token";
+const TOKEN_KEY = "auscars_auth_token";
 
 export type AuthUser = {
   id: number;
@@ -31,12 +31,12 @@ export function getToken(): string | null {
 
 export function setToken(token: string) {
   localStorage.setItem(TOKEN_KEY, token);
-  window.dispatchEvent(new Event("autobridge-auth"));
+  window.dispatchEvent(new Event("auscars-auth"));
 }
 
 export function clearToken() {
   localStorage.removeItem(TOKEN_KEY);
-  window.dispatchEvent(new Event("autobridge-auth"));
+  window.dispatchEvent(new Event("auscars-auth"));
 }
 
 export function authHeaders(extra?: HeadersInit): HeadersInit {

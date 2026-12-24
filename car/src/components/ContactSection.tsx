@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { fetchCars } from "@/lib/cars";
 import { apiPath } from "@/lib/api-url";
+import { CONTACT_PHONES } from "@/lib/brand";
 import { formatPrice } from "@/lib/format";
 import type { Car } from "@/data/cars";
 
@@ -116,9 +117,9 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
         headers: {
           "Content-Type": "application/json",
           ...(typeof window !== "undefined" &&
-          localStorage.getItem("autobridge_auth_token")
+          localStorage.getItem("auscars_auth_token")
             ? {
-                Authorization: `Bearer ${localStorage.getItem("autobridge_auth_token")}`,
+                Authorization: `Bearer ${localStorage.getItem("auscars_auth_token")}`,
               }
             : {}),
         },
@@ -171,18 +172,15 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
               </div>
               <div>
                 <p className="text-[12px] font-medium text-[#64748b]">Утас</p>
-                <a
-                  href="tel:+97677778688"
-                  className="mt-0.5 block text-[14px] font-bold text-ink hover:text-brand transition-colors"
-                >
-                  +976 7777 8688
-                </a>
-                <a
-                  href="tel:+97688882020"
-                  className="block text-[14px] font-bold text-ink hover:text-brand transition-colors"
-                >
-                  +976 8888 2020
-                </a>
+                {CONTACT_PHONES.map((p, i) => (
+                  <a
+                    key={p.tel}
+                    href={`tel:${p.tel}`}
+                    className={`${i === 0 ? "mt-0.5 " : ""}block text-[14px] font-bold text-ink hover:text-brand transition-colors`}
+                  >
+                    {p.display}
+                  </a>
+                ))}
               </div>
             </div>
 
@@ -206,10 +204,10 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
               <div>
                 <p className="text-[12px] font-medium text-[#64748b]">И-мэйл</p>
                 <a
-                  href="mailto:info@autobridge.mn"
+                  href="mailto:info@auscars.mn"
                   className="mt-0.5 block text-[14px] font-bold text-ink hover:text-brand transition-colors"
                 >
-                  info@autobridge.mn
+                  info@auscars.mn
                 </a>
               </div>
             </div>
@@ -362,7 +360,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
           </h2>
           <p className="mt-1 text-[13px] text-[#64748b]">
             {isKhanBank
-              ? "Мэдээллээ үлдээвэл AUTOBRIDGE Хаан банкаар зээлийн боломжийг тань судалж, хариу мэдэгдэнэ."
+              ? "Мэдээллээ үлдээвэл AusCars Хаан банкаар зээлийн боломжийг тань судалж, хариу мэдэгдэнэ."
               : "Доорх маягтыг бөглөж, бид тантай хамгийн түргэн хугацаанд холбогдох болно."}
           </p>
 
@@ -615,7 +613,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
                   </div>
                   <div>
                     <h4 className="text-[11px] font-bold text-ink">
-                      AUTOBRIDGE Showroom
+                      AusCars Showroom
                     </h4>
                     <p className="mt-0.5 text-[9px] text-[#64748b] leading-tight">
                       Улаанбаатар хот, Хан-Уул дүүрэг Яармагийн авто худалдааны
@@ -690,7 +688,7 @@ export function ContactSection({ defaultCar }: ContactSectionProps) {
 
                 {/* Showroom car graphic badge */}
                 <div className="flex items-center gap-1 text-[10px] font-bold tracking-widest text-white/40 uppercase">
-                  AUTOBRIDGE
+                  AusCars
                 </div>
               </div>
             </div>

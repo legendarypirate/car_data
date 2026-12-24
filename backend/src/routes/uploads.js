@@ -26,7 +26,7 @@ if (cloudinaryConfigured()) {
 function uploadBufferToCloudinary(file) {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
-      { folder: "autobridge", resource_type: "image" },
+      { folder: "auscars", resource_type: "image" },
       (error, result) => {
         if (error || !result?.secure_url) {
           reject(error || new Error("Cloudinary-д хуулж чадсангүй"));

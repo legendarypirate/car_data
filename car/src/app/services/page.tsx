@@ -6,9 +6,9 @@ import { getCmsPage } from "@/lib/cms";
 import { getLiveCars } from "@/lib/cars";
 
 export const metadata: Metadata = {
-  title: "Үйлчилгээ & Санхүүжилт | AUTOBRIDGE",
+  title: "Үйлчилгээ & Санхүүжилт | AusCars",
   description:
-    "AUTOBRIDGE — дуудлагын автомашины санхүүжилт, зөвлөгөө, импортын дэмжлэг.",
+    "AusCars — дуудлагын автомашины санхүүжилт, зөвлөгөө, импортын дэмжлэг.",
 };
 
 export const dynamic = "force-dynamic";

@@ -1,6 +1,6 @@
-# AUTOBRIDGE — car_data
+# AusCars — car_data
 
-Monorepo for the AUTOBRIDGE auction storefront, admin CMS, and API.
+Monorepo for the AusCars auction storefront, admin CMS, and API.
 
 | App | Path | Port | Stack |
 |---|---|---|---|

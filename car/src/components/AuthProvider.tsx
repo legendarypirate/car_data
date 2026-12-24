@@ -52,8 +52,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const onAuth = () => {
       refresh();
     };
-    window.addEventListener("autobridge-auth", onAuth);
-    return () => window.removeEventListener("autobridge-auth", onAuth);
+    window.addEventListener("auscars-auth", onAuth);
+    return () => window.removeEventListener("auscars-auth", onAuth);
   }, [refresh]);
 
   const setSession = useCallback((token: string, next: AuthUser) => {

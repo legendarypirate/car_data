@@ -89,7 +89,7 @@ export default function DashboardPage() {
       )}
 
       <p className="max-w-2xl text-sm text-[#64748b]">
-        AUTOBRIDGE нь Pickles дуудлагын машины каталог, брэнд болон хүсэлтийг нэг дороос удирдана.
+        AusCars нь Pickles дуудлагын машины каталог, брэнд болон хүсэлтийг нэг дороос удирдана.
       </p>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">

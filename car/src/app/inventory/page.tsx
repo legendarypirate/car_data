@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { InventoryBrowser } from "@/components/InventoryBrowser";
 
 export const metadata: Metadata = {
-  title: "Дуудлагын автомашинууд | AUTOBRIDGE",
+  title: "Дуудлагын автомашинууд | AusCars",
   description:
     "Pickles Live Salvage дуудлагын автомашинууд — 2015+, 200,000 км хүртэл гүйлттэй бүрэн мэдээлэлтэй сонголт.",
 };

@@ -19,6 +19,7 @@ export type FooterCms = {
   description: string;
   columns: { links: NavLink[] }[];
   phone: string;
+  phone2?: string;
   email: string;
   address: string;
   socials: { name: string; href: string }[];

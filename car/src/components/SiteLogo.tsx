@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { BRAND_NAME } from "@/lib/brand";
 
 type Props = {
   href?: string;
@@ -19,7 +20,7 @@ export function SiteLogo({
     >
       <Image
         src="/logo.png"
-        alt="AUTOBRIDGE"
+        alt={BRAND_NAME}
         width={180}
         height={52}
         priority

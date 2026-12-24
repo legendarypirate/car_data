@@ -14,8 +14,8 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "AUTOBRIDGE Админ",
-    template: "%s · AUTOBRIDGE Админ",
+    default: "AusCars Админ",
+    template: "%s · AusCars Админ",
   },
   description: "Pickles дуудлага, брэнд, хүсэлтийг удирдах.",
 };

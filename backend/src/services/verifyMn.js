@@ -50,7 +50,7 @@ async function createVerifyMnSession(phone) {
       body: JSON.stringify({
         phone: normalized,
         text,
-        responseSms: "AUTOBRIDGE: Verification received. Thank you.",
+        responseSms: "AusCars: Verification received. Thank you.",
       }),
     });
     const body = await readJson(res);

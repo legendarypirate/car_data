@@ -30,7 +30,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-full bg-[#f1f5f9]">
       <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col bg-[#0b1220] text-white">
         <div className="border-b border-white/10 px-5 py-6">
-          <p className="text-xl font-extrabold tracking-tight">AUTOBRIDGE</p>
+          <p className="text-xl font-extrabold tracking-tight">AusCars</p>
           <p className="mt-1 text-[10px] font-semibold tracking-[0.22em] text-amber-400/90 uppercase">
             Global auto auctions
           </p>
@@ -71,7 +71,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-[11px] font-semibold tracking-[0.18em] text-[#64748b] uppercase">
-                AUTOBRIDGE админ
+                AusCars админ
               </p>
               <h1 className="text-lg font-bold tracking-tight text-[#0b1220]">
                 {activeLink?.label || "Админ"}

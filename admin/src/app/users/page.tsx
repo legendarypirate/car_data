@@ -64,6 +64,7 @@ export default function UsersPage() {
           key: "email",
           label: "Имэйл",
           render: (user) =>
+            user.email.includes("@auscars.internal") ||
             user.email.includes("@autobridge.internal") ? (
               <span className="text-[#94a3b8]">—</span>
             ) : (

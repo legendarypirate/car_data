@@ -70,7 +70,7 @@ export function getCarSpecs(car: Car) {
     ["Хөтлөгч", car.drivetrain],
     ["Түлш", car.brand === "Li Auto" ? "EREV" : "Цахилгаан"],
     ["Суудал", String(car.seats)],
-    ["Худалдагч", "AUTOBRIDGE"],
+    ["Худалдагч", "AusCars"],
     ["Төлөв", statusCopy[car.status].label],
   ];
 }

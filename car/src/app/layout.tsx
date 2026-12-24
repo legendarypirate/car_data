@@ -15,11 +15,11 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "AUTOBRIDGE — Дуудлагын автомашин",
-    template: "%s · AUTOBRIDGE",
+    default: "AusCars — Дуудлагын автомашин",
+    template: "%s · AusCars",
   },
   description:
-    "AUTOBRIDGE нь Австралийн Pickles дуудлагаас автомашин сонгох, захиалах, импортлох нэг цэгийн платформ.",
+    "AusCars нь Австралийн Pickles дуудлагаас автомашин сонгох, захиалах, импортлох нэг цэгийн платформ.",
   icons: {
     icon: "/logo.png",
     shortcut: "/logo.png",

@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { SiteLogo } from "@/components/SiteLogo";
+import { CONTACT_PHONES } from "@/lib/brand";
 import type { FooterCms } from "@/lib/cms";
 
 const fallback: FooterCms = {
-  brand: "AUTOBRIDGE",
+  brand: "AusCars",
   tagline: "GLOBAL AUTO AUCTIONS",
   description: "Баталгаат автомашины дуудлага худалдаа ба Захиалгын төв.",
   columns: [
@@ -22,8 +23,9 @@ const fallback: FooterCms = {
       ],
     },
   ],
-  phone: "+976 7777 8688",
-  email: "info@autobridge.mn",
+  phone: CONTACT_PHONES[0].display,
+  phone2: CONTACT_PHONES[1].display,
+  email: "info@auscars.mn",
   address: "Улаанбаатар, Монгол",
   socials: [
     { name: "Facebook", href: "#" },
@@ -31,7 +33,7 @@ const fallback: FooterCms = {
     { name: "YouTube", href: "#" },
   ],
   slogan: ["CLEAN", "SMART", "TOGETHER"],
-  copyright: "© 2026 AUTOBRIDGE. Бүх эрх хуулиар хамгаалагдсан.",
+  copyright: "© 2026 AusCars. Бүх эрх хуулиар хамгаалагдсан.",
   legal: [
     { label: "Нууцлалын бодлого", href: "/about" },
     { label: "Үйлчилгээний нөхцөл", href: "/about" },
@@ -67,7 +69,13 @@ export function Footer({ data }: { data?: FooterCms | null }) {
           ))}
 
           <div className="text-[13px] text-[#6b6f68] space-y-1.5">
-            <p className="font-semibold text-[#141a15]">{footer.phone}</p>
+            <div className="space-y-0.5 font-semibold text-[#141a15]">
+              {CONTACT_PHONES.map((p) => (
+                <a key={p.tel} href={`tel:${p.tel}`} className="block hover:text-[#0b3b24]">
+                  {p.display}
+                </a>
+              ))}
+            </div>
             <p>{footer.email}</p>
             <p>{footer.address}</p>
           </div>

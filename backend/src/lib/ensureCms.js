@@ -5,9 +5,11 @@ const { defaultHeader, defaultFooter, defaultPages } = require("../data/cmsDefau
 function rebrandString(value) {
   if (typeof value !== "string") return value;
   return value
-    .replace(/NDA AUTO/gi, "AUTOBRIDGE")
-    .replace(/AutoBridge/g, "AUTOBRIDGE")
-    .replace(/info@ndaauto\.mn/gi, "info@autobridge.mn");
+    .replace(/NDA AUTO/gi, "AusCars")
+    .replace(/AUTOBRIDGE/gi, "AusCars")
+    .replace(/AutoBridge/gi, "AusCars")
+    .replace(/autobridge/gi, "auscars")
+    .replace(/info@ndaauto\.mn/gi, "info@auscars.mn");
 }
 
 function rebrandDeep(value) {
@@ -41,6 +43,10 @@ async function migrateStoredBrandNames() {
           brand: footer.brand || defaultFooter.brand,
           tagline: footer.tagline || defaultFooter.tagline,
           copyright: footer.copyright || defaultFooter.copyright,
+          phone: /7777|8888/.test(String(footer.phone || ""))
+            ? defaultFooter.phone
+            : footer.phone || defaultFooter.phone,
+          phone2: footer.phone2 || defaultFooter.phone2,
         },
       });
     }

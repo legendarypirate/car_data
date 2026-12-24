@@ -11,9 +11,9 @@ interface PageProps {
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const { id } = await props.params;
   const car = await getLiveCar(id);
-  if (!car) return { title: "Машин | AUTOBRIDGE" };
+  if (!car) return { title: "Машин | AusCars" };
   return {
-    title: `${car.brand} ${car.name} (${car.year}) | AUTOBRIDGE`,
+    title: `${car.brand} ${car.name} (${car.year}) | AusCars`,
     description: car.description,
   };
 }

@@ -94,7 +94,7 @@ export function blankSection(type: string): CmsSection {
         leftText: "Зүүн текст",
         leftLabel: "Бидний тухай",
         leftHref: "/about",
-        rightEyebrow: "AUTOBRIDGE",
+        rightEyebrow: "AusCars",
         rightTitle: "Баруун гарчиг",
         rightText: "Баруун текст",
         rightLabel: "Холбоо барих",

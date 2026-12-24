@@ -3,9 +3,9 @@ import { CmsSections } from "@/components/CmsSections";
 import { getCmsPage } from "@/lib/cms";
 
 export const metadata: Metadata = {
-  title: "Холбоо барих | AUTOBRIDGE",
+  title: "Холбоо барих | AusCars",
   description:
-    "AUTOBRIDGE-тай холбогдох: Утас, и-мэйл, Яармагийн авто худалдааны төв дахь албан ёсны шоурумын байршил, захиалгын зөвлөгөө.",
+    "AusCars-тай холбогдох: Утас, и-мэйл, Яармагийн авто худалдааны төв дахь албан ёсны шоурумын байршил, захиалгын зөвлөгөө.",
 };
 
 interface PageProps {

@@ -12,6 +12,7 @@ import {
   type InquiryRow,
   type UserActivityRow,
 } from "@/lib/auth";
+import { isPlaceholderUserEmail } from "@/lib/brand";
 import { formatAmount } from "@/lib/format";
 
 type ProfileSection =
@@ -89,7 +90,7 @@ export default function ProfilePage() {
   useEffect(() => {
     if (!user) return;
     setName(user.name);
-    setEmail(user.email.includes("@autobridge.internal") ? "" : user.email);
+    setEmail(isPlaceholderUserEmail(user.email) ? "" : user.email);
     setLoadError("");
     fetchDashboard()
       .then(setData)
@@ -334,7 +335,7 @@ export default function ProfilePage() {
             )}
 
             {section === "inquiries" && (
-              <PanelShell title="Захиалгын хүсэлтүүд" subtitle="AUTOBRIDGE-д илгээсэн хүсэлтүүд">
+              <PanelShell title="Захиалгын хүсэлтүүд" subtitle="AusCars-д илгээсэн хүсэлтүүд">
                 <InquiryList rows={data?.inquiries || []} />
               </PanelShell>
             )}

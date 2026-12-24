@@ -6,9 +6,9 @@ import { getPublicStats } from "@/lib/stats";
 import type { CmsSection } from "@/lib/cms";
 
 export const metadata: Metadata = {
-  title: "Бидний тухай | AUTOBRIDGE",
+  title: "Бидний тухай | AusCars",
   description:
-    "AUTOBRIDGE — Pickles salvage дуудлагаас автомашин сонгох, захиалах платформ.",
+    "AusCars — Pickles salvage дуудлагаас автомашин сонгох, захиалах платформ.",
 };
 
 export const dynamic = "force-dynamic";

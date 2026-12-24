@@ -3,7 +3,7 @@ import { BrandsGrid } from "@/components/BrandsGrid";
 import { getBrands } from "@/lib/brands";
 
 export const metadata: Metadata = {
-  title: "Брэндүүд | AUTOBRIDGE",
+  title: "Брэндүүд | AusCars",
   description:
     "Pickles дуудлагаас татагдсан брэндүүд — бодит тоо, зураг, бэлэн машины тоотой.",
 };
