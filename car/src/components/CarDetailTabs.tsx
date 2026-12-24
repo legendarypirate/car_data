@@ -6,6 +6,8 @@ import Link from "next/link";
 import { type Car } from "@/data/cars";
 import { CarCard } from "@/components/CarCard";
 import { CarGallery } from "@/components/CarGallery";
+import { ResolvableImage } from "@/components/ResolvableImage";
+import { normalizeCarImageUrl } from "@/lib/car-image";
 import { CarDetailTechnology } from "@/components/CarDetailTechnology";
 import { CarDetailInterior } from "@/components/CarDetailInterior";
 import { CarDetailDesign } from "@/components/CarDetailDesign";
@@ -104,7 +106,7 @@ export function CarDetailTabs({ car, similar }: { car: Car; similar: Car[] }) {
           caption: car.name,
         }))
   ).map((item) => ({
-    src: item.image || car.image,
+    src: normalizeCarImageUrl(item.image || car.image),
     tag: item.tag,
     category: item.category,
     caption: item.caption || car.name,
@@ -401,12 +403,12 @@ export function CarDetailTabs({ car, similar }: { car: Car; similar: Car[] }) {
                     onClick={() => setLightboxIndex(i)}
                     className="group relative aspect-[16/10] sm:col-span-2 overflow-hidden rounded-2xl bg-[#0c121d] border border-[#e5eaf1] shadow-sm text-left cursor-zoom-in"
                   >
-                    <Image
+                    <ResolvableImage
                       src={item.src}
                       alt={item.caption}
-                      fill
                       unoptimized={isPickles}
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      sizes="(min-width: 1024px) 50vw, 100vw"
+                      className="transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
                     <div className="absolute bottom-4 left-4 right-4">
@@ -427,12 +429,12 @@ export function CarDetailTabs({ car, similar }: { car: Car; similar: Car[] }) {
                     onClick={() => setLightboxIndex(i + 2)}
                     className="group relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#0c121d] border border-[#e5eaf1] shadow-sm text-left cursor-zoom-in"
                   >
-                    <Image
+                    <ResolvableImage
                       src={item.src}
                       alt={item.caption}
-                      fill
                       unoptimized={isPickles}
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      sizes="(min-width: 1024px) 25vw, 50vw"
+                      className="transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity" />
                     <div className="absolute bottom-3 left-3 right-3">
@@ -484,12 +486,11 @@ export function CarDetailTabs({ car, similar }: { car: Car; similar: Car[] }) {
             className="relative w-full max-w-6xl aspect-[16/10]"
             onClick={(e) => e.stopPropagation()}
           >
-            <Image
+            <ResolvableImage
               src={galleryItems[lightboxIndex].src}
               alt={galleryItems[lightboxIndex].caption}
-              fill
               unoptimized={isPickles}
-              className="object-contain"
+              objectFit="contain"
               sizes="100vw"
             />
           </div>

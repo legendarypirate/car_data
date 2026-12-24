@@ -103,3 +103,21 @@ export function carListingImageUrl(car: Pick<Car, "image" | "gallery">): string 
 }
 
 export const CAR_IMAGE_PLACEHOLDER = PLACEHOLDER;
+
+/** Fallback chain for one URL (detail gallery slides). */
+export function imageUrlCandidates(url?: string | null): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  const add = (raw?: string | null) => {
+    const normalized = normalizeCarImageUrl(raw);
+    if (!normalized || isPicklesBlockedPlaceholder(normalized) || seen.has(normalized)) {
+      return;
+    }
+    seen.add(normalized);
+    out.push(normalized);
+  };
+  add(url);
+  if (url) add(picklesSearchSizeUrl(String(url)));
+  add(PLACEHOLDER);
+  return out;
+}

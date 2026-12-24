@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { ResolvableImage } from "@/components/ResolvableImage";
 
 export function CarGallery({
   images,
@@ -98,14 +98,13 @@ export function CarGallery({
           aria-label="Зураг томруулах"
           className="relative block h-full w-full cursor-zoom-in"
         >
-          <Image
+          <ResolvableImage
             src={safeImages[currentIndex]}
             alt={`${alt} (${currentIndex + 1}/${count})`}
-            fill
             priority
             unoptimized={unoptimized}
             sizes="(min-width: 1280px) 1280px, 100vw"
-            className="object-cover transition-all duration-300 ease-out"
+            className="transition-all duration-300 ease-out"
           />
         </button>
 
@@ -207,13 +206,11 @@ export function CarGallery({
                       : "opacity-55 hover:opacity-90"
                   }`}
                 >
-                  <Image
+                  <ResolvableImage
                     src={src}
                     alt={`${alt} thumbnail ${index + 1}`}
-                    fill
                     unoptimized={unoptimized}
                     sizes="184px"
-                    className="object-cover"
                   />
                   {!isActive && (
                     <span className="pointer-events-none absolute inset-0 bg-white/25 transition-opacity hover:opacity-0" />
@@ -255,13 +252,12 @@ export function CarGallery({
             className="relative w-full max-w-6xl aspect-[16/10]"
             onClick={(e) => e.stopPropagation()}
           >
-            <Image
+            <ResolvableImage
               src={safeImages[currentIndex]}
               alt={`${alt} (${currentIndex + 1}/${count})`}
-              fill
               unoptimized={unoptimized}
               sizes="100vw"
-              className="object-contain"
+              objectFit="contain"
             />
           </div>
 
