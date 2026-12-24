@@ -7,7 +7,7 @@ import {
   CAR_IMAGE_PLACEHOLDER,
   imageUrlCandidates,
   isExternalCarImage,
-  isMirroredCarImage,
+  isHostedCarImage,
 } from "@/lib/car-image";
 
 type Props = {
@@ -48,7 +48,7 @@ export function ResolvableImage({
   const useNative =
     isExternalCarImage(current) &&
     current.includes("pickles.com.au") &&
-    !isMirroredCarImage(current);
+    !isHostedCarImage(current);
 
   if (useNative) {
     return (
@@ -87,7 +87,7 @@ export function ResolvableImage({
         sizes={sizes}
         priority={priority}
         referrerPolicy="no-referrer"
-        unoptimized={unoptimized || isMirroredCarImage(current)}
+        unoptimized={unoptimized || isHostedCarImage(current)}
         onError={onError}
         className={`${fitClass} ${className || ""}`}
       />

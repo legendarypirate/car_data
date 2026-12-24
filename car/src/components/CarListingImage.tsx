@@ -8,7 +8,7 @@ import {
   CAR_IMAGE_PLACEHOLDER,
   carImageCandidates,
   isExternalCarImage,
-  isMirroredCarImage,
+  isHostedCarImage,
   shouldUseUnoptimizedImage,
 } from "@/lib/car-image";
 
@@ -40,9 +40,10 @@ export function CarListingImage({ car, alt, className, sizes }: Props) {
 
   const useNativeImg =
     isExternalCarImage(src) &&
-    (src.includes("pickles.com.au") || isMirroredCarImage(src));
+    src.includes("pickles.com.au") &&
+    !isHostedCarImage(src);
 
-  if (useNativeImg && !isMirroredCarImage(src)) {
+  if (useNativeImg) {
     return (
       <>
         <div

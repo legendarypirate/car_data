@@ -5,6 +5,7 @@ const {
   cloudinaryConfigured,
   getLastMirrorError,
 } = require("./mirrorPicklesImage");
+const { persistPicklesThumbnail } = require("./persistPicklesThumbnail");
 
 let running = false;
 let lastStatus = {
@@ -41,6 +42,13 @@ async function mirrorOneBatch(batchSize = 5) {
     const before = draft.image;
     try {
       await applyPicklesImageMirroring(draft);
+      if (String(draft.image || "").includes("pickles.com.au")) {
+        draft.image = await persistPicklesThumbnail(
+          draft.image,
+          draft.externalId,
+          draft.sourceUrl,
+        );
+      }
       if (draft.image !== before) {
         await car.update({ image: draft.image, gallery: draft.gallery });
         updated += 1;

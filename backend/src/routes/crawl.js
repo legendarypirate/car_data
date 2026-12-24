@@ -72,7 +72,7 @@ router.post("/pickles/mirror-images", async (req, res, next) => {
       ...result,
       hint:
         result.updated === 0 && result.processed > 0
-          ? "Cloudinary could not fetch Pickles URLs. In Cloudinary Console: Settings → Security → allow remote fetch from www.pickles.com.au and images.pickles.com.au. Then restart API and run again (sync is not required)."
+          ? "Pickles returns 403 to Cloudinary and browsers. Run Pickles sync or mirror-images on the API server (it may still download bytes and save to /uploads/pickles). Set PUBLIC_UPLOAD_BASE_URL=https://api.auscars.mn"
           : undefined,
       lastError: lastError || undefined,
     });

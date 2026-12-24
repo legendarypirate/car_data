@@ -59,6 +59,11 @@ export function carImageCandidates(car: Pick<Car, "image" | "gallery">): string[
     out.push(url);
   };
 
+  if (car.image && isHostedCarImage(car.image)) {
+    add(car.image);
+    return out;
+  }
+
   add(car.image);
   if (car.image) add(picklesSearchSizeUrl(car.image));
 
@@ -66,12 +71,11 @@ export function carImageCandidates(car: Pick<Car, "image" | "gallery">): string[
     for (const entry of car.gallery) {
       add(entry);
       add(picklesSearchSizeUrl(String(entry || "")));
-      if (out.length >= 12) break;
+      if (out.length >= 10) break;
     }
   }
 
-  add(PLACEHOLDER);
-  return out;
+  return out.length > 0 ? [...out, PLACEHOLDER] : [PLACEHOLDER];
 }
 
 export function carDisplayImage(car: Pick<Car, "image" | "gallery">): string {
@@ -82,8 +86,18 @@ export function isExternalCarImage(src: string) {
   return src.startsWith("http://") || src.startsWith("https://");
 }
 
+/** Images we control (Cloudinary or API /uploads) — safe for next/image. */
+export function isHostedCarImage(src: string) {
+  return (
+    src.includes("res.cloudinary.com") ||
+    src.startsWith("/uploads/") ||
+    src.includes("/uploads/pickles/") ||
+    src.includes("api.auscars.mn/uploads")
+  );
+}
+
 export function isMirroredCarImage(src: string) {
-  return src.includes("res.cloudinary.com") || src.startsWith("/uploads/");
+  return isHostedCarImage(src);
 }
 
 export function shouldUseUnoptimizedImage(
@@ -116,8 +130,11 @@ export function imageUrlCandidates(url?: string | null): string[] {
     seen.add(normalized);
     out.push(normalized);
   };
+  if (url && isHostedCarImage(String(url))) {
+    add(url);
+    return out;
+  }
   add(url);
   if (url) add(picklesSearchSizeUrl(String(url)));
-  add(PLACEHOLDER);
-  return out;
+  return out.length > 0 ? [...out, PLACEHOLDER] : [PLACEHOLDER];
 }

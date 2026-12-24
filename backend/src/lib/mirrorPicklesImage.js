@@ -42,6 +42,52 @@ function pickBestPicklesSource(urls) {
 }
 
 /**
+ * Upload an already-downloaded image Buffer to Cloudinary.
+ * Useful when remote fetch is blocked by Cloudflare (403) and bytes are fetched via browser.
+ */
+function mirrorPicklesBuffer(buffer, { externalId, folder } = {}) {
+  if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
+    return Promise.resolve(null);
+  }
+  if (!cloudinaryConfigured()) {
+    return Promise.resolve(null);
+  }
+
+  const targetFolder =
+    folder || process.env.CLOUDINARY_PICKLES_FOLDER || "auscars/pickles";
+  const publicId = externalId ? `lot-${externalId}` : undefined;
+
+  return new Promise((resolve) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder: targetFolder,
+        ...(publicId
+          ? { public_id: publicId, overwrite: true, invalidate: true }
+          : {}),
+        resource_type: "image",
+        fetch_format: "auto",
+        quality: "auto:good",
+      },
+      (error, result) => {
+        if (error) {
+          const msg =
+            error?.error?.message ||
+            error?.message ||
+            "Cloudinary upload_stream failed";
+          lastMirrorError = msg;
+          console.warn("[mirrorPicklesBuffer]", externalId || "", msg);
+          resolve(null);
+          return;
+        }
+        lastMirrorError = null;
+        resolve(result?.secure_url || null);
+      },
+    );
+    stream.end(buffer);
+  });
+}
+
+/**
  * Copy a Pickles image into Cloudinary (their edge fetches remote URL).
  * Returns original URL when mirroring is skipped or fails.
  */
@@ -99,6 +145,7 @@ async function applyPicklesImageMirroring(record) {
 
 module.exports = {
   mirrorPicklesImageUrl,
+  mirrorPicklesBuffer,
   applyPicklesImageMirroring,
   cloudinaryConfigured,
   isAlreadyMirrored,

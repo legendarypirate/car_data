@@ -5,6 +5,7 @@ const {
   applyPicklesImageMirroring,
   isAlreadyMirrored,
 } = require("./mirrorPicklesImage");
+const { persistPicklesThumbnail } = require("./persistPicklesThumbnail");
 const {
   crawlPickles,
   DEFAULT_BUY_METHOD,
@@ -42,6 +43,13 @@ async function mergePicklesRecords(options = {}) {
 
   for (const record of records) {
     await applyPicklesImageMirroring(record);
+    if (record.image && String(record.image).includes("pickles.com.au")) {
+      record.image = await persistPicklesThumbnail(
+        record.image,
+        record.externalId,
+        record.sourceUrl,
+      );
+    }
     if (record.externalId) seenExternalIds.push(record.externalId);
     const existing = await Car.findOne({
       where: {
