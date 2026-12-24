@@ -2,6 +2,10 @@ const { Op } = require("sequelize");
 const { Car } = require("../models");
 const { syncBrandsFromCars } = require("./syncBrandsFromCars");
 const {
+  applyPicklesImageMirroring,
+  isAlreadyMirrored,
+} = require("./mirrorPicklesImage");
+const {
   crawlPickles,
   DEFAULT_BUY_METHOD,
   DEFAULT_MIN_YEAR,
@@ -37,6 +41,7 @@ async function mergePicklesRecords(options = {}) {
   const seenExternalIds = [];
 
   for (const record of records) {
+    await applyPicklesImageMirroring(record);
     if (record.externalId) seenExternalIds.push(record.externalId);
     const existing = await Car.findOne({
       where: {
@@ -45,6 +50,14 @@ async function mergePicklesRecords(options = {}) {
     });
 
     if (existing) {
+      if (
+        isAlreadyMirrored(existing.image) &&
+        record.image &&
+        String(record.image).includes("pickles.com.au") &&
+        !isAlreadyMirrored(record.image)
+      ) {
+        record.image = existing.image;
+      }
       await existing.update(record);
       updated += 1;
     } else {

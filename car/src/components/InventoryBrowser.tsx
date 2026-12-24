@@ -10,7 +10,7 @@ import { parseInventorySearchParams } from "@/lib/inventory-query";
 import { formatListPrice } from "@/lib/format";
 import type { Car } from "@/data/cars";
 import {
-  carProxiedImageUrl,
+  carListingImageUrl,
   shouldUseUnoptimizedImage,
 } from "@/lib/car-image";
 
@@ -70,7 +70,7 @@ function getWovrMeta(bodyLabel?: string): { text: string; className: string } | 
 }
 
 function CarListRow({ car }: { car: Car }) {
-  const imageSrc = carProxiedImageUrl(car);
+  const imageSrc = carListingImageUrl(car);
   const location = getLocationFromHighlights(car.highlights);
   const incident = getIncidentFromHighlights(car.highlights);
   const wovr = getWovrMeta(car.bodyLabel);
@@ -98,6 +98,7 @@ function CarListRow({ car }: { car: Car }) {
           src={imageSrc}
           alt={`${car.brand} ${car.name}`}
           fill
+          referrerPolicy="no-referrer"
           unoptimized={shouldUseUnoptimizedImage(car, imageSrc)}
           sizes="(min-width: 640px) 224px, 100vw"
           className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"

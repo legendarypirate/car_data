@@ -4,7 +4,7 @@ import type { Car } from "@/data/cars";
 import { carHref } from "@/lib/cars";
 import { formatListPrice } from "@/lib/format";
 import {
-  carProxiedImageUrl,
+  carListingImageUrl,
   shouldUseUnoptimizedImage,
 } from "@/lib/car-image";
 
@@ -40,7 +40,7 @@ function getLocationFromHighlights(highlights?: string[]) {
 }
 
 export function CarCard({ car }: { car: Car }) {
-  const imageSrc = carProxiedImageUrl(car);
+  const imageSrc = carListingImageUrl(car);
   const isAuction = car.status === "auction";
   const wovr = isAuction ? getWovrMeta(car.bodyLabel) : null;
   const location = isAuction ? getLocationFromHighlights(car.highlights) : "";
@@ -67,6 +67,7 @@ export function CarCard({ car }: { car: Car }) {
           src={imageSrc}
           alt={`${car.brand} ${car.name}`}
           fill
+          referrerPolicy="no-referrer"
           unoptimized={shouldUseUnoptimizedImage(car, imageSrc)}
           sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 100vw"
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
