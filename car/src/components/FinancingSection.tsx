@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { formatAmount, parseAmount } from "@/lib/format";
 import { fetchCars } from "@/lib/cars";
-import { carPrice } from "@/components/CarCard";
+import { carPrice } from "@/lib/car-helpers";
 import { CarDetailFinancing } from "@/components/CarDetailFinancing";
 import type { Car } from "@/data/cars";
 

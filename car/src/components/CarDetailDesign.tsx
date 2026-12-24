@@ -4,7 +4,7 @@ import Image from "next/image";
 import type { Car } from "@/data/cars";
 import { formatPrice } from "@/lib/format";
 import { mergeCarTabs } from "@/lib/car-tabs";
-import { carPrice } from "@/components/CarCard";
+import { carPrice } from "@/lib/car-helpers";
 
 const featureIcons = [
   <svg key="1" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
