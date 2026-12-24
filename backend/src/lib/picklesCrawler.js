@@ -627,12 +627,15 @@ function toCarRecord(item, card, asset) {
   const wovrStatus = asset?.wovrStatus || item.wovr || "";
   const buyMethod = asset?.buyMethod || sale.buyMethod || item.buyMethod || DEFAULT_BUY_METHOD;
 
-  const galleryItems = buildDetailGallery(asset, card?.image || item.imageUrl);
+  const listThumbnail = normalizeImageUrl(card?.image || item.imageUrl);
+  const galleryItems = buildDetailGallery(asset, listThumbnail);
   const gallery = galleryItems.map((g) => g.image);
-  const primaryImage =
+  const detailPrimary =
     gallery[0] ||
-    upgradePicklesImageUrl(card?.image || item.imageUrl) ||
+    upgradePicklesImageUrl(listThumbnail) ||
     `${PICKLES_BASE_URL}/used/static/images/default-pickles.webp`;
+  /** Inventory cards: prefer search-page thumbnail (hotlinks more reliably than detail transform). */
+  const primaryImage = listThumbnail || detailPrimary;
 
   const fuelTypeRaw = asset?.fuelType || item.fuelTypeRaw || "";
   const driveType = asset?.driveType || item.driveType || "";

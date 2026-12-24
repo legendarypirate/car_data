@@ -1,18 +1,14 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CarCard } from "@/components/CarCard";
+import { CarListingImage } from "@/components/CarListingImage";
 import { carHref, fetchCarsPage } from "@/lib/cars";
 import { parseInventorySearchParams } from "@/lib/inventory-query";
 import { formatListPrice } from "@/lib/format";
 import type { Car } from "@/data/cars";
-import {
-  carListingImageUrl,
-  shouldUseUnoptimizedImage,
-} from "@/lib/car-image";
 
 const ITEMS_PER_PAGE = 50;
 
@@ -70,7 +66,6 @@ function getWovrMeta(bodyLabel?: string): { text: string; className: string } | 
 }
 
 function CarListRow({ car }: { car: Car }) {
-  const imageSrc = carListingImageUrl(car);
   const location = getLocationFromHighlights(car.highlights);
   const incident = getIncidentFromHighlights(car.highlights);
   const wovr = getWovrMeta(car.bodyLabel);
@@ -93,15 +88,11 @@ function CarListRow({ car }: { car: Car }) {
     >
       {/* Thumbnail */}
       <div className="relative aspect-[16/10] sm:aspect-[4/3] w-full sm:w-56 shrink-0 overflow-hidden rounded-xl bg-[#eef2f6]">
-        <Image
-          key={imageSrc}
-          src={imageSrc}
+        <CarListingImage
+          car={car}
           alt={`${car.brand} ${car.name}`}
-          fill
-          referrerPolicy="no-referrer"
-          unoptimized={shouldUseUnoptimizedImage(car, imageSrc)}
           sizes="(min-width: 640px) 224px, 100vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+          className="transition-transform duration-500 group-hover:scale-[1.04]"
         />
         {car.badge && (
           <span className="absolute left-2.5 top-2.5 z-10 inline-flex items-center rounded-full bg-amber-500/95 px-2.5 py-0.5 text-[11px] font-bold text-[#0b1220] shadow-sm">

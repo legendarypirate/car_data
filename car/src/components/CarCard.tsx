@@ -1,12 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { Car } from "@/data/cars";
+import { CarListingImage } from "@/components/CarListingImage";
 import { carHref } from "@/lib/cars";
 import { formatListPrice } from "@/lib/format";
-import {
-  carListingImageUrl,
-  shouldUseUnoptimizedImage,
-} from "@/lib/car-image";
 
 function getWovrMeta(bodyLabel?: string): { text: string; className: string } | null {
   if (!bodyLabel) return null;
@@ -40,7 +36,6 @@ function getLocationFromHighlights(highlights?: string[]) {
 }
 
 export function CarCard({ car }: { car: Car }) {
-  const imageSrc = carListingImageUrl(car);
   const isAuction = car.status === "auction";
   const wovr = isAuction ? getWovrMeta(car.bodyLabel) : null;
   const location = isAuction ? getLocationFromHighlights(car.highlights) : "";
@@ -62,15 +57,11 @@ export function CarCard({ car }: { car: Car }) {
     >
       {/* Image Area */}
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#eef2f6]">
-        <Image
-          key={imageSrc}
-          src={imageSrc}
+        <CarListingImage
+          car={car}
           alt={`${car.brand} ${car.name}`}
-          fill
-          referrerPolicy="no-referrer"
-          unoptimized={shouldUseUnoptimizedImage(car, imageSrc)}
           sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 100vw"
-          className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+          className="transition-transform duration-500 ease-out group-hover:scale-[1.04]"
         />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/40 to-transparent" />
 

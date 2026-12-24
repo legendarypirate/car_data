@@ -1,6 +1,7 @@
 import type { Car } from "@/data/cars";
 
 const PICKLES_ORIGIN = "https://www.pickles.com.au";
+const PLACEHOLDER = "/hero-bg.jpg";
 
 export function normalizeCarImageUrl(src?: string | null): string {
   const raw = String(src || "").trim();
@@ -10,19 +11,60 @@ export function normalizeCarImageUrl(src?: string | null): string {
   return raw;
 }
 
-/** Best thumbnail for cards/lists (image field, then gallery, then placeholder). */
-export function carDisplayImage(car: Pick<Car, "image" | "gallery">): string {
-  const fromImage = normalizeCarImageUrl(car.image);
-  if (fromImage && !isPicklesBlockedPlaceholder(fromImage)) return fromImage;
-  const firstGallery = Array.isArray(car.gallery)
-    ? normalizeCarImageUrl(car.gallery.find(Boolean))
-    : "";
-  if (firstGallery && !isPicklesBlockedPlaceholder(firstGallery)) return firstGallery;
-  return "/hero-bg.jpg";
-}
-
 function isPicklesBlockedPlaceholder(url: string) {
   return url.includes("default-pickles.webp");
+}
+
+/** Smaller Pickles transform tier — sometimes loads when detail URLs fail. */
+export function picklesSearchSizeUrl(url: string): string {
+  const normalized = normalizeCarImageUrl(url);
+  if (!normalized.includes("pickles.com.au")) return normalized;
+  if (normalized.includes("/images/transform/w_search/")) return normalized;
+  if (normalized.includes("/images/transform/w_detail/")) {
+    return normalized.replace("/images/transform/w_detail/", "/images/transform/w_search/");
+  }
+  if (
+    normalized.includes("/images/transform/") &&
+    !normalized.includes("/w_search/") &&
+    !normalized.includes("/w_detail/")
+  ) {
+    return normalized.replace(
+      "/images/transform/",
+      "/images/transform/w_search/",
+    );
+  }
+  return normalized;
+}
+
+/** Ordered URLs to try when Pickles intermittently blocks a thumbnail. */
+export function carImageCandidates(car: Pick<Car, "image" | "gallery">): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+
+  const add = (raw?: string | null) => {
+    const url = normalizeCarImageUrl(raw);
+    if (!url || isPicklesBlockedPlaceholder(url) || seen.has(url)) return;
+    seen.add(url);
+    out.push(url);
+  };
+
+  add(car.image);
+  if (car.image) add(picklesSearchSizeUrl(car.image));
+
+  if (Array.isArray(car.gallery)) {
+    for (const entry of car.gallery) {
+      add(entry);
+      add(picklesSearchSizeUrl(String(entry || "")));
+      if (out.length >= 12) break;
+    }
+  }
+
+  add(PLACEHOLDER);
+  return out;
+}
+
+export function carDisplayImage(car: Pick<Car, "image" | "gallery">): string {
+  return carImageCandidates(car)[0] || PLACEHOLDER;
 }
 
 export function isExternalCarImage(src: string) {
@@ -45,7 +87,8 @@ export function shouldUseUnoptimizedImage(
   return false;
 }
 
-/** Prefer direct URLs — Pickles blocks server-side proxies (403). */
 export function carListingImageUrl(car: Pick<Car, "image" | "gallery">): string {
   return carDisplayImage(car);
 }
+
+export const CAR_IMAGE_PLACEHOLDER = PLACEHOLDER;

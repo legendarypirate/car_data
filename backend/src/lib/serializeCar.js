@@ -1,5 +1,22 @@
 const PICKLES_ORIGIN = "https://www.pickles.com.au";
 
+function toSearchTransformUrl(url) {
+  const normalized = normalizeImageUrl(url);
+  if (!normalized.includes("pickles.com.au")) return "";
+  if (normalized.includes("/images/transform/w_search/")) return normalized;
+  if (normalized.includes("/images/transform/w_detail/")) {
+    return normalized.replace("/images/transform/w_detail/", "/images/transform/w_search/");
+  }
+  if (
+    normalized.includes("/images/transform/") &&
+    !normalized.includes("/w_search/") &&
+    !normalized.includes("/w_detail/")
+  ) {
+    return normalized.replace("/images/transform/", "/images/transform/w_search/");
+  }
+  return normalized;
+}
+
 function normalizeImageUrl(src) {
   const raw = String(src || "").trim();
   if (!raw) return "";
@@ -25,6 +42,11 @@ function serializeCarForApi(car) {
 
   let image = normalizeImageUrl(json.image);
   if (!image && gallery.length > 0) image = gallery[0];
+
+  const searchAlt = toSearchTransformUrl(image || gallery[0] || "");
+  if (searchAlt && searchAlt !== image) {
+    gallery.unshift(searchAlt);
+  }
 
   if (json.price != null) json.price = Number(json.price);
 
