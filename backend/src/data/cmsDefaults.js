@@ -1,6 +1,6 @@
 const defaultHeader = {
-  brand: "NDA AUTO",
-  tagline: "DRIVE A BETTER TOMORROW",
+  brand: "AUTOBRIDGE",
+  tagline: "GLOBAL AUTO AUCTIONS",
   links: [
     { label: "Нүүр", href: "/" },
     { label: "Машинууд", href: "/inventory" },
@@ -16,8 +16,8 @@ const defaultHeader = {
 };
 
 const defaultFooter = {
-  brand: "NDA AUTO",
-  tagline: "DRIVE A BETTER TOMORROW",
+  brand: "AUTOBRIDGE",
+  tagline: "GLOBAL AUTO AUCTIONS",
   description: "Илүү цэвэр, илүү ухаалаг, илүү сайн ирээдүй.",
   columns: [
     {
@@ -36,7 +36,7 @@ const defaultFooter = {
     },
   ],
   phone: "+976 7777 8688",
-  email: "info@ndaauto.mn",
+  email: "info@autobridge.mn",
   address: "Улаанбаатар, Монгол",
   socials: [
     { name: "Facebook", href: "#" },
@@ -46,7 +46,7 @@ const defaultFooter = {
     { name: "WeChat", href: "#" },
   ],
   slogan: ["CLEAN", "SMART", "TOGETHER"],
-  copyright: "© 2025 NDA AUTO. Бүх эрх хуулиар хамгаалагдсан.",
+  copyright: "© 2025 AUTOBRIDGE. Бүх эрх хуулиар хамгаалагдсан.",
   legal: [
     { label: "Нууцлалын бодлого", href: "/about" },
     { label: "Үйлчилгээний нөхцөл", href: "/about" },
@@ -59,48 +59,28 @@ const defaultPages = [
     title: "Нүүр",
     sections: [
       {
-        id: "home-hero",
-        type: "hero",
+        id: "home-search",
+        type: "vehicleSearch",
         visible: true,
-        image: "/hero-bg.jpg",
-        title: "Илүү цэвэр\nИлүү ухаалаг\nИлүү сайн ирээдүй",
-        subtitle: "Дэлхийн шилдэг автомашинуудыг\nМонголд, таны амьдралд",
-        primaryLabel: "Машинууд үзэх",
-        primaryHref: "/inventory",
-        secondaryLabel: "Бидний тухай үзэх",
-        secondaryHref: "/about",
-        badgeEyebrow: "Цахилгаан",
-        badgeLine: "Шинэ үеийн SUV",
-        badgeBrand: "TOYOTA",
-        badgeName: "bZ3X",
       },
       {
         id: "home-features",
         type: "features",
         visible: true,
         items: [
-          { icon: "leaf", title: "Цэвэр ирээдүй", desc: "Байгальд ээлтэй сонголт" },
-          { icon: "spark", title: "Найдвартай чанар", desc: "Дэлхийн шилдэг брэндүүд" },
-          { icon: "badge", title: "Бүрэн дэмжлэг", desc: "Борлуулалтын дараах үйлчилгээ" },
-          { icon: "heart", title: "Таны түнш", desc: "Урт хугацааны хамтын ажиллагаа" },
+          { icon: "globe", title: "Pickles дуудлага", desc: "Шинэчлэгдсэн каталог, бодит зураг" },
+          { icon: "shield", title: "Импортын дэмжлэг", desc: "Тээвэр, гааль, бичиг баримт" },
+          { icon: "car", title: "Өргөн сонголт", desc: "2015+ он, 200,000 км хүртэл" },
+          { icon: "users", title: "Зөвлөх баг", desc: "Захиалгаас хүргэлт хүртэл" },
         ],
       },
       {
         id: "home-cars",
         type: "featuredCars",
         visible: true,
-        eyebrow: "Онцлох машинууд",
-        title: "Шинэ боломж, шинэ аялал",
-        ctaLabel: "Бүх машинууд үзэх",
-        ctaHref: "/inventory",
-      },
-      {
-        id: "home-brands",
-        type: "brandRow",
-        visible: true,
-        eyebrow: "Манай брэндүүд",
-        names: ["TOYOTA", "BYD", "TESLA", "ZEEKR", "XPENG", "AITO"],
-        ctaLabel: "Бусад брэндүүд",
+        eyebrow: "Сүүлийн дуудлага",
+        title: "Онцлох машинууд",
+        ctaLabel: "Бүх дуудлага",
         ctaHref: "/inventory",
       },
       {
@@ -112,10 +92,10 @@ const defaultPages = [
         leftText: "Илүү цэвэр орчин. Илүү ухаалаг амьдрал.\nИлүү хөлийн ирээдүй.",
         leftLabel: "Бидний тухай",
         leftHref: "/about",
-        rightEyebrow: "NDA AUTO",
+        rightEyebrow: "AUTOBRIDGE",
         rightTitle: "Зүгээр нэг машин биш,\nилүү сайн ирээдүйн төлөө",
         rightText:
-          "NDA AUTO нь дэлхийн шилдэг автомашинуудыг Монголын хэрэглэгчдэд хүргэх зорилготой. Бид чанар, технологи, тогтвортой хөгжлийг эрхэмлэн, таны итгэлтэй түнш байна.",
+          "AUTOBRIDGE нь дэлхийн шилдэг автомашинуудыг Монголын хэрэглэгчдэд хүргэх зорилготой. Бид чанар, технологи, тогтвортой хөгжлийг эрхэмлэн, таны итгэлтэй түнш байна.",
         rightLabel: "Илүү ихийг мэдэх",
         rightHref: "/contact",
         cards: [
@@ -185,7 +165,7 @@ const defaultPages = [
         title: "Бидний тухай",
         subtitle: "Илүү цэвэр, илүү ухаалаг, илүү сайн ирээдүй",
         description:
-          "NDA AUTO нь дэлхийн шилдэг автомашинуудыг Монголын хэрэглэгчдэд хүргэж, цэвэр, ухаалаг, найдвартай ирээдүйг хамтдаа бүтээнэ.",
+          "AUTOBRIDGE нь дэлхийн шилдэг автомашинуудыг Монголын хэрэглэгчдэд хүргэж, цэвэр, ухаалаг, найдвартай ирээдүйг хамтдаа бүтээнэ.",
         slogan: ["CLEAN", "SMART", "TOGETHER"],
       },
       {
@@ -208,7 +188,7 @@ const defaultPages = [
         overlay: "A CLEANER\nGREENER\nBRIGHTER\nMONGOLIA",
         eyebrow: "OUR STORY",
         title: "Илүү сайн ирээдүйн төлөө",
-        body: "NDA AUTO нь 2024 онд Монголын автомашины зах зээлд орж, дэлхийн шилдэг бренд, технологийг албан ёсоор хүргэж эхэлсэн. Бид чанар, ил тод байдал, борлуулалтын дараах үйлчилгээг эрхэмлэн, хэрэглэгч бүрийн итгэлтэй түнш байна.",
+        body: "AUTOBRIDGE нь 2024 онд Монголын автомашины зах зээлд орж, дэлхийн шилдэг бренд, технологийг албан ёсоор хүргэж эхэлсэн. Бид чанар, ил тод байдал, борлуулалтын дараах үйлчилгээг эрхэмлэн, хэрэглэгч бүрийн итгэлтэй түнш байна.",
         ctaLabel: "Бидний үнэ цэнэ",
         ctaHref: "#values",
       },
@@ -230,7 +210,7 @@ const defaultPages = [
         visible: true,
         eyebrow: "БИДНИЙ ХӨГЖЛИЙН ЗАМНАЛ",
         items: [
-          { year: "2024", text: "NDA AUTO байгуулагдаж, Монголд үйл ажиллагаагаа эхлүүлсэн." },
+          { year: "2024", text: "AUTOBRIDGE байгуулагдаж, Монголд үйл ажиллагаагаа эхлүүлсэн." },
           { year: "2025", text: "Шинэ загварууд нэмэгдэж, үйлчилгээний хүрээ өргөжсөн." },
           { year: "2026", text: "Үйлчилгээний төв нээж, сүлжээгээ тэлсэн." },
           { year: "2027", text: "Албан ёсны брендүүдийн тоог нэмэгдүүлсэн." },
@@ -243,7 +223,7 @@ const defaultPages = [
         visible: true,
         eyebrow: "OUR TEAM",
         title: "Илүү том мөрөөдлийг хамтдаа бүтээнэ",
-        body: "NDA AUTO-гийн баг нь салбартаа туршлагатай, мэргэжлийн хамт олон. Бид таны сонголт, захиалга, үйлчилгээний бүх үе шатанд хамт байх болно.",
+        body: "AUTOBRIDGE-гийн баг нь салбартаа туршлагатай, мэргэжлийн хамт олон. Бид таны сонголт, захиалга, үйлчилгээний бүх үе шатанд хамт байх болно.",
         ctaLabel: "Манай багтай танилцах",
         ctaHref: "/contact",
         photos: [

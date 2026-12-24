@@ -1,6 +1,6 @@
-# NDA AUTO — car_data
+# AUTOBRIDGE — car_data
 
-Monorepo for the NDA AUTO dealership site: public storefront, admin CMS, and API.
+Monorepo for the AUTOBRIDGE auction storefront, admin CMS, and API.
 
 | App | Path | Port | Stack |
 |---|---|---|---|

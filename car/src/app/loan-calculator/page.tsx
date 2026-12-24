@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { LoanCalculatorPage } from "@/components/LoanCalculatorPage";
 
 export const metadata: Metadata = {
-  title: "Зээлийн тооцоолуур | NDA AUTO",
+  title: "Зээлийн тооцоолуур | AUTOBRIDGE",
   description:
     "Хаан банкны автомашины зээлийн сарын төлбөр, урьдчилгаа, эргэн төлөлтийн хуваарийг тооцоолох.",
 };

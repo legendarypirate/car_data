@@ -36,7 +36,20 @@ export const statusCopy: Record<
     detail: (car) =>
       car.eta ? `Үйлдвэрлэлийн хугацаа ${car.eta}` : "Захиалгаар үйлдвэрлэнэ",
   },
+  auction: {
+    label: "Дуудлага",
+    detail: (car) =>
+      car.eta ? `Дуудлага дуусах: ${car.eta}` : "Pickles дуудлагаар борлуулалт",
+  },
 };
+
+export function formatListPrice(amount: number, status?: Car["status"]) {
+  const value = Number(amount);
+  if (status === "auction" && (!Number.isFinite(value) || value <= 0)) {
+    return "Дуудлага үнэ";
+  }
+  return formatPrice(value);
+}
 
 export function getCarSpecs(car: Car) {
   const mileage =
@@ -57,7 +70,7 @@ export function getCarSpecs(car: Car) {
     ["Хөтлөгч", car.drivetrain],
     ["Түлш", car.brand === "Li Auto" ? "EREV" : "Цахилгаан"],
     ["Суудал", String(car.seats)],
-    ["Худалдагч", "NDA AUTO"],
+    ["Худалдагч", "AUTOBRIDGE"],
     ["Төлөв", statusCopy[car.status].label],
   ];
 }

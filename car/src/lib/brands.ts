@@ -8,9 +8,26 @@ export type Brand = {
   carCount?: number;
 };
 
-export async function getBrands(): Promise<Brand[]> {
+export type BrandQuery = {
+  source?: string;
+  status?: string;
+  search?: string;
+};
+
+function brandsQuery(params?: BrandQuery) {
+  const query = new URLSearchParams();
+  if (params?.source) query.set("source", params.source);
+  if (params?.status) query.set("status", params.status);
+  if (params?.search) query.set("search", params.search);
+  const qs = query.toString();
+  return qs ? `?${qs}` : "";
+}
+
+export async function getBrands(params?: BrandQuery): Promise<Brand[]> {
   try {
-    const response = await fetch(apiPath("/api/brands"), { cache: "no-store" });
+    const response = await fetch(apiPath(`/api/brands${brandsQuery(params)}`), {
+      cache: "no-store",
+    });
     if (!response.ok) return [];
     const list = (await response.json()) as Brand[];
     return Array.isArray(list) ? list : [];
@@ -19,9 +36,9 @@ export async function getBrands(): Promise<Brand[]> {
   }
 }
 
-export async function fetchBrands(): Promise<Brand[]> {
+export async function fetchBrands(params?: BrandQuery): Promise<Brand[]> {
   try {
-    const response = await fetch(apiPath("/api/brands"));
+    const response = await fetch(apiPath(`/api/brands${brandsQuery(params)}`));
     if (!response.ok) return [];
     const list = (await response.json()) as Brand[];
     return Array.isArray(list) ? list : [];

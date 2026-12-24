@@ -19,28 +19,95 @@ async function withCarCount(brand) {
   return json;
 }
 
+async function listBrandsFromCars({ search, source, status } = {}) {
+  const where = {};
+  if (source) where.source = source;
+  if (status) where.status = status;
+
+  const cars = await Car.findAll({
+    where,
+    attributes: ["brand", "image"],
+    order: [
+      ["updatedAt", "DESC"],
+      ["id", "DESC"],
+    ],
+  });
+
+  const catalog = new Map();
+  for (const car of cars) {
+    const name = String(car.brand || "").trim();
+    if (!name || name === "Pickles") continue;
+    if (!catalog.has(name)) {
+      catalog.set(name, {
+        name,
+        slug: slugify(name),
+        image: car.image || "",
+        carCount: 0,
+      });
+    }
+    const row = catalog.get(name);
+    row.carCount += 1;
+    if (!row.image && car.image) row.image = car.image;
+  }
+
+  let list = [...catalog.values()].sort((a, b) => b.carCount - a.carCount);
+
+  if (search) {
+    const q = String(search).toLowerCase();
+    list = list.filter((b) => b.name.toLowerCase().includes(q));
+  }
+
+  const stored = await Brand.findAll();
+  const storedByName = new Map(stored.map((b) => [b.name, b]));
+
+  return list.map((row, index) => {
+    const match = storedByName.get(row.name);
+    return {
+      // Negative ids for crawl-only brands — avoids colliding with real Brand PKs (duplicate React keys).
+      id: match?.id ?? -(index + 1),
+      name: row.name,
+      slug: match?.slug || row.slug,
+      image:
+        row.image ||
+        match?.image ||
+        "https://www.pickles.com.au/used/static/images/default-pickles.webp",
+      carCount: row.carCount,
+    };
+  });
+}
+
 router.get("/", async (req, res, next) => {
   try {
-    const { search } = req.query;
-    const where = {};
-    if (search) {
-      where.name = { [Op.iLike]: `%${search}%` };
+    const { search, source, status, legacy } = req.query;
+
+    if (legacy === "1" || legacy === "true") {
+      const where = {};
+      if (search) {
+        where.name = { [Op.iLike]: `%${search}%` };
+      }
+      const brands = await Brand.findAll({
+        where,
+        order: [["name", "ASC"]],
+      });
+      const cars = await Car.findAll({ attributes: ["brand"] });
+      const counts = cars.reduce((acc, car) => {
+        acc[car.brand] = (acc[car.brand] || 0) + 1;
+        return acc;
+      }, {});
+      return res.json(
+        brands.map((brand) => ({
+          ...brand.toJSON(),
+          carCount: counts[brand.name] || 0,
+        })),
+      );
     }
-    const brands = await Brand.findAll({
-      where,
-      order: [["name", "ASC"]],
+
+    const brands = await listBrandsFromCars({
+      search,
+      source: source || "pickles",
+      status: status || "auction",
     });
-    const cars = await Car.findAll({ attributes: ["brand"] });
-    const counts = cars.reduce((acc, car) => {
-      acc[car.brand] = (acc[car.brand] || 0) + 1;
-      return acc;
-    }, {});
-    res.json(
-      brands.map((brand) => ({
-        ...brand.toJSON(),
-        carCount: counts[brand.name] || 0,
-      })),
-    );
+    res.json(brands);
   } catch (error) {
     next(error);
   }

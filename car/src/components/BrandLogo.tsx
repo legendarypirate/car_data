@@ -174,6 +174,98 @@ export function BrandLogo({
           </svg>
         </div>
       );
+    case "Volkswagen":
+      return (
+        <div className={`flex items-center gap-2 ${className}`}>
+          <div
+            className={`flex h-8 w-8 items-center justify-center rounded-full border-2 ${
+              isLight ? "border-white text-white" : "border-ink text-ink"
+            }`}
+          >
+            <span className="text-[10px] font-black tracking-tighter">VW</span>
+          </div>
+        </div>
+      );
+    case "Ford":
+      return (
+        <span
+          className={`text-[17px] font-serif font-bold italic tracking-tight ${textColor} ${className}`}
+        >
+          Ford
+        </span>
+      );
+    case "Nissan":
+      return (
+        <span className={`text-[14px] font-bold tracking-wider ${textColor} ${className}`}>
+          NISSAN
+        </span>
+      );
+    case "Hyundai":
+      return (
+        <span className={`text-[14px] font-black italic tracking-[0.12em] ${textColor} ${className}`}>
+          HYUNDAI
+        </span>
+      );
+    case "Mazda":
+      return (
+        <span className={`text-[16px] font-bold tracking-wide ${textColor} ${className}`}>
+          mazda
+        </span>
+      );
+    case "Subaru":
+      return (
+        <div className={`flex flex-col items-center gap-0.5 ${className}`}>
+          <div className="flex gap-px text-amber-500" aria-hidden>
+            {Array.from({ length: 6 }).map((_, i) => (
+              <span key={i} className="text-[7px]">
+                ★
+              </span>
+            ))}
+          </div>
+          <span className={`text-[12px] font-bold tracking-[0.18em] ${textColor}`}>SUBARU</span>
+        </div>
+      );
+    case "Mitsubishi":
+      return (
+        <span className={`text-[11px] font-bold tracking-widest ${textColor} ${className}`}>
+          MITSUBISHI
+        </span>
+      );
+    case "Jeep":
+      return (
+        <span className={`text-[15px] font-black tracking-[0.22em] ${textColor} ${className}`}>
+          JEEP
+        </span>
+      );
+    case "Honda":
+      return (
+        <div className={`flex items-center gap-2 ${className}`}>
+          <span
+            className={`flex h-7 w-7 items-center justify-center rounded-md border-2 text-[13px] font-black ${
+              isLight ? "border-white text-white" : "border-ink text-ink"
+            }`}
+          >
+            H
+          </span>
+          <span className={`text-[14px] font-bold ${textColor}`}>Honda</span>
+        </div>
+      );
+    case "Kia":
+      return (
+        <span className={`text-[16px] font-black tracking-[0.3em] ${textColor} ${className}`}>
+          KIA
+        </span>
+      );
+    case "Holden":
+    case "Isuzu":
+    case "Suzuki":
+    case "Peugeot":
+    case "Renault":
+      return (
+        <span className={`text-[14px] font-bold tracking-tight ${textColor} ${className}`}>
+          {brand}
+        </span>
+      );
     case "Audi":
       return (
         <div className={`flex items-center ${className}`}>

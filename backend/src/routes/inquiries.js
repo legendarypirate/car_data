@@ -1,5 +1,7 @@
 const { Router } = require("express");
-const { Inquiry } = require("../models");
+const { Inquiry, Car } = require("../models");
+const { optionalAuth } = require("../middleware/auth");
+const { UserActivity } = require("../models/UserActivity");
 
 const router = Router();
 
@@ -14,19 +16,41 @@ router.get("/", async (_req, res, next) => {
   }
 });
 
-router.post("/", async (req, res, next) => {
+router.post("/", optionalAuth, async (req, res, next) => {
   try {
-    const { name, email, phone, car, notes } = req.body;
+    const { name, email, phone, car, notes, carUuid, carId, carSlug } = req.body;
     if (!name || !phone || !car) {
       return res.status(400).json({ message: "Нэр, утас, машин шаардлагатай" });
     }
+
+    let resolvedCar = null;
+    if (carUuid) resolvedCar = await Car.findOne({ where: { uuid: carUuid } });
+    else if (carId) resolvedCar = await Car.findByPk(carId);
+    else if (carSlug) resolvedCar = await Car.findOne({ where: { slug: carSlug } });
+
     const inquiry = await Inquiry.create({
       name,
       email: email?.trim() || "-",
       phone,
       car,
       notes,
+      userId: req.userId || null,
+      carId: resolvedCar?.id ?? carId ?? null,
+      carUuid: resolvedCar?.uuid ?? carUuid ?? null,
     });
+
+    if (req.userId) {
+      await UserActivity.create({
+        userId: req.userId,
+        type: "inquiry",
+        carId: inquiry.carId,
+        carUuid: inquiry.carUuid,
+        carSlug: resolvedCar?.slug ?? carSlug ?? null,
+        carLabel: car,
+        meta: { inquiryId: inquiry.id, notes: notes || null },
+      });
+    }
+
     res.status(201).json(inquiry);
   } catch (error) {
     next(error);

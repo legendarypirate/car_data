@@ -1,32 +1,35 @@
 import type { Metadata } from "next";
-import { CmsSections } from "@/components/CmsSections";
-import { getCmsPage } from "@/lib/cms";
+import { Suspense } from "react";
+import { InventoryBrowser } from "@/components/InventoryBrowser";
 
 export const metadata: Metadata = {
-  title: "Машинууд | NDA AUTO",
+  title: "Дуудлагын автомашинууд | AUTOBRIDGE",
   description:
-    "NDA AUTO - Цэвэр цахилгаан болон дэвшилтэт хайбрид автомашинуудын өргөн сонголт, албан ёсны захиалга, баталгаат нийлүүлэлт.",
+    "Pickles Live Salvage дуудлагын автомашинууд — 2015+, 200,000 км хүртэл гүйлттэй бүрэн мэдээлэлтэй сонголт.",
 };
 
-export default async function InventoryPage() {
-  const page = await getCmsPage("inventory");
+export default function InventoryPage() {
   return (
-    <CmsSections
-      sections={
-        page?.sections?.length
-          ? page.sections
-          : [
-              {
-                id: "inv-hero",
-                type: "pageHero",
-                visible: true,
-                image: "/hero-bg.jpg",
-                title: "Машинууд",
-                subtitle: "Илүү цэвэр, илүү ухаалаг, илүү сайн ирээдүй",
-              },
-              { id: "inv-list", type: "widget", visible: true, widget: "inventory" },
-            ]
-      }
-    />
+    <main className="min-h-screen bg-[#f5f7fa]">
+      <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+        <Suspense
+          fallback={
+            <div className="space-y-6">
+              <div className="h-16 w-72 animate-pulse rounded-2xl bg-white border border-[#e5eaf1]" />
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-[340px] animate-pulse rounded-2xl bg-white border border-[#e5eaf1]"
+                  />
+                ))}
+              </div>
+            </div>
+          }
+        >
+          <InventoryBrowser />
+        </Suspense>
+      </div>
+    </main>
   );
 }

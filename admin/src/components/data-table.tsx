@@ -29,6 +29,8 @@ export function DataTable<T extends { id: number | string }>({
   emptyText,
   searchPlaceholder = "Хайх утга оруулна уу",
   searchKeys,
+  rowKey,
+  variant = "default",
   toolbar,
   onEdit,
   onDelete,
@@ -40,6 +42,8 @@ export function DataTable<T extends { id: number | string }>({
   emptyText: string;
   searchPlaceholder?: string;
   searchKeys?: (keyof T)[];
+  rowKey?: (row: T) => string;
+  variant?: "default" | "auction";
   toolbar?: React.ReactNode;
   onEdit?: (row: T) => void;
   onDelete?: (row: T) => void;
@@ -89,9 +93,23 @@ export function DataTable<T extends { id: number | string }>({
 
   const pages = visiblePages(currentPage, totalPages);
 
+  const isAuction = variant === "auction";
+
   return (
-    <div className="overflow-hidden rounded-xl bg-white ring-1 ring-foreground/10">
-      <div className="flex items-center gap-3 border-b px-4 py-3">
+    <div
+      className={
+        isAuction
+          ? "overflow-hidden rounded-2xl border border-[#e2e8f0] bg-white shadow-[0_12px_40px_rgba(11,18,32,0.06)]"
+          : "overflow-hidden rounded-xl bg-white ring-1 ring-foreground/10"
+      }
+    >
+      <div
+        className={
+          isAuction
+            ? "flex items-center gap-3 border-b border-[#e2e8f0] bg-[#f8fafc] px-4 py-3"
+            : "flex items-center gap-3 border-b px-4 py-3"
+        }
+      >
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -107,7 +125,7 @@ export function DataTable<T extends { id: number | string }>({
         {toolbar}
         <Button
           size="icon"
-          className="rounded-full"
+          className={isAuction ? "rounded-full bg-[#0b1220] text-white hover:bg-[#1e293b]" : "rounded-full"}
           onClick={() => {
             setApplied(query);
             setPage(1);
@@ -119,11 +137,28 @@ export function DataTable<T extends { id: number | string }>({
 
       <Table>
         <TableHeader>
-          <TableRow className="bg-[#f8fafc]">
-            <TableHead className="w-12">№</TableHead>
-            <TableHead className="w-24">Үйлдэл</TableHead>
+          <TableRow
+            className={
+              isAuction
+                ? "border-[#e2e8f0] bg-[#0b1220] hover:bg-[#0b1220]"
+                : "bg-[#f8fafc]"
+            }
+          >
+            <TableHead className={`w-12 ${isAuction ? "text-[11px] font-semibold tracking-wide text-amber-400/90 uppercase" : ""}`}>
+              №
+            </TableHead>
+            <TableHead className={`w-24 ${isAuction ? "text-[11px] font-semibold tracking-wide text-amber-400/90 uppercase" : ""}`}>
+              Үйлдэл
+            </TableHead>
             {columns.map((column) => (
-              <TableHead key={column.key} className={column.className}>
+              <TableHead
+                key={column.key}
+                className={
+                  isAuction
+                    ? `text-[11px] font-semibold tracking-wide text-amber-400/90 uppercase ${column.className || ""}`
+                    : column.className
+                }
+              >
                 {column.sortable === false ? (
                   column.label
                 ) : (
@@ -155,9 +190,23 @@ export function DataTable<T extends { id: number | string }>({
               </TableCell>
             </TableRow>
           )}
-          {paged.map((row, index) => (
-            <TableRow key={String(row.id)}>
-              <TableCell className="text-muted-foreground">
+          {paged.map((row, index) => {
+            const rowIndex = (currentPage - 1) * pageSize + index;
+            const stable =
+              rowKey?.(row) ??
+              String((row as { slug?: string; uuid?: string }).slug || (row as { uuid?: string }).uuid || row.id);
+            return (
+            <TableRow
+              key={`${stable}__${rowIndex}`}
+              className={
+                isAuction
+                  ? index % 2 === 0
+                    ? "border-[#e2e8f0] bg-white hover:bg-amber-50/40"
+                    : "border-[#e2e8f0] bg-[#fafbfc] hover:bg-amber-50/40"
+                  : undefined
+              }
+            >
+              <TableCell className={isAuction ? "text-[#64748b]" : "text-muted-foreground"}>
                 {(currentPage - 1) * pageSize + index + 1}
               </TableCell>
               <TableCell>
@@ -175,11 +224,18 @@ export function DataTable<T extends { id: number | string }>({
                 </TableCell>
               ))}
             </TableRow>
-          ))}
+            );
+          })}
         </TableBody>
       </Table>
 
-      <div className="flex flex-col gap-3 border-t px-4 py-3 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
+      <div
+        className={
+          isAuction
+            ? "flex flex-col gap-3 border-t border-[#e2e8f0] bg-[#f8fafc] px-4 py-3 text-sm text-[#64748b] md:flex-row md:items-center md:justify-between"
+            : "flex flex-col gap-3 border-t px-4 py-3 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between"
+        }
+      >
         <p>
           Бүгд {total} мөр, {currentPage}-р хуудас / нийт {totalPages} хуудас
         </p>

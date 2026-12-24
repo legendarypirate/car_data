@@ -1,29 +1,25 @@
 import type { Metadata } from "next";
-import { Inter, Montserrat } from "next/font/google";
+import { Inter } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
-import { SmoothScroll } from "@/components/SmoothScroll";
+import { Providers } from "@/components/Providers";
 import { getSiteChrome } from "@/lib/cms";
 import "./globals.css";
 
 const inter = Inter({
-  variable: "--font-exo",
-  subsets: ["latin", "cyrillic"],
-});
-
-const montserrat = Montserrat({
-  variable: "--font-montserrat",
-  weight: ["600", "700", "800"],
-  subsets: ["latin", "cyrillic"],
+  variable: "--font-inter",
+  subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"],
+  weight: ["400", "500", "600", "700", "800", "900"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "NDA AUTO — Дэлхийн шилдэг автомашинууд",
-    template: "%s · NDA AUTO",
+    default: "AUTOBRIDGE — Дуудлагын автомашин",
+    template: "%s · AUTOBRIDGE",
   },
   description:
-    "NDA AUTO нь дэлхийн шилдэг автомашинуудыг Монголын хэрэглэгчдэд хүргэх зорилготой. Бид чанар, технологи, тогтвортой хөгжлийг эрхэмлэн, таны итгэлтэй түнш байна.",
+    "AUTOBRIDGE нь Австралийн Pickles дуудлагаас автомашин сонгох, захиалах, импортлох нэг цэгийн платформ.",
 };
 
 export const dynamic = "force-dynamic";
@@ -32,12 +28,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const chrome = await getSiteChrome();
 
   return (
-    <html lang="mn" className={`${inter.variable} ${montserrat.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-bg font-sans text-ink">
-        <SmoothScroll />
-        <Header data={chrome?.header} phone={chrome?.footer?.phone} />
-        {children}
-        <Footer data={chrome?.footer} />
+    <html lang="mn" className={`${inter.variable} h-full font-sans antialiased`}>
+      <body
+        className={`${inter.className} flex min-h-full flex-col bg-[#f8fafc] font-sans text-ink`}
+      >
+        <Providers>
+          <Header data={chrome?.header} />
+          {children}
+          <Footer data={chrome?.footer} />
+        </Providers>
       </body>
     </html>
   );

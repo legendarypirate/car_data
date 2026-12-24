@@ -186,7 +186,7 @@ export function CarForm({ car }: { car?: Car }) {
           >
             <option value="">Брэнд сонгох</option>
             {brands.map((brand) => (
-              <option key={brand.id} value={brand.name}>
+              <option key={brand.slug || `${brand.id}-${brand.name}`} value={brand.name}>
                 {brand.name}
               </option>
             ))}
@@ -270,6 +270,7 @@ export function CarForm({ car }: { car?: Car }) {
       <Section title="Зар" description="Сайт дээр хэрхэн харагдахыг тохируулна.">
         <Field label="Төлөв">
           <select className={selectClass} value={form.status} onChange={(e) => update("status", e.target.value)}>
+            <option value="auction">Дуудлага</option>
             <option value="in-stock">Агуулахад</option>
             <option value="in-transit">Тээвэрт</option>
             <option value="order">Захиалга</option>

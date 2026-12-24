@@ -3,9 +3,9 @@ import { CmsSections } from "@/components/CmsSections";
 import { getCmsPage } from "@/lib/cms";
 
 export const metadata: Metadata = {
-  title: "Холбоо барих | NDA AUTO",
+  title: "Холбоо барих | AUTOBRIDGE",
   description:
-    "NDA AUTO-тай холбогдох: Утас, и-мэйл, Яармагийн авто худалдааны төв дахь албан ёсны шоурумын байршил, захиалгын зөвлөгөө.",
+    "AUTOBRIDGE-тай холбогдох: Утас, и-мэйл, Яармагийн авто худалдааны төв дахь албан ёсны шоурумын байршил, захиалгын зөвлөгөө.",
 };
 
 interface PageProps {
@@ -23,17 +23,7 @@ export default async function ContactPage(props: PageProps) {
       sections={
         page?.sections?.length
           ? page.sections
-          : [
-              {
-                id: "contact-hero",
-                type: "pageHero",
-                visible: true,
-                image: "/hero-bg.jpg",
-                title: "Холбоо барих",
-                subtitle: "Таны илүү сайн ирээдүйн төлөө бид үргэлж таны дэргэд.",
-              },
-              { id: "contact-form", type: "widget", visible: true, widget: "contact" },
-            ]
+          : [{ id: "contact-form", type: "widget", visible: true, widget: "contact" }]
       }
     />
   );

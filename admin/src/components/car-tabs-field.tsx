@@ -477,26 +477,26 @@ function GroupsEditor({
   return (
     <div className="space-y-3">
       <p className="text-xs font-medium text-muted-foreground">Хүснэгтүүд</p>
-      {items.map((group, index) => (
-        <div key={index} className="space-y-2 rounded-xl border bg-white p-3">
+      {items.map((group, groupIndex) => (
+        <div key={`group-${groupIndex}-${group.title}`} className="space-y-2 rounded-xl border bg-white p-3">
           <div className="flex items-center gap-2">
             <Input
               value={group.title}
-              onChange={(e) => updateGroup(index, { title: e.target.value })}
+              onChange={(e) => updateGroup(groupIndex, { title: e.target.value })}
               placeholder="Хэсгийн нэр"
             />
-            <Button type="button" variant="ghost" onClick={() => onChange(items.filter((_, i) => i !== index))}>
+            <Button type="button" variant="ghost" onClick={() => onChange(items.filter((_, i) => i !== groupIndex))}>
               Хэсэг устгах
             </Button>
           </div>
           {(group.rows || []).map((row, rowIndex) => (
-            <div key={rowIndex} className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+            <div key={`${groupIndex}-row-${rowIndex}-${row.label}`} className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
               <Input
                 value={row.label}
                 onChange={(e) => {
                   const rows = [...(group.rows || [])];
                   rows[rowIndex] = { ...row, label: e.target.value };
-                  updateGroup(index, { rows });
+                  updateGroup(groupIndex, { rows });
                 }}
                 placeholder="Нэр"
               />
@@ -505,7 +505,7 @@ function GroupsEditor({
                 onChange={(e) => {
                   const rows = [...(group.rows || [])];
                   rows[rowIndex] = { ...row, value: e.target.value };
-                  updateGroup(index, { rows });
+                  updateGroup(groupIndex, { rows });
                 }}
                 placeholder="Утга"
               />
@@ -513,7 +513,7 @@ function GroupsEditor({
                 type="button"
                 variant="ghost"
                 onClick={() =>
-                  updateGroup(index, { rows: (group.rows || []).filter((_, i) => i !== rowIndex) })
+                  updateGroup(groupIndex, { rows: (group.rows || []).filter((_, i) => i !== rowIndex) })
                 }
               >
                 Устгах
@@ -523,7 +523,7 @@ function GroupsEditor({
           <Button
             type="button"
             variant="outline"
-            onClick={() => updateGroup(index, { rows: [...(group.rows || []), { label: "", value: "" }] })}
+            onClick={() => updateGroup(groupIndex, { rows: [...(group.rows || []), { label: "", value: "" }] })}
           >
             Мөр нэмэх
           </Button>

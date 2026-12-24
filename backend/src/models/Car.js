@@ -126,6 +126,17 @@ const Car = sequelize.define(
       allowNull: false,
       defaultValue: {},
     },
+    source: {
+      type: DataTypes.STRING,
+    },
+    sourceUrl: {
+      type: DataTypes.TEXT,
+      field: "source_url",
+    },
+    externalId: {
+      type: DataTypes.STRING,
+      field: "external_id",
+    },
   },
   {
     tableName: "cars",

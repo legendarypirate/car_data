@@ -1,21 +1,27 @@
 import type { Metadata } from "next";
-import { CmsSections } from "@/components/CmsSections";
-import { getCmsPage } from "@/lib/cms";
+import { BrandsGrid } from "@/components/BrandsGrid";
+import { getBrands } from "@/lib/brands";
 
 export const metadata: Metadata = {
-  title: "Брэндүүд | NDA AUTO",
+  title: "Брэндүүд | AUTOBRIDGE",
   description:
-    "NDA AUTO - Дэлхийн шилдэг автомашин брэндүүд: Toyota, BYD, Tesla, Zeekr, XPeng, AITO, Li Auto, NIO, BMW, Mercedes-Benz, Audi.",
+    "Pickles дуудлагаас татагдсан брэндүүд — бодит тоо, зураг, бэлэн машины тоотой.",
 };
 
+export const dynamic = "force-dynamic";
+
 export default async function BrandsPage() {
-  const page = await getCmsPage("brands");
-  if (!page?.sections?.length) {
-    return (
-      <main className="py-20 text-center text-mute">
-        Энэ хуудсыг админ панел дээр засна уу.
-      </main>
-    );
-  }
-  return <CmsSections sections={page.sections} />;
+  const brands = await getBrands({ source: "pickles", status: "auction" });
+
+  return (
+    <main className="min-h-screen bg-[#f8fafc]">
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+        <BrandsGrid
+          brands={brands}
+          title="Дуудлагын брэндүүд"
+          subtitle="Бүх брэнд Pickles salvage дуудлагаас татагдсан бодит inventory-ээс автоматаар үүснэ."
+        />
+      </div>
+    </main>
+  );
 }

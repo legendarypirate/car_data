@@ -8,6 +8,10 @@ const inquiriesRouter = require("./routes/inquiries");
 const statsRouter = require("./routes/stats");
 const cmsRouter = require("./routes/cms");
 const brandsRouter = require("./routes/brands");
+const crawlRouter = require("./routes/crawl");
+const authRouter = require("./routes/auth");
+const meRouter = require("./routes/me");
+const usersRouter = require("./routes/users");
 const { router: uploadsRouter, uploadDir } = require("./routes/uploads");
 
 const port = Number(process.env.PORT) || 4001;
@@ -53,11 +57,20 @@ app.use("/api/stats", statsRouter);
 app.use("/api/cms", cmsRouter);
 app.use("/api/brands", brandsRouter);
 app.use("/api/uploads", uploadsRouter);
+app.use("/api/crawl", crawlRouter);
+app.use("/api/auth", authRouter);
+app.use("/api/me", meRouter);
+app.use("/api/users", usersRouter);
 
-app.use((err, _req, res, _next) => {
+app.use((err, req, res, _next) => {
   console.error(err);
   if (err.code === "LIMIT_FILE_SIZE") {
     return res.status(400).json({ message: "Зураг 8MB-аас бага байх ёстой" });
+  }
+  if (err.message === "CORS blocked") {
+    return res.status(403).json({
+      message: `CORS: ${req.headers.origin || "unknown"} зөвшөөрөгдөөгүй`,
+    });
   }
   const status = err.name === "SequelizeUniqueConstraintError" ? 409 : 500;
   res.status(status).json({

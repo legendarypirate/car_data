@@ -19,6 +19,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "*.teensclub.mn",
       },
+      {
+        protocol: "https",
+        hostname: "www.pickles.com.au",
+      },
     ],
   },
 };

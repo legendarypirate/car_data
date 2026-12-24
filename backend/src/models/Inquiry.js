@@ -33,6 +33,21 @@ const Inquiry = sequelize.define(
       allowNull: false,
       defaultValue: "new",
     },
+    userId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      field: "user_id",
+    },
+    carId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      field: "car_id",
+    },
+    carUuid: {
+      type: DataTypes.UUID,
+      allowNull: true,
+      field: "car_uuid",
+    },
   },
   {
     tableName: "inquiries",

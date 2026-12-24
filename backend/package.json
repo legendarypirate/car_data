@@ -7,7 +7,8 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "seed": "node src/seed.js",
-    "seed:all": "node src/seed.js --all"
+    "seed:all": "node src/seed.js --all",
+    "crawl:pickles": "node src/scripts/crawlPickles.js"
   },
   "dependencies": {
     "cloudinary": "^2.11.0",

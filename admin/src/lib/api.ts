@@ -1,17 +1,36 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
+const SERVER_API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001").replace(
+  /\/$/,
+  "",
+);
+
+/** In the browser, use same-origin `/api` (Next.js rewrite → backend). */
+function apiBase() {
+  if (typeof window !== "undefined") return "";
+  return SERVER_API;
+}
 
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(init?.headers || {}),
-    },
-  });
+  const suffix = path.startsWith("/") ? path : `/${path}`;
+  let response: Response;
+  try {
+    response = await fetch(`${apiBase()}${suffix}`, {
+      ...init,
+      headers: {
+        "Content-Type": "application/json",
+        ...(init?.headers || {}),
+      },
+    });
+  } catch {
+    throw new Error(
+      "API холбогдож чадсангүй. Backend (порт 4001) ажиллаж байгаа эсэхийг шалгана уу.",
+    );
+  }
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(data.message || "Хүсэлт амжилтгүй");
+    throw new Error(
+      (data as { message?: string }).message || `Хүсэлт амжилтгүй (${response.status})`,
+    );
   }
   return data as T;
 }
@@ -21,13 +40,18 @@ export async function uploadFiles(files: FileList | File[]) {
   for (const file of Array.from(files)) {
     body.append("files", file);
   }
-  const response = await fetch(`${API_URL}/api/uploads`, {
-    method: "POST",
-    body,
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${apiBase()}/api/uploads`, {
+      method: "POST",
+      body,
+    });
+  } catch {
+    throw new Error("Зураг хуулж чадсангүй — API холбогдсонгүй");
+  }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(data.message || "Зураг хуулж чадсангүй");
+    throw new Error((data as { message?: string }).message || "Зураг хуулж чадсангүй");
   }
   return (data.files || []) as string[];
 }
@@ -56,4 +80,34 @@ export function imageSrc(path?: string | null) {
 
 export function publicSiteUrl() {
   return process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:4000";
+}
+
+export type PicklesSyncStatus = {
+  running: boolean;
+  startedAt?: string | null;
+  finishedAt?: string | null;
+  phase?: string;
+  result?: {
+    fetched: number;
+    created: number;
+    updated: number;
+    deleted: number;
+    mode?: string;
+  } | null;
+  error?: string | null;
+};
+
+export async function startPicklesSync() {
+  return api<{ ok: boolean; running: boolean; started?: boolean }>("/api/crawl/pickles/sync", {
+    method: "POST",
+    body: JSON.stringify({ fetchDetails: true }),
+  });
+}
+
+export async function getPicklesSyncStatus() {
+  return api<PicklesSyncStatus>("/api/crawl/pickles/status");
+}
+
+export async function ackPicklesSyncStatus() {
+  return api<{ ok: boolean }>("/api/crawl/pickles/status/ack", { method: "POST" });
 }

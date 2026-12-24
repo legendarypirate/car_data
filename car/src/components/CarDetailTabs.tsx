@@ -1,46 +1,105 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { type Car } from "@/data/cars";
-import { CarCard, carPrice } from "@/components/CarCard";
+import { CarCard } from "@/components/CarCard";
 import { CarGallery } from "@/components/CarGallery";
-import { CarDetailFinancing } from "@/components/CarDetailFinancing";
 import { CarDetailTechnology } from "@/components/CarDetailTechnology";
-import { CarDetailInterior, interiorHeroSrc } from "@/components/CarDetailInterior";
+import { CarDetailInterior } from "@/components/CarDetailInterior";
 import { CarDetailDesign } from "@/components/CarDetailDesign";
-import { CarDetailOverview, DETAIL_SCROLL_OFFSET, OverviewHeroCopy } from "@/components/CarDetailOverview";
+import { CarDetailOverview, type PicklesAuctionData } from "@/components/CarDetailOverview";
 import { CarDetailSpecs } from "@/components/CarDetailSpecs";
-import { InquiryForm } from "@/components/InquiryForm";
+import { ImportPriceCalculator } from "@/components/ImportPriceCalculator";
 import { KhanBankLoanButton } from "@/components/KhanBankLoanButton";
-import { Reveal } from "@/components/Reveal";
+import { formatListPrice } from "@/lib/format";
 import { mergeCarTabs, TAB_IDS, type TabId } from "@/lib/car-tabs";
 
 type TabKey = TabId;
 
-const container = "mx-auto w-full max-w-[1240px] px-6";
+function getAuctionData(car: Car): PicklesAuctionData | null {
+  const raw = (car.tabs as Record<string, unknown> | undefined)?.auction;
+  if (!raw || typeof raw !== "object") return null;
+  return raw as PicklesAuctionData;
+}
+
+function wovrBadgeStyle(status?: string) {
+  const lower = String(status || "").toLowerCase();
+  if (lower.includes("repairable")) {
+    return "bg-[#ecfdf5] text-[#047857] border-[#a7f3d0]";
+  }
+  if (lower.includes("statutory")) {
+    return "bg-[#fef2f2] text-[#b91c1c] border-[#fecaca]";
+  }
+  return "bg-[#f1f5f9] text-[#475569] border-[#e2e8f0]";
+}
+
+function formatDateAu(value?: string | null, withTime = false, timeZone?: string) {
+  if (!value) return "";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return String(value);
+  try {
+    return d.toLocaleString("en-AU", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}),
+      ...(withTime && timeZone ? { timeZone } : {}),
+    });
+  } catch {
+    return String(value);
+  }
+}
+
+function MiniStatus({
+  label,
+  value,
+  goodWhenTrue = true,
+}: {
+  label: string;
+  value?: boolean | null;
+  goodWhenTrue?: boolean;
+}) {
+  if (value === null || value === undefined) return null;
+  const ok = goodWhenTrue ? value === true : value === false;
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold ${
+        ok
+          ? "border-[#a7f3d0] bg-[#ecfdf5] text-[#047857]"
+          : "border-[#fecaca] bg-[#fef2f2] text-[#b91c1c]"
+      }`}
+    >
+      <span className={`h-1.5 w-1.5 rounded-full ${ok ? "bg-emerald-500" : "bg-rose-500"}`} />
+      {label}: {value ? "Тийм" : "Үгүй"}
+    </span>
+  );
+}
 
 export function CarDetailTabs({ car, similar }: { car: Car; similar: Car[] }) {
   const tabConfig = mergeCarTabs(car.tabs);
+  const auction = getAuctionData(car);
+  const isAuction = car.status === "auction" || Boolean(auction);
+  const isPickles =
+    car.source === "pickles" || String(car.image || "").includes("pickles.com.au");
+
   const tabs = TAB_IDS.filter((id) => tabConfig[id].visible).map((id) => ({
     id,
     label: tabConfig[id].label,
   }));
-  const tabIds = tabs.map((tab) => tab.id).join(",");
   const firstTab = (tabs[0]?.id || "overview") as TabKey;
   const [activeTab, setActiveTab] = useState<TabKey>(firstTab);
-  const [activeVideoModal, setActiveVideoModal] = useState<string | null>(null);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [importPriceOpen, setImportPriceOpen] = useState(false);
   const currentTab = tabs.some((tab) => tab.id === activeTab) ? activeTab : firstTab;
-  const interiorHero = interiorHeroSrc(car);
-  const tabRowRef = useRef<HTMLDivElement>(null);
 
   const galleryItems = (
     tabConfig.gallery.items.length
       ? tabConfig.gallery.items
       : (car.gallery?.length ? car.gallery : [car.image]).map((src) => ({
           image: src,
-          tag: "Экстерьер",
+          tag: "Зураг",
           category: "exterior",
           caption: car.name,
         }))
@@ -50,263 +109,436 @@ export function CarDetailTabs({ car, similar }: { car: Car; similar: Car[] }) {
     category: item.category,
     caption: item.caption || car.name,
   }));
-  const heroImages = Array.from(new Set([car.image, ...(car.gallery || [])].filter(Boolean)));
 
-  // Highlight the tab whose section is under the sticky bar while scrolling.
-  useEffect(() => {
-    const sections = tabIds
-      .split(",")
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
-    if (!sections.length || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActiveTab(visible[0].target.id as TabKey);
-      },
-      { rootMargin: `-${DETAIL_SCROLL_OFFSET}px 0px -55% 0px` },
-    );
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, [tabIds]);
+  const galleryUrls = galleryItems.map((g) => g.src).filter(Boolean);
+  const auctionEndText =
+    formatDateAu(
+      auction?.localLotEndTime || auction?.saleEndDateTime || auction?.productBidEnd,
+      true,
+      auction?.saleTimezone,
+    ) || car.eta || "";
 
-  // Keep the active tab visible inside the horizontally scrolling bar (mobile).
-  useEffect(() => {
-    const row = tabRowRef.current;
-    const tab = row?.querySelector<HTMLElement>(`[data-tab="${currentTab}"]`);
-    if (!row || !tab) return;
-    const left = tab.offsetLeft - row.clientWidth / 2 + tab.clientWidth / 2;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    row.scrollTo({ left: Math.max(0, left), behavior: reduced ? "auto" : "smooth" });
-  }, [currentTab]);
-
-  useEffect(() => {
-    if (!activeVideoModal) return;
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setActiveVideoModal(null);
-    }
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [activeVideoModal]);
-
-  const sectionContent: Record<TabKey, React.ReactNode> = {
-    overview: <CarDetailOverview car={car} onOpenTab={(tab) => setActiveTab(tab)} />,
-    design: <CarDetailDesign car={car} />,
-    interior: (
-      <>
-        <CarDetailInterior car={car} />
-        <button
-          type="button"
-          onClick={() => setActiveVideoModal(car.name)}
-          className="btn btn-ghost mt-6"
-        >
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-            <polygon points="8 5 20 12 8 19 8 5" />
-          </svg>
-          Видео үзэх
-        </button>
-      </>
-    ),
-    technology: <CarDetailTechnology car={car} />,
-    specs: <CarDetailSpecs car={car} />,
-    gallery: (
-      <div className="space-y-6">
-        <div>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-accent">{tabConfig.gallery.label}</p>
-          <h2 className="mt-3 font-display text-[32px] font-bold leading-tight text-text md:text-[44px]">{tabConfig.gallery.title}</h2>
-          {tabConfig.gallery.subtitle && <p className="mt-3 text-[15px] text-muted">{tabConfig.gallery.subtitle}</p>}
-        </div>
-        {galleryItems.length === 0 ? (
-          <p className="rounded-3xl border border-dashed border-border-strong px-6 py-16 text-center text-[14px] text-muted">
-            Галлерейн зураг алга.
-          </p>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {galleryItems.map((item, i) => (
-              <figure
-                key={`${item.src}-${i}`}
-                className={`group relative overflow-hidden rounded-2xl border border-line bg-photo ${
-                  i < 2 ? "aspect-[16/10] sm:col-span-2" : "aspect-[16/11]"
-                }`}
-              >
-                <Image
-                  src={item.src}
-                  alt={item.tag ? `${item.caption.trim()} — ${item.tag}` : item.caption.trim()}
-                  fill
-                  sizes={i < 2 ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
-                  className="object-cover transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-bg/85 via-transparent to-transparent" />
-                <figcaption className="absolute bottom-4 left-4 right-4">
-                  {item.tag && (
-                    <span className="mb-1.5 inline-block rounded-full border border-white/20 bg-bg/50 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-text backdrop-blur-sm">
-                      {item.tag}
-                    </span>
-                  )}
-                  <p className="line-clamp-1 text-[13px] font-medium text-text-2">{item.caption}</p>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        )}
-      </div>
-    ),
+  const scrollToInquiry = () => {
+    setActiveTab("overview");
+    setTimeout(() => {
+      document.getElementById("inquiry-section")?.scrollIntoView({ behavior: "smooth" });
+    }, 60);
   };
 
   return (
-    <div className="w-full bg-bg">
-      <div className={`${container} pt-6 md:pt-8`}>
-        <nav aria-label="Замын заалт">
-          <ol className="flex flex-wrap items-center gap-2 text-[13px] text-subtle">
-            <li>
-              <Link href="/" className="transition-colors hover:text-text">Нүүр</Link>
-            </li>
-            <li aria-hidden>/</li>
-            <li>
-              <Link href="/inventory" className="transition-colors hover:text-text">Машинууд</Link>
-            </li>
-            <li aria-hidden>/</li>
-            <li aria-current="page" className="text-text-2">{car.name}</li>
-          </ol>
-        </nav>
+    <div className="min-h-screen w-full bg-[#f5f7fa]">
+      {/* Top Showcase Section (No bulky dark banner/breadcrumb) */}
+      <section className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 pt-6 pb-6 lg:pt-8">
+        {/* Clean Vehicle Title Header */}
+        <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {isAuction && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-500/35 px-3 py-1 text-[11px] font-bold text-[#92400e]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+                  {auction?.buyMethod || "Pickles Live"}
+                </span>
+              )}
+              {auction?.wovrStatus && (
+                <span
+                  className={`inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-bold ${wovrBadgeStyle(auction.wovrStatus)}`}
+                >
+                  {auction.wovrStatus}
+                </span>
+              )}
+              {(auction?.stockNumber || car.externalId) && (
+                <span className="inline-flex items-center rounded-full bg-white border border-[#e5eaf1] px-3 py-1 text-[11px] font-mono font-semibold text-[#64748b]">
+                  Stock #{auction?.stockNumber || car.externalId}
+                </span>
+              )}
+            </div>
 
-        <div className="grid gap-10 pb-14 pt-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-14 lg:pb-20">
-          <CarGallery images={heroImages} alt={car.name.trim()} badge={car.badge} badgeColor={car.badgeColor} />
-          <aside className="lg:sticky lg:top-[100px] lg:self-start" aria-label="Машины мэдээлэл">
-            <OverviewHeroCopy car={car} />
-          </aside>
-        </div>
-      </div>
+            <h1 className="text-[28px] sm:text-[34px] lg:text-[38px] font-extrabold tracking-tight text-[#0f172a] leading-[1.15]">
+              {car.name}
+            </h1>
 
-      <div className="sticky top-[76px] z-30 border-y border-line bg-[rgba(11,12,14,0.86)] backdrop-blur-xl backdrop-saturate-150">
-        <div className={`${container} flex items-center justify-between gap-4`}>
-          <div ref={tabRowRef} className="-mx-2 min-w-0 flex-1 overflow-x-auto px-2 py-2">
-            <nav className="flex w-max items-center gap-1" aria-label="Машины хэсгүүд">
-              {tabs.map((tab) => {
-                const isActive = currentTab === tab.id;
-                return (
-                  <a
-                    key={tab.id}
-                    href={`#${tab.id}`}
-                    data-tab={tab.id}
-                    data-scroll-offset={DETAIL_SCROLL_OFFSET}
-                    onClick={() => setActiveTab(tab.id as TabKey)}
-                    aria-current={isActive ? "true" : undefined}
-                    className={`inline-flex min-h-11 items-center rounded-full px-4 text-[14px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                      isActive ? "bg-text text-bg" : "text-muted hover:text-text"
-                    }`}
-                  >
-                    {tab.label}
-                  </a>
-                );
-              })}
-            </nav>
+            <p className="text-[13px] sm:text-[14px] text-[#64748b] flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>{car.brand}</span>
+              {auction?.seriesModelyear && <span>· {auction.seriesModelyear}</span>}
+              {auction?.location && <span>· {auction.location}</span>}
+              {auction?.vin && <span className="font-mono text-[12px]">· VIN: {auction.vin}</span>}
+            </p>
           </div>
-          <div className="hidden shrink-0 lg:block">
-            <KhanBankLoanButton car={car.slug} price={carPrice(car)} variant="blue" className="min-h-10 text-[13px]" />
-          </div>
+
+          <Link
+            href="/inventory"
+            className="inline-flex h-10 w-fit items-center gap-2 rounded-xl border border-[#e2e8f0] bg-white px-4 text-[13px] font-semibold text-[#334155] shadow-sm transition hover:border-[#0c121d] hover:text-[#0c121d]"
+          >
+            <span aria-hidden>←</span>
+            <span>Жагсаалт руу буцах</span>
+          </Link>
         </div>
-      </div>
 
-      <div className={`${container} space-y-20 py-16 lg:space-y-28 lg:py-24`}>
-        {tabs.map((tab) => (
-          <section key={tab.id} id={tab.id} className="scroll-mt-[148px]" aria-label={tab.label}>
-            <Reveal>{sectionContent[tab.id as TabKey]}</Reveal>
-          </section>
-        ))}
+        {/* 2-Column Hero: Pickles Image Slider + Auction Summary Card */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+          {/* Left: Pickles-style horizontal image slider */}
+          <div className="lg:col-span-8 min-w-0">
+            <CarGallery
+              images={galleryUrls.length ? galleryUrls : [car.image]}
+              alt={car.name}
+              badge={car.badge}
+              badgeColor={car.badgeColor}
+              unoptimized={isPickles}
+            />
+          </div>
 
-        <section id="financing" className="scroll-mt-[148px]" aria-label="Санхүүжилт">
-          <Reveal>
-            <CarDetailFinancing carPrice={carPrice(car)} carName={car.name} carSlug={car.slug} />
-          </Reveal>
-        </section>
-
-        <section id="inquiry" className="scroll-mt-[148px]" aria-labelledby="inquiry-title">
-          <Reveal>
-            <div className="grid gap-8 rounded-3xl border border-line bg-surface-2 p-6 md:p-10 lg:grid-cols-12">
-              <div className="lg:col-span-5">
-                <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-accent">Захиалга</p>
-                <h2 id="inquiry-title" className="mt-3 font-display text-[28px] font-bold leading-tight text-text md:text-[36px]">
-                  {car.name}-ийг захиалах
-                </h2>
-                <p className="mt-4 text-[15px] leading-7 text-muted">
-                  Мэдээллээ үлдээснээр NDA AUTO-ийн зөвлөх холбогдож, хүргэлт, туршилтын жолоодлого болон санхүүжилтийг тохируулна.
+          {/* Right: Summary Action Card */}
+          <aside className="lg:col-span-4 lg:sticky lg:top-[140px]">
+            <div className="rounded-3xl border border-[#e5eaf1] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.06)] space-y-5">
+              {/* Price / Bid */}
+              <div className="border-b border-[#f1f5f9] pb-4">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#94a3b8]">
+                  {isAuction ? "Дуудлагын үнэ" : "Борлуулах үнэ"}
                 </p>
+                <p className="mt-1 text-[28px] font-extrabold tracking-tight text-[#0f172a]">
+                  {formatListPrice(car.price, car.status)}
+                </p>
+                {auction?.highestBidAud ? (
+                  <p className="mt-1 text-[13px] font-semibold text-amber-700">
+                    Одоогийн санал: AUD ${auction.highestBidAud.toLocaleString("en-AU")}
+                  </p>
+                ) : null}
+                {auctionEndText && (
+                  <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-[#f8fafc] border border-[#eef2f6] px-2.5 py-1 text-[12px] font-semibold text-[#334155]">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <circle cx="12" cy="12" r="10" />
+                      <path d="M12 6v6l4 2" />
+                    </svg>
+                    Дуусах: {auctionEndText}
+                  </p>
+                )}
               </div>
-              <div className="lg:col-span-7">
-                <InquiryForm defaultCar={car.slug} />
+
+              {/* 2x2 Key Specs */}
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="rounded-xl bg-[#f8fafc] border border-[#eef2f6] p-3">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#94a3b8]">
+                    Гүйлт
+                  </p>
+                  <p className="mt-0.5 text-[15px] font-bold text-[#0f172a]">
+                    {auction?.odometer
+                      ? `${auction.odometer.toLocaleString("en-AU")} km`
+                      : car.rangeLabel || "—"}
+                  </p>
+                </div>
+                <div className="rounded-xl bg-[#f8fafc] border border-[#eef2f6] p-3">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#94a3b8]">
+                    Үйлдвэрлэсэн он
+                  </p>
+                  <p className="mt-0.5 text-[15px] font-bold text-[#0f172a]">
+                    {car.year}
+                    {auction?.buildDate ? (
+                      <span className="ml-1 text-[11px] font-medium text-[#64748b]">
+                        ({auction.buildDate})
+                      </span>
+                    ) : null}
+                  </p>
+                </div>
+                <div className="rounded-xl bg-[#f8fafc] border border-[#eef2f6] p-3">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#94a3b8]">
+                    Түлш / Хөтлөгч
+                  </p>
+                  <p className="mt-0.5 text-[14px] font-bold text-[#0f172a] truncate">
+                    {car.fuelType} · {car.drivetrain}
+                  </p>
+                </div>
+                <div className="rounded-xl bg-[#f8fafc] border border-[#eef2f6] p-3">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#94a3b8]">
+                    Хөдөлгүүр
+                  </p>
+                  <p className="mt-0.5 text-[14px] font-bold text-[#0f172a] truncate">
+                    {auction?.engineCapacity
+                      ? `${auction.engineCapacity} ${auction.engineCapacityUnit || "L"}`.trim()
+                      : car.powerKw > 0
+                        ? `${car.powerKw} кВт`
+                        : "—"}
+                  </p>
+                </div>
+              </div>
+
+              {/* Quick Condition Pills */}
+              {auction && (
+                <div className="flex flex-wrap gap-1.5">
+                  <MiniStatus label="Түлхүүр" value={auction.hasKeys} />
+                  <MiniStatus label="Нөөц" value={auction.hasSpareKeys} />
+                  <MiniStatus label="Явдаг" value={auction.driveable} />
+                  <MiniStatus label="Асах" value={auction.doesEngineStarts} />
+                  <MiniStatus label="Дэвтэр" value={auction.serviceBooks} />
+                </div>
+              )}
+
+              {/* Sale Event / Location mini info */}
+              {auction && (auction.saleName || auction.location) && (
+                <div className="space-y-1.5 rounded-2xl bg-[#f8fafc] border border-[#eef2f6] p-3.5 text-[12px] text-[#475569]">
+                  {auction.saleName && (
+                    <p className="font-bold text-[#0f172a] leading-snug">{auction.saleName}</p>
+                  )}
+                  {auction.location && (
+                    <p className="flex items-center gap-1.5">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0 text-[#94a3b8]">
+                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                        <circle cx="12" cy="10" r="3" />
+                      </svg>
+                      <span>{auction.location}</span>
+                    </p>
+                  )}
+                  {auction.incidentTypes && auction.incidentTypes.length > 0 && (
+                    <p className="text-[#92400e] font-semibold">
+                      Гэмтэл: {auction.incidentTypes.join(", ")}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Primary CTAs */}
+              <div className="flex flex-col gap-2.5 pt-1">
+                {isAuction && (
+                  <button
+                    type="button"
+                    onClick={() => setImportPriceOpen(true)}
+                    className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber-500 text-[14px] font-bold text-[#0b1220] shadow-sm transition hover:bg-amber-400"
+                  >
+                    <span>Үнэ оруулах</span>
+                    <span aria-hidden>₮</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={scrollToInquiry}
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0c121d] text-[14px] font-bold text-white shadow-sm transition hover:bg-[#1e293b]"
+                >
+                  <span>Захиалгын хүсэлт илгээх</span>
+                  <span aria-hidden>→</span>
+                </button>
+
+                {car.price > 0 && (
+                  <KhanBankLoanButton
+                    car={car.slug}
+                    price={car.price}
+                    variant="blue"
+                    className="h-11 w-full justify-center"
+                  />
+                )}
               </div>
             </div>
-          </Reveal>
-        </section>
+          </aside>
+        </div>
+      </section>
 
-        {similar.length > 0 && (
-          <section aria-labelledby="similar-title">
-            <Reveal>
-              <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-accent">Санал болгох</p>
-                  <h2 id="similar-title" className="mt-3 font-display text-[28px] font-bold leading-tight text-text md:text-[36px]">
-                    Ижил ангиллын автомашинууд
-                  </h2>
-                </div>
+      {/* Sticky Pill Tab Bar */}
+      <div className="sticky top-[72px] z-30 border-y border-[#e5eaf1] bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 overflow-x-auto px-4 sm:px-6 lg:px-8 py-2.5">
+          <div className="flex min-w-max items-center gap-1.5">
+            {tabs.map((tab) => {
+              const isActive = currentTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id as TabKey)}
+                  className={`rounded-xl px-4 py-2 text-[13px] font-semibold transition-all ${
+                    isActive
+                      ? "bg-[#0c121d] text-white shadow-sm"
+                      : "text-[#64748b] hover:bg-[#f1f5f9] hover:text-[#0f172a]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <p className="hidden md:block text-[12px] font-medium text-[#94a3b8] whitespace-nowrap">
+            {car.name}
+            {auction?.stockNumber ? ` · #${auction.stockNumber}` : ""}
+          </p>
+        </div>
+      </div>
+
+      {/* Main Tab Content */}
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+        {currentTab === "overview" && (
+          <CarDetailOverview
+            car={car}
+            onOpenTab={(tab) => setActiveTab(tab)}
+          />
+        )}
+        {currentTab === "technology" && <CarDetailTechnology car={car} />}
+        {currentTab === "interior" && <CarDetailInterior car={car} />}
+        {currentTab === "design" && <CarDetailDesign car={car} />}
+        {currentTab === "specs" && <CarDetailSpecs car={car} />}
+
+        {/* TAB: GALLERY */}
+        {currentTab === "gallery" && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h3 className="text-2xl font-extrabold tracking-tight text-[#0f172a]">
+                  {tabConfig.gallery.title}
+                </h3>
+                <p className="mt-1 text-[13px] text-[#64748b]">
+                  {tabConfig.gallery.subtitle}
+                </p>
+              </div>
+            </div>
+
+            {galleryItems.length === 0 ? (
+              <p className="rounded-2xl border border-dashed border-[#cbd5e1] bg-white px-6 py-16 text-center text-sm text-[#64748b]">
+                Галлерейн зураг алга.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {galleryItems.slice(0, 2).map((item, i) => (
+                  <button
+                    type="button"
+                    key={i}
+                    onClick={() => setLightboxIndex(i)}
+                    className="group relative aspect-[16/10] sm:col-span-2 overflow-hidden rounded-2xl bg-[#0c121d] border border-[#e5eaf1] shadow-sm text-left cursor-zoom-in"
+                  >
+                    <Image
+                      src={item.src}
+                      alt={item.caption}
+                      fill
+                      unoptimized={isPickles}
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                    <div className="absolute bottom-4 left-4 right-4">
+                      <span className="inline-block rounded-full bg-white/20 backdrop-blur-sm px-2.5 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider mb-1">
+                        {item.tag}
+                      </span>
+                      <p className="text-[13px] font-medium text-white/95 leading-snug">
+                        {item.caption}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+
+                {galleryItems.slice(2).map((item, i) => (
+                  <button
+                    type="button"
+                    key={i + 2}
+                    onClick={() => setLightboxIndex(i + 2)}
+                    className="group relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#0c121d] border border-[#e5eaf1] shadow-sm text-left cursor-zoom-in"
+                  >
+                    <Image
+                      src={item.src}
+                      alt={item.caption}
+                      fill
+                      unoptimized={isPickles}
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity" />
+                    <div className="absolute bottom-3 left-3 right-3">
+                      <span className="inline-block rounded-full bg-white/20 backdrop-blur-sm px-2 py-0.5 text-[9px] font-bold text-white uppercase tracking-wider">
+                        {item.tag}
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Similar Cars */}
+        {currentTab !== "technology" &&
+          currentTab !== "interior" &&
+          currentTab !== "design" &&
+          similar.length > 0 && (
+            <div className="mt-14 border-t border-[#e5eaf1] pt-10">
+              <div className="mb-6 flex items-center justify-between">
+                <h3 className="text-[22px] font-extrabold tracking-tight text-[#0f172a]">
+                  Ижил ангиллын автомашинууд
+                </h3>
                 <Link
                   href="/inventory"
-                  className="group inline-flex min-h-11 items-center gap-2 text-[14px] font-semibold text-text-2 transition-colors hover:text-text"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#e2e8f0] bg-white px-4 py-2 text-[13px] font-semibold text-[#0f172a] transition hover:border-[#0c121d]"
                 >
-                  Бүгдийг үзэх
-                  <span aria-hidden className="transition-transform group-hover:translate-x-1 motion-reduce:group-hover:translate-x-0">→</span>
+                  <span>Бүгдийг үзэх</span>
+                  <span aria-hidden>→</span>
                 </Link>
               </div>
+
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 {similar.map((item) => (
                   <CarCard key={item.uuid || item.slug} car={item} />
                 ))}
               </div>
-            </Reveal>
-          </section>
-        )}
+            </div>
+          )}
       </div>
 
-      {activeVideoModal && (
+      {lightboxIndex !== null && galleryItems[lightboxIndex] && (
         <div
-          className="fixed inset-0 z-50 grid place-items-center bg-black/85 p-6"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${activeVideoModal} — Интерьер`}
-          data-lenis-prevent
-          onClick={() => setActiveVideoModal(null)}
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/92 p-4"
+          onClick={() => setLightboxIndex(null)}
         >
           <div
-            className="relative w-full max-w-3xl overflow-hidden rounded-2xl border border-line bg-photo"
-            onClick={(event) => event.stopPropagation()}
+            className="relative w-full max-w-6xl aspect-[16/10]"
+            onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative aspect-video">
-              <Image src={interiorHero} alt={`${activeVideoModal.trim()} — интерьер`} fill className="object-cover" sizes="800px" />
-              <div className="absolute inset-0 grid place-items-center bg-black/30">
-                <span className="grid h-16 w-16 place-items-center rounded-full bg-white/90 text-bg">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                    <polygon points="8 5 20 12 8 19 8 5" />
-                  </svg>
-                </span>
-              </div>
-            </div>
-            <div className="flex items-center justify-between px-5 py-4">
-              <p className="text-[14px] font-semibold text-text">{activeVideoModal} — Интерьер</p>
-              <button
-                type="button"
-                onClick={() => setActiveVideoModal(null)}
-                autoFocus
-                className="min-h-11 rounded-full px-3 text-[14px] text-muted hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                Хаах
-              </button>
-            </div>
+            <Image
+              src={galleryItems[lightboxIndex].src}
+              alt={galleryItems[lightboxIndex].caption}
+              fill
+              unoptimized={isPickles}
+              className="object-contain"
+              sizes="100vw"
+            />
+          </div>
+          <div
+            className="mt-4 flex items-center gap-4 text-white text-sm"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() =>
+                setLightboxIndex((i) =>
+                  i === null ? 0 : (i - 1 + galleryItems.length) % galleryItems.length,
+                )
+              }
+              className="rounded-lg border border-white/30 px-4 py-1.5 hover:bg-white/10"
+            >
+              ← Өмнөх
+            </button>
+            <span className="font-semibold">
+              {lightboxIndex + 1} / {galleryItems.length}
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                setLightboxIndex((i) =>
+                  i === null ? 0 : (i + 1) % galleryItems.length,
+                )
+              }
+              className="rounded-lg border border-white/30 px-4 py-1.5 hover:bg-white/10"
+            >
+              Дараах →
+            </button>
+            <button
+              type="button"
+              onClick={() => setLightboxIndex(null)}
+              className="rounded-lg border border-white/30 px-4 py-1.5 hover:bg-white/10"
+            >
+              Хаах
+            </button>
           </div>
         </div>
       )}
+
+      <ImportPriceCalculator
+        car={car}
+        auction={auction}
+        open={importPriceOpen}
+        onClose={() => setImportPriceOpen(false)}
+      />
     </div>
   );
 }

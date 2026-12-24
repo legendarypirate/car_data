@@ -1,6 +1,6 @@
 import type { CarTabs } from "@/lib/car-tabs";
 
-export type CarStatus = "in-stock" | "in-transit" | "order";
+export type CarStatus = "in-stock" | "in-transit" | "order" | "auction";
 export type InquiryStatus = "new" | "contacted" | "closed";
 
 export type Car = {
@@ -23,6 +23,9 @@ export type Car = {
   seats: number;
   color: string;
   status: CarStatus;
+  source?: string | null;
+  sourceUrl?: string | null;
+  externalId?: string | null;
   badge?: string | null;
   badgeColor?: string | null;
   eta?: string | null;
@@ -54,12 +57,39 @@ export type Brand = {
   carCount?: number;
 };
 
+export type AppUser = {
+  id: number;
+  name: string;
+  phone: string;
+  email: string;
+  avatarUrl?: string | null;
+  phoneVerifiedAt?: string | null;
+  createdAt?: string;
+  isActive: boolean;
+  activityCount?: number;
+  inquiryCount?: number;
+};
+
 export type Stats = {
   totalCars: number;
   inStock: number;
   inTransit: number;
   onOrder: number;
+  auction: number;
+  pickles: number;
+  brandCount: number;
   inquiries: number;
   inventoryValue: number;
   brands: { brand: string; count: number }[];
+};
+
+export type PicklesSyncResult = {
+  ok: boolean;
+  source: string;
+  fetched: number;
+  created: number;
+  updated: number;
+  deleted: number;
+  meta?: Record<string, unknown>;
+  brandSync?: unknown;
 };

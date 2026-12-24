@@ -1,697 +1,538 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { CarCard, carPrice, carRangeKm, priceInquiryHref } from "@/components/CarCard";
-import { Reveal } from "@/components/Reveal";
-import { StatusBadge } from "@/components/StatusBadge";
-import { fetchBrands, type Brand } from "@/lib/brands";
-import { carHref, fetchCars } from "@/lib/cars";
-import { formatPrice } from "@/lib/format";
-import { type Car } from "@/data/cars";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { CarCard } from "@/components/CarCard";
+import { carHref, fetchCarsPage } from "@/lib/cars";
+import { parseInventorySearchParams } from "@/lib/inventory-query";
+import { formatListPrice } from "@/lib/format";
+import type { Car } from "@/data/cars";
 
-const categories = [
-  { id: "all", label: "Бүх машин", icon: "all" },
-  { id: "ev", label: "Цахилгаан (EV)", icon: "bolt" },
-  { id: "suv", label: "SUV", icon: "suv" },
-  { id: "sedan", label: "Седан", icon: "sedan" },
-  { id: "mpv", label: "MPV", icon: "mpv" },
-  { id: "hatchback", label: "Хэтчбек", icon: "hatchback" },
-  { id: "pickup", label: "Пикап", icon: "pickup" },
-  { id: "sport", label: "Спорт", icon: "sport" },
-];
+const ITEMS_PER_PAGE = 50;
 
-export function InventoryBrowser() {
-  const params = useSearchParams();
-
-  // Filter states
-  const [selectedCategory, setSelectedCategory] = useState("all");
-  const [searchQuery, setSearchQuery] = useState(params.get("q") ?? "");
-  const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
-  const [showMoreBrands, setShowMoreBrands] = useState(false);
-  const [maxPrice, setMaxPrice] = useState<number>(300000000);
-  const [selectedFuels, setSelectedFuels] = useState<string[]>([]);
-  const [selectedDrivetrains, setSelectedDrivetrains] = useState<string[]>([]);
-  const [sortBy, setSortBy] = useState<string>("newest");
-  const [viewMode, setViewMode] = useState<"grid" | "list">("list");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [brands, setBrands] = useState<Brand[]>([]);
-  const [cars, setCars] = useState<Car[]>([]);
-  const itemsPerPage = 8;
-
-  useEffect(() => {
-    Promise.all([fetchBrands(), fetchCars()]).then(([nextBrands, nextCars]) => {
-      setBrands(nextBrands);
-      setCars(nextCars);
-    });
-  }, []);
-
-  // Sync filters from the URL whenever the query string changes (adjusting state during render).
-  const paramsKey = params.toString();
-  const [syncedParams, setSyncedParams] = useState<string | null>(null);
-  if (paramsKey !== syncedParams) {
-    setSyncedParams(paramsKey);
-    setSearchQuery(params.get("q") ?? "");
-    setCurrentPage(1);
-    const brand = params.get("brand");
-    if (brand) setSelectedBrands([brand]);
+function getPageNumbers(current: number, total: number): Array<number | "..."> {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
   }
-
-  // Toggle brand selection
-  const toggleBrand = (brand: string) => {
-    setSelectedBrands((prev) =>
-      prev.includes(brand) ? prev.filter((b) => b !== brand) : [...prev, brand]
-    );
-    setCurrentPage(1);
-  };
-
-  // Toggle fuel selection
-  const toggleFuel = (fuel: string) => {
-    setSelectedFuels((prev) =>
-      prev.includes(fuel) ? prev.filter((f) => f !== fuel) : [...prev, fuel]
-    );
-    setCurrentPage(1);
-  };
-
-  // Toggle drivetrain selection
-  const toggleDrivetrain = (drive: string) => {
-    setSelectedDrivetrains((prev) =>
-      prev.includes(drive) ? prev.filter((d) => d !== drive) : [...prev, drive]
-    );
-    setCurrentPage(1);
-  };
-
-  // Reset filters
-  const resetFilters = () => {
-    setSelectedCategory("all");
-    setSearchQuery("");
-    setSelectedBrands([]);
-    setMaxPrice(300000000);
-    setSelectedFuels([]);
-    setSelectedDrivetrains([]);
-    setSortBy("newest");
-    setCurrentPage(1);
-  };
-
-  // Filtered cars
-  const filteredCars = useMemo(() => {
-    return cars.filter((car) => {
-      // Category filter
-      if (selectedCategory !== "all") {
-        if (selectedCategory === "ev" && car.fuelType !== "EV") return false;
-        if (selectedCategory === "suv" && car.type !== "SUV") return false;
-        if (selectedCategory === "sedan" && car.type !== "Sedan") return false;
-        if (selectedCategory === "mpv" && car.type !== "MPV") return false;
-        if (selectedCategory === "hatchback" && car.type !== "Hatchback") return false;
-        if (selectedCategory === "pickup" && car.type !== "Pickup") return false;
-        if (selectedCategory === "sport" && car.type !== "Sport") return false;
-      }
-
-      // Search query
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase().trim();
-        const matches =
-          car.name.toLowerCase().includes(q) ||
-          car.brand.toLowerCase().includes(q) ||
-          car.color.toLowerCase().includes(q) ||
-          (car.bodyLabel && car.bodyLabel.toLowerCase().includes(q));
-        if (!matches) return false;
-      }
-
-      // Brand filter
-      if (selectedBrands.length > 0 && !selectedBrands.includes(car.brand)) {
-        return false;
-      }
-
-      // Price filter
-      if (car.price > maxPrice) {
-        return false;
-      }
-
-      // Fuel filter
-      if (selectedFuels.length > 0) {
-        const matchesFuel =
-          (selectedFuels.includes("EV") && car.fuelType === "EV") ||
-          (selectedFuels.includes("HEV") && car.fuelType === "HEV") ||
-          (selectedFuels.includes("Petrol") && car.fuelType === "Petrol") ||
-          (selectedFuels.includes("Diesel") && car.fuelType === "Diesel");
-        if (!matchesFuel) return false;
-      }
-
-      // Drivetrain filter
-      if (selectedDrivetrains.length > 0 && !selectedDrivetrains.includes(car.drivetrain)) {
-        return false;
-      }
-
-      return true;
-    });
-  }, [
-    selectedCategory,
-    searchQuery,
-    selectedBrands,
-    maxPrice,
-    selectedFuels,
-    selectedDrivetrains,
-    cars,
-  ]);
-
-  // Sorted cars
-  const sortedCars = useMemo(() => {
-    const list = [...filteredCars];
-    if (sortBy === "price-asc") {
-      return list.sort((a, b) => a.price - b.price);
-    }
-    if (sortBy === "price-desc") {
-      return list.sort((a, b) => b.price - a.price);
-    }
-    if (sortBy === "range-desc") {
-      return list.sort((a, b) => b.rangeKm - a.rangeKm);
-    }
-    return list; // default / newest
-  }, [filteredCars, sortBy]);
-
-  // Pagination
-  const totalPages = Math.ceil(sortedCars.length / itemsPerPage) || 1;
-  const paginatedCars = sortedCars.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
-
-  // Dynamic Brand counts for the filter
-  const brandCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    brands.forEach((b) => {
-      counts[b.name] = b.carCount ?? cars.filter((c) => c.brand === b.name).length;
-    });
-    return counts;
-  }, [brands, cars]);
-
-  const visibleBrands = brands.slice(0, showMoreBrands ? brands.length : 8);
-
-  return (
-    <div className="w-full">
-      {/* Brand pills + result count */}
-      <div className="mb-6 flex flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Брэндээр шүүх">
-          <button
-            type="button"
-            aria-pressed={selectedBrands.length === 0}
-            onClick={() => {
-              setSelectedBrands([]);
-              setCurrentPage(1);
-            }}
-            className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-[13px] font-semibold transition-[background-color,border-color,color,transform] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:active:scale-100 ${selectedBrands.length === 0 ? "border-text bg-text text-bg" : "border-border-strong text-text-2 hover:border-text hover:text-text"}`}
-          >
-            Бүгд
-          </button>
-          {visibleBrands.map((b) => {
-            const active = selectedBrands.includes(b.name);
-            return (
-              <button
-                key={b.id || b.name}
-                type="button"
-                aria-pressed={active}
-                onClick={() => toggleBrand(b.name)}
-                className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-[13px] font-semibold transition-[background-color,border-color,color,transform] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:active:scale-100 ${active ? "border-text bg-text text-bg" : "border-border-strong text-text-2 hover:border-text hover:text-text"}`}
-              >
-                {b.name}
-                <span className={`text-[12px] font-medium tabular-nums ${active ? "text-bg/60" : "text-subtle"}`}>
-                  {brandCounts[b.name] || 0}
-                </span>
-              </button>
-            );
-          })}
-          {brands.length > 8 && (
-            <button
-              type="button"
-              onClick={() => setShowMoreBrands(!showMoreBrands)}
-              className="inline-flex min-h-11 items-center px-2 text-[13px] font-semibold text-muted hover:text-text"
-            >
-              {showMoreBrands ? "Хураах" : "Бусад брэндүүд"}
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Body-type pills (scroll inside the row on narrow screens) */}
-      <div className="mb-10 -mx-1 overflow-x-auto px-1 pb-1">
-        <div className="flex w-max gap-2" role="group" aria-label="Төрлөөр шүүх">
-          {categories.map((cat) => {
-            const isActive = selectedCategory === cat.id;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => {
-                  setSelectedCategory(cat.id);
-                  setCurrentPage(1);
-                }}
-                className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-[13px] font-semibold transition-[background-color,border-color,color,transform] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:active:scale-100 ${isActive ? "border-text bg-text text-bg" : "border-border-strong text-text-2 hover:border-text hover:text-text"}`}
-              >
-                {/* Icons */}
-                <span aria-hidden className="flex h-5 w-5 items-center justify-center">
-                  {cat.icon === "all" && (
-                    <svg
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
-                      <circle cx="7" cy="17" r="2" />
-                      <path d="M9 17h6" />
-                      <circle cx="17" cy="17" r="2" />
-                    </svg>
-                  )}
-                  {cat.icon === "bolt" && (
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
-                    </svg>
-                  )}
-                  {cat.icon === "suv" && (
-                    <svg
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M14 8h-4L6 12H3v4h2" />
-                      <circle cx="7" cy="16" r="2" />
-                      <path d="M9 16h6" />
-                      <circle cx="17" cy="16" r="2" />
-                      <path d="M19 16h2v-4l-3-4z" />
-                    </svg>
-                  )}
-                  {cat.icon === "sedan" && (
-                    <svg
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M5 11 8 7h8l3 4h2v5h-2" />
-                      <circle cx="7" cy="16" r="2" />
-                      <path d="M9 16h6" />
-                      <circle cx="17" cy="16" r="2" />
-                      <path d="M5 16H3v-5h2" />
-                    </svg>
-                  )}
-                  {cat.icon === "mpv" && (
-                    <svg
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M4 14V8c0-.6.4-1 1-1h11l4 5v3h-2" />
-                      <circle cx="7" cy="16" r="2" />
-                      <path d="M9 16h6" />
-                      <circle cx="17" cy="16" r="2" />
-                      <path d="M5 16H3v-2" />
-                    </svg>
-                  )}
-                  {cat.icon === "hatchback" && (
-                    <svg
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M4 14V9l5-2h6l4 5v3h-2" />
-                      <circle cx="7" cy="16" r="2" />
-                      <path d="M9 16h6" />
-                      <circle cx="17" cy="16" r="2" />
-                      <path d="M5 16H3v-2" />
-                    </svg>
-                  )}
-                  {cat.icon === "pickup" && (
-                    <svg
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M3 14V9l4-2h5v7h7v2h-2" />
-                      <circle cx="6" cy="16" r="2" />
-                      <path d="M8 16h7" />
-                      <circle cx="17" cy="16" r="2" />
-                      <path d="M4 16H2v-2" />
-                    </svg>
-                  )}
-                  {cat.icon === "sport" && (
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M6 3h12l4 6-10 12L2 9z" />
-                    </svg>
-                  )}
-                </span>
-                <span className="whitespace-nowrap">{cat.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[260px_minmax(0,1fr)]">
-        {/* Filter sidebar */}
-        <aside className="flex flex-col gap-8 lg:sticky lg:top-24 lg:self-start">
-          <div>
-            <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-subtle">Хайлт</h3>
-            <div className="relative">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setCurrentPage(1);
-                }}
-                placeholder="Машины нэр, брэнд..."
-                aria-label="Машины нэр, брэнд хайх"
-                className="h-12 w-full rounded-full border border-border-strong bg-surface pl-5 pr-11 text-[14px] text-text placeholder:text-subtle outline-none transition-colors focus:border-accent"
-              />
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="absolute right-4 top-1/2 -translate-y-1/2 text-subtle">
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.3-4.3" />
-              </svg>
-            </div>
-          </div>
-
-          <div>
-            <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-subtle">Үнэ (₮)</h3>
-            <input
-              type="range"
-              min="50000000"
-              max="300000000"
-              step="5000000"
-              value={maxPrice}
-              onChange={(e) => {
-                setMaxPrice(Number(e.target.value));
-                setCurrentPage(1);
-              }}
-              aria-label="Дээд үнэ"
-              className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-border accent-accent"
-            />
-            <div className="mt-2 flex items-center justify-between text-[12px] font-medium tabular-nums text-muted">
-              <span>50,000,000</span>
-              <span>{maxPrice >= 300000000 ? "300,000,000+" : maxPrice.toLocaleString()}</span>
-            </div>
-          </div>
-
-          <fieldset>
-            <legend className="mb-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-subtle">Түлш / Эрчим хүч</legend>
-            <div className="space-y-3">
-              {[
-                { id: "EV", label: "Цахилгаан (EV)" },
-                { id: "HEV", label: "Хайбрид (HEV)" },
-                { id: "Petrol", label: "Бензин" },
-                { id: "Diesel", label: "Дизель" },
-              ].map((f) => (
-                <label key={f.id} className="flex cursor-pointer select-none items-center gap-3 text-[14px] text-text-2 hover:text-text">
-                  <input type="checkbox" checked={selectedFuels.includes(f.id)} onChange={() => toggleFuel(f.id)} className="h-4 w-4 rounded border-border-strong accent-accent" />
-                  <span>{f.label}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend className="mb-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-subtle">Явах анги</legend>
-            <div className="space-y-3">
-              {[
-                { id: "2WD", label: "2WD (Хоёр дугуй)" },
-                { id: "AWD", label: "AWD (Бүх дугуй)" },
-                { id: "FWD", label: "FWD (Урд дугуй)" },
-              ].map((d) => (
-                <label key={d.id} className="flex cursor-pointer select-none items-center gap-3 text-[14px] text-text-2 hover:text-text">
-                  <input type="checkbox" checked={selectedDrivetrains.includes(d.id)} onChange={() => toggleDrivetrain(d.id)} className="h-4 w-4 rounded border-border-strong accent-accent" />
-                  <span>{d.label}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="flex flex-col gap-2">
-            <button type="button" onClick={() => setCurrentPage(1)} className="btn btn-primary w-full">
-              Хайлт хийх
-            </button>
-            <button type="button" onClick={resetFilters} className="btn btn-ghost w-full">
-              Шүүлтүүрийг цэвэрлэх
-            </button>
-          </div>
-        </aside>
-
-        {/* Results */}
-        <section className="flex min-w-0 flex-col" aria-label="Машинууд">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-            <p className="font-display text-[18px] font-bold text-text" aria-live="polite">
-              <span className="tabular-nums">{sortedCars.length}</span> машин олдлоо
-            </p>
-
-            <div className="flex items-center gap-2">
-              <div className="relative">
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  aria-label="Эрэмбэлэх"
-                  className="h-11 cursor-pointer appearance-none rounded-full border border-border-strong bg-surface pl-4 pr-9 text-[13px] font-medium text-text outline-none transition-colors hover:border-text focus-visible:border-accent"
-                >
-                  <option value="newest">Шинээр орсон</option>
-                  <option value="price-asc">Үнэ: Багаас их</option>
-                  <option value="price-desc">Үнэ: Ихээс бага</option>
-                  <option value="range-desc">Туулах зай: Ихээс бага</option>
-                </select>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-muted">
-                  <path d="m6 9 6 6 6-6" />
-                </svg>
-              </div>
-
-              <div className="flex items-center rounded-full border border-border-strong p-1" role="group" aria-label="Харагдац">
-                <button
-                  type="button"
-                  onClick={() => setViewMode("list")}
-                  aria-label="Том карт"
-                  aria-pressed={viewMode === "list"}
-                  className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors ${viewMode === "list" ? "bg-text text-bg" : "text-muted hover:text-text"}`}
-                >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
-                    <rect x="3" y="4" width="18" height="7" rx="1.5" />
-                    <rect x="3" y="13" width="18" height="7" rx="1.5" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode("grid")}
-                  aria-label="Жижиг карт"
-                  aria-pressed={viewMode === "grid"}
-                  className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors ${viewMode === "grid" ? "bg-text text-bg" : "text-muted hover:text-text"}`}
-                >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                    <rect x="3" y="3" width="7" height="7" rx="1" />
-                    <rect x="14" y="3" width="7" height="7" rx="1" />
-                    <rect x="3" y="14" width="7" height="7" rx="1" />
-                    <rect x="14" y="14" width="7" height="7" rx="1" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {cars.length === 0 ? null : sortedCars.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border-strong px-6 py-16 text-center">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden className="mb-3 text-subtle">
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.3-4.3" />
-              </svg>
-              <h4 className="font-display text-[18px] font-bold text-text">Тохирох машин олдсонгүй</h4>
-              <p className="mt-1 max-w-sm text-[14px] text-muted">
-                Та шүүлтүүрийн утгаа өөрчлөх эсвэл цэвэрлээд дахин хайна уу.
-              </p>
-              <button type="button" onClick={resetFilters} className="btn btn-primary mt-6">
-                Шүүлтүүрийг цэвэрлэх
-              </button>
-            </div>
-          ) : viewMode === "list" ? (
-            <div className="flex flex-col gap-5">
-              {paginatedCars.map((car) => (
-                <Reveal key={car.uuid || car.slug}>
-                  <InventoryCard car={car} />
-                </Reveal>
-              ))}
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {paginatedCars.map((car) => (
-                <Reveal key={car.uuid || car.slug}>
-                  <CarCard car={car} />
-                </Reveal>
-              ))}
-            </div>
-          )}
-
-          <p className="mt-8 text-[13px] leading-6 text-subtle">
-            Бодит зай нь цаг агаар, хурд, халаалт, замын нөхцөлөөс хамаарч өөрчлөгдөнө.
-          </p>
-
-          {sortedCars.length > 0 && (
-            <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
-              <nav className="flex flex-wrap items-center gap-1.5" aria-label="Хуудаслалт">
-                <button
-                  type="button"
-                  disabled={currentPage === 1}
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  aria-label="Өмнөх хуудас"
-                  className="flex h-11 min-w-11 items-center justify-center rounded-full border border-border-strong px-3 text-[13px] font-semibold text-text-2 transition-colors hover:border-text hover:text-text disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  ←
-                </button>
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
-                  <button
-                    key={pageNum}
-                    type="button"
-                    onClick={() => setCurrentPage(pageNum)}
-                    aria-current={currentPage === pageNum ? "page" : undefined}
-                    className={currentPage === pageNum ? "flex h-11 min-w-11 items-center justify-center rounded-full bg-text px-3 text-[13px] font-semibold text-bg" : "flex h-11 min-w-11 items-center justify-center rounded-full border border-border-strong px-3 text-[13px] font-semibold text-text-2 transition-colors hover:border-text hover:text-text disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"}
-                  >
-                    {pageNum}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  disabled={currentPage === totalPages}
-                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  aria-label="Дараагийн хуудас"
-                  className="flex h-11 min-w-11 items-center justify-center rounded-full border border-border-strong px-3 text-[13px] font-semibold text-text-2 transition-colors hover:border-text hover:text-text disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  →
-                </button>
-              </nav>
-
-              <p className="text-[12px] font-medium text-subtle">
-                Нийт {sortedCars.length} машинаас{" "}
-                {(currentPage - 1) * itemsPerPage + 1}-
-                {Math.min(currentPage * itemsPerPage, sortedCars.length)} харуулж
-                байна
-              </p>
-            </div>
-          )}
-        </section>
-      </div>
-    </div>
-  );
+  const pages: Array<number | "..."> = [1];
+  if (current > 3) pages.push("...");
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  for (let p = start; p <= end; p += 1) {
+    pages.push(p);
+  }
+  if (current < total - 2) pages.push("...");
+  pages.push(total);
+  return pages;
 }
 
-function InventoryCard({ car }: { car: Car }) {
-  const href = carHref(car);
-  const price = carPrice(car);
-  const hasPrice = price > 0;
-  const stats = [
-    { value: carRangeKm(car) > 0 ? carRangeKm(car).toLocaleString("en-US") : "—", unit: "км", label: "Туулах зай" },
-    { value: car.powerKw > 0 ? String(car.powerKw) : "—", unit: "кВт", label: "Хүчин чадал" },
-    { value: car.seats > 0 ? String(car.seats) : "—", unit: "", label: "Суудал" },
-  ];
+function getLocationFromHighlights(highlights?: string[]) {
+  if (!Array.isArray(highlights)) return "";
+  const hit = highlights.find(
+    (h) => h.startsWith("Байршил:") || h.startsWith("Location:"),
+  );
+  return hit ? hit.replace(/^(Байршил|Location):\s*/, "") : "";
+}
+
+function getIncidentFromHighlights(highlights?: string[]) {
+  if (!Array.isArray(highlights)) return "";
+  const hit = highlights.find((h) => h.startsWith("Гэмтэл:"));
+  return hit ? hit.replace(/^Гэмтэл:\s*/, "") : "";
+}
+
+function getWovrMeta(bodyLabel?: string): { text: string; className: string } | null {
+  if (!bodyLabel) return null;
+  const first = bodyLabel.split("·")[0]?.trim() || "";
+  if (!first) return null;
+  const lower = first.toLowerCase();
+  if (lower.includes("repairable")) {
+    return {
+      text: "Repairable Write-Off",
+      className: "bg-[#ecfdf5] text-[#047857] border-[#a7f3d0]",
+    };
+  }
+  if (lower.includes("statutory")) {
+    return {
+      text: "Statutory Write-Off",
+      className: "bg-[#fef2f2] text-[#b91c1c] border-[#fecaca]",
+    };
+  }
+  return {
+    text: first,
+    className: "bg-[#f8fafc] text-[#475569] border-[#e2e8f0]",
+  };
+}
+
+function CarListRow({ car }: { car: Car }) {
+  const isPickles =
+    car.source === "pickles" || String(car.image || "").includes("pickles.com.au");
+  const location = getLocationFromHighlights(car.highlights);
+  const incident = getIncidentFromHighlights(car.highlights);
+  const wovr = getWovrMeta(car.bodyLabel);
+  const photoCount = Array.isArray(car.gallery) ? car.gallery.length : 0;
+  const hasKeys = car.highlights?.includes("Түлхүүртэй")
+    ? "Түлхүүртэй"
+    : car.highlights?.includes("Түлхүүргүй")
+      ? "Түлхүүргүй"
+      : "";
+  const driveable = car.highlights?.includes("Явдаг")
+    ? "Явдаг"
+    : car.highlights?.includes("Явдаггүй")
+      ? "Явдаггүй"
+      : "";
 
   return (
-    <article className="group grid overflow-hidden rounded-2xl border border-line bg-surface transition-[transform,border-color] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-1.5 hover:border-border-strong motion-reduce:hover:translate-y-0 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
-      <Link href={href} tabIndex={-1} className="relative block aspect-[16/10] bg-photo md:aspect-auto md:min-h-[300px]">
+    <Link
+      href={carHref(car)}
+      className="group flex flex-col sm:flex-row gap-4 overflow-hidden rounded-2xl bg-white border border-[#e5eaf1] p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-200 hover:border-[#cbd5e1] hover:shadow-[0_12px_28px_rgba(15,23,42,0.08)]"
+    >
+      {/* Thumbnail */}
+      <div className="relative aspect-[16/10] sm:aspect-[4/3] w-full sm:w-56 shrink-0 overflow-hidden rounded-xl bg-[#eef2f6]">
         <Image
           src={car.image || "/hero-bg.jpg"}
-          alt={`${car.name.trim()} — гадна төрх`}
+          alt={`${car.brand} ${car.name}`}
           fill
-          sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 100vw"
-          className="object-contain p-6 drop-shadow-[0_24px_30px_rgba(0,0,0,0.55)] transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"
+          unoptimized={isPickles}
+          sizes="(min-width: 640px) 224px, 100vw"
+          className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
         />
         {car.badge && (
-          <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-bg/60 px-2.5 py-1 text-[11px] font-semibold text-text backdrop-blur-sm">
+          <span className="absolute left-2.5 top-2.5 z-10 inline-flex items-center rounded-full bg-amber-500/95 px-2.5 py-0.5 text-[11px] font-bold text-[#0b1220] shadow-sm">
             {car.badge}
           </span>
         )}
-      </Link>
+        {photoCount > 1 && (
+          <span className="absolute right-2.5 top-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-[#0b1220]/70 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur-sm">
+            {photoCount} зураг
+          </span>
+        )}
+      </div>
 
-      <div className="flex min-w-0 flex-col p-6 md:p-8">
-        <StatusBadge status={car.status} className="self-start" />
-        <p className="mt-4 text-[12px] font-medium text-subtle">
-          {car.brand} · {car.bodyLabel || car.type}
-        </p>
-        <h3 className="mt-1 font-display text-[22px] font-bold leading-tight text-text md:text-[26px]">
-          <Link href={href} className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+      {/* Main Info */}
+      <div className="flex flex-1 flex-col justify-between gap-3 py-0.5 min-w-0">
+        <div>
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748b]">
+            <span>{car.brand}</span>
+            {car.externalId && (
+              <span className="font-mono text-[#94a3b8]">#{car.externalId}</span>
+            )}
+            {wovr && (
+              <span
+                className={`normal-case tracking-normal rounded-md border px-2 py-0.5 text-[11px] font-semibold ${wovr.className}`}
+              >
+                {wovr.text}
+              </span>
+            )}
+          </div>
+
+          <h3 className="mt-1.5 text-[18px] font-bold tracking-tight text-[#0f172a] truncate">
             {car.name}
-          </Link>
-        </h3>
-        {car.description && (
-          <p className="mt-3 line-clamp-2 text-[14px] leading-6 text-muted">{car.description}</p>
-        )}
-        {hasPrice && (
-          <p className="mt-3 font-display text-[17px] font-bold tabular-nums text-text-2">
-            {formatPrice(price)}
-            <span className="ml-1 font-sans text-[12px] font-normal text-subtle">-ээс</span>
-          </p>
-        )}
+          </h3>
 
-        <dl className="mt-6 grid grid-cols-3 divide-x divide-line border-y border-line py-4">
-          {stats.map((stat) => (
-            <div key={stat.label} className="flex min-w-0 flex-col-reverse px-3 first:pl-0">
-              <dt className="mt-1 truncate text-[11px] text-subtle">{stat.label}</dt>
-              <dd className="font-display text-[22px] font-bold leading-none tabular-nums text-text md:text-[26px]">
-                {stat.value}
-                {stat.unit && <span className="ml-1 font-sans text-[12px] font-medium text-muted">{stat.unit}</span>}
-              </dd>
-            </div>
-          ))}
-        </dl>
+          <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11px] font-semibold">
+            <span className="rounded-lg bg-[#f8fafc] border border-[#e5eaf1] px-2.5 py-1 text-[#334155]">
+              {car.year} он
+            </span>
+            {car.rangeLabel && (
+              <span className="rounded-lg bg-[#f8fafc] border border-[#e5eaf1] px-2.5 py-1 text-[#334155]">
+                {car.rangeLabel}
+              </span>
+            )}
+            <span className="rounded-lg bg-[#f8fafc] border border-[#e5eaf1] px-2.5 py-1 text-[#334155]">
+              {car.fuelType} · {car.drivetrain}
+            </span>
+            {car.color && car.color !== "—" && (
+              <span className="rounded-lg bg-[#f8fafc] border border-[#e5eaf1] px-2.5 py-1 text-[#334155]">
+                {car.color}
+              </span>
+            )}
+            {incident && (
+              <span className="rounded-lg bg-[#fffbeb] border border-[#fde68a] px-2.5 py-1 text-[#92400e]">
+                {incident}
+              </span>
+            )}
+            {hasKeys && (
+              <span
+                className={`rounded-lg px-2.5 py-1 border ${
+                  hasKeys === "Түлхүүртэй"
+                    ? "bg-[#ecfdf5] border-[#a7f3d0] text-[#047857]"
+                    : "bg-[#f8fafc] border-[#e5eaf1] text-[#64748b]"
+                }`}
+              >
+                {hasKeys}
+              </span>
+            )}
+            {driveable && (
+              <span
+                className={`rounded-lg px-2.5 py-1 border ${
+                  driveable === "Явдаг"
+                    ? "bg-[#ecfdf5] border-[#a7f3d0] text-[#047857]"
+                    : "bg-[#fef2f2] border-[#fecaca] text-[#b91c1c]"
+                }`}
+              >
+                {driveable}
+              </span>
+            )}
+          </div>
+        </div>
 
-        <div className="mt-auto grid grid-cols-2 gap-2 pt-6">
-          <Link href={href} className="btn btn-ghost px-3">
-            Дэлгэрэнгүй
-          </Link>
-          <Link href={priceInquiryHref(car)} className="btn btn-primary px-3">
-            Үнэ лавлах
-          </Link>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[12px] font-medium text-[#64748b]">
+          {location && (
+            <span className="inline-flex items-center gap-1.5">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              {location}
+            </span>
+          )}
+          {car.eta && (
+            <span className="inline-flex items-center gap-1.5">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 6v6l4 2" />
+              </svg>
+              Дуусах: {car.eta}
+            </span>
+          )}
         </div>
       </div>
-    </article>
+
+      {/* Right Price + CTA */}
+      <div className="flex sm:flex-col items-center sm:items-end justify-between border-t sm:border-t-0 sm:border-l border-[#eef2f6] pt-3 sm:pt-0 sm:pl-5 sm:min-w-[175px] shrink-0">
+        <div className="sm:text-right">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#94a3b8]">
+            Pickles Live
+          </p>
+          <p className="mt-0.5 text-[18px] font-extrabold tracking-tight text-[#0f172a]">
+            {formatListPrice(car.price, car.status)}
+          </p>
+        </div>
+
+        <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#0c121d] px-4 py-2 text-[12px] font-semibold text-white transition-colors group-hover:bg-amber-500 group-hover:text-[#0c121d]">
+          <span>Дэлгэрэнгүй</span>
+          <span aria-hidden>→</span>
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+export function InventoryBrowser() {
+  const searchParams = useSearchParams();
+  const filters = parseInventorySearchParams(searchParams);
+  const brandFilter = filters.brand?.trim() || "";
+
+  const [sortBy, setSortBy] = useState<string>("newest");
+  const [viewMode, setViewMode] = useState<"list" | "grid">("grid");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [cars, setCars] = useState<Car[]>([]);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    fetchCarsPage({
+      status: "auction",
+      source: "pickles",
+      brand: brandFilter || undefined,
+      model: filters.model,
+      state: filters.state,
+      yearMin: filters.yearMin,
+      yearMax: filters.yearMax,
+      wovr: filters.wovr,
+      lot: filters.lot,
+      q: filters.q,
+      page: currentPage,
+      limit: ITEMS_PER_PAGE,
+      sort: sortBy,
+    })
+      .then((res) => {
+        if (!active) return;
+        setCars(res.items);
+        setTotal(res.total);
+        setTotalPages(res.totalPages);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [currentPage, sortBy, brandFilter, filters.model, filters.state, filters.yearMin, filters.yearMax, filters.wovr, filters.lot, filters.q]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [brandFilter, filters.model, filters.state, filters.yearMin, filters.yearMax, filters.wovr, filters.lot, filters.q]);
+
+  const pageNumbers = useMemo(
+    () => getPageNumbers(currentPage, totalPages),
+    [currentPage, totalPages],
+  );
+
+  const handlePageChange = (page: number) => {
+    const next = Math.min(Math.max(page, 1), totalPages);
+    setCurrentPage(next);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  return (
+    <div className="w-full space-y-6">
+      {/* Clean Modern Header (no hero/breadcrumb) */}
+      <div className="flex flex-col gap-5 rounded-3xl bg-white border border-[#e5eaf1] p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] lg:flex-row lg:items-center lg:justify-between">
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-[24px] sm:text-[28px] font-extrabold tracking-tight text-[#0f172a]">
+              Дуудлагын автомашинууд
+            </h1>
+            {!loading && (
+              <span className="inline-flex items-center rounded-full bg-[#0c121d] px-3 py-1 text-[12px] font-bold text-white">
+                {total.toLocaleString("en-US")}
+              </span>
+            )}
+          </div>
+          <p className="text-[13px] text-[#64748b]">
+            Pickles Live · Salvage · 2015 оноос хойш · 200,000 км хүртэл
+          </p>
+          {(brandFilter ||
+            filters.model ||
+            filters.state ||
+            filters.yearMin ||
+            filters.yearMax ||
+            filters.wovr ||
+            filters.lot ||
+            filters.q) && (
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              {brandFilter && (
+                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
+                  {brandFilter}
+                </span>
+              )}
+              {filters.model && (
+                <span className="rounded-full bg-[#f1f5f9] px-2.5 py-0.5 text-[11px] font-semibold text-[#475569]">
+                  {filters.model}
+                </span>
+              )}
+              {filters.state && (
+                <span className="rounded-full bg-[#f1f5f9] px-2.5 py-0.5 text-[11px] font-semibold text-[#475569]">
+                  {filters.state}
+                </span>
+              )}
+              {(filters.yearMin || filters.yearMax) && (
+                <span className="rounded-full bg-[#f1f5f9] px-2.5 py-0.5 text-[11px] font-semibold text-[#475569]">
+                  {filters.yearMin || "…"} – {filters.yearMax || "…"}
+                </span>
+              )}
+              {filters.lot && (
+                <span className="rounded-full bg-[#f1f5f9] px-2.5 py-0.5 text-[11px] font-semibold text-[#475569]">
+                  #{filters.lot}
+                </span>
+              )}
+              <Link
+                href="/inventory"
+                className="text-[12px] font-semibold text-brand hover:underline"
+              >
+                Шүүлтүүр арилгах
+              </Link>
+            </div>
+          )}
+        </div>
+
+        {/* Single Дуудлага filter + Sort + View toggle */}
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-amber-500/15 border border-amber-500/35 px-4 text-[13px] font-bold text-[#92400e]"
+          >
+            <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
+            <span>Дуудлага</span>
+          </button>
+
+          <div className="relative">
+            <select
+              value={sortBy}
+              onChange={(e) => {
+                setSortBy(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="h-10 appearance-none rounded-xl border border-[#e2e8f0] bg-[#f8fafc] pl-3.5 pr-9 text-[13px] font-semibold text-[#0f172a] outline-none transition hover:border-[#cbd5e1] hover:bg-white cursor-pointer"
+            >
+              <option value="newest">Шинээр орсон</option>
+              <option value="year-desc">Он: Шинээс хуучин</option>
+              <option value="year-asc">Он: Хуучнаас шинэ</option>
+              <option value="price-asc">Үнэ: Багаас их</option>
+              <option value="price-desc">Үнэ: Ихээс бага</option>
+            </select>
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#64748b]"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </div>
+
+          <div className="flex h-10 items-center rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-1">
+            <button
+              type="button"
+              onClick={() => setViewMode("grid")}
+              aria-label="Grid view"
+              className={`flex h-8 w-8 items-center justify-center rounded-lg transition-all ${
+                viewMode === "grid"
+                  ? "bg-[#0c121d] text-white shadow-sm"
+                  : "text-[#64748b] hover:text-[#0f172a]"
+              }`}
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="3" y="3" width="7" height="7" rx="1.2" />
+                <rect x="14" y="3" width="7" height="7" rx="1.2" />
+                <rect x="3" y="14" width="7" height="7" rx="1.2" />
+                <rect x="14" y="14" width="7" height="7" rx="1.2" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("list")}
+              aria-label="List view"
+              className={`flex h-8 w-8 items-center justify-center rounded-lg transition-all ${
+                viewMode === "list"
+                  ? "bg-[#0c121d] text-white shadow-sm"
+                  : "text-[#64748b] hover:text-[#0f172a]"
+              }`}
+            >
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <line x1="8" x2="21" y1="6" y2="6" />
+                <line x1="8" x2="21" y1="12" y2="12" />
+                <line x1="8" x2="21" y1="18" y2="18" />
+                <line x1="3" x2="3.01" y1="6" y2="6" />
+                <line x1="3" x2="3.01" y1="12" y2="12" />
+                <line x1="3" x2="3.01" y1="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Cars Grid / List */}
+      {loading ? (
+        viewMode === "grid" ? (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {Array.from({ length: 12 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="h-[348px] animate-pulse rounded-2xl border border-[#e5eaf1] bg-white"
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-3.5">
+            {Array.from({ length: 6 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="h-40 animate-pulse rounded-2xl border border-[#e5eaf1] bg-white"
+              />
+            ))}
+          </div>
+        )
+      ) : cars.length === 0 ? (
+        <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[#cbd5e1] bg-white py-20 px-6 text-center">
+          <h4 className="text-[17px] font-bold text-[#0f172a]">
+            Дуудлагын машин олдсонгүй
+          </h4>
+          <p className="mt-1.5 text-[13px] text-[#64748b] max-w-sm">
+            Pickles дуудлагын өгөгдөл одоогоор хоосон байна.
+          </p>
+        </div>
+      ) : viewMode === "grid" ? (
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {cars.map((car) => (
+            <CarCard key={car.uuid || car.slug} car={car} />
+          ))}
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3.5">
+          {cars.map((car) => (
+            <CarListRow key={car.uuid || car.slug} car={car} />
+          ))}
+        </div>
+      )}
+
+      {/* Pagination Bar (50 per page) */}
+      {!loading && total > 0 && (
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl bg-white border border-[#e5eaf1] px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <p className="text-[13px] font-medium text-[#64748b]">
+            <span className="font-bold text-[#0f172a]">
+              {(currentPage - 1) * ITEMS_PER_PAGE + 1}–
+              {Math.min(currentPage * ITEMS_PER_PAGE, total)}
+            </span>{" "}
+            / {total.toLocaleString("en-US")} машин · Хуудас {currentPage} /{" "}
+            {totalPages}
+          </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-1.5">
+            <button
+              type="button"
+              disabled={currentPage === 1}
+              onClick={() => handlePageChange(currentPage - 1)}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#e2e8f0] bg-white text-[14px] text-[#334155] transition hover:border-[#0c121d] hover:text-[#0c121d] disabled:opacity-35 disabled:pointer-events-none"
+            >
+              ←
+            </button>
+
+            {pageNumbers.map((pageNum, idx) =>
+              pageNum === "..." ? (
+                <span
+                  key={`ellipsis-${idx}`}
+                  className="flex h-9 min-w-[28px] items-center justify-center text-[13px] text-[#94a3b8]"
+                >
+                  …
+                </span>
+              ) : (
+                <button
+                  key={pageNum}
+                  type="button"
+                  onClick={() => handlePageChange(pageNum)}
+                  className={`flex h-9 min-w-[36px] px-3 items-center justify-center rounded-xl text-[13px] font-bold transition-all ${
+                    currentPage === pageNum
+                      ? "bg-[#0c121d] text-white shadow-sm"
+                      : "border border-[#e2e8f0] bg-white text-[#475569] hover:border-[#0c121d] hover:text-[#0c121d]"
+                  }`}
+                >
+                  {pageNum}
+                </button>
+              ),
+            )}
+
+            <button
+              type="button"
+              disabled={currentPage === totalPages}
+              onClick={() => handlePageChange(currentPage + 1)}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#e2e8f0] bg-white text-[14px] text-[#334155] transition hover:border-[#0c121d] hover:text-[#0c121d] disabled:opacity-35 disabled:pointer-events-none"
+            >
+              →
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

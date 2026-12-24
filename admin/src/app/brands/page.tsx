@@ -44,6 +44,7 @@ export default function BrandsPage() {
   return (
     <DataTable
       rows={brands}
+      rowKey={(brand) => brand.slug || String(brand.id)}
       loading={loading}
       emptyText="Брэнд олдсонгүй."
       searchPlaceholder="Брэндийн нэр хайх"
