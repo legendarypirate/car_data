@@ -27,6 +27,22 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "www.pickles.com.au",
       },
+      {
+        protocol: "https",
+        hostname: "**.pickles.com.au",
+      },
+      {
+        protocol: "https",
+        hostname: "images.pickles.com.au",
+      },
+      {
+        protocol: "https",
+        hostname: "api.auscars.mn",
+      },
+      {
+        protocol: "https",
+        hostname: "auscars.mn",
+      },
     ],
   },
 };

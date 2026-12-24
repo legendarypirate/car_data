@@ -9,6 +9,10 @@ import { carHref, fetchCarsPage } from "@/lib/cars";
 import { parseInventorySearchParams } from "@/lib/inventory-query";
 import { formatListPrice } from "@/lib/format";
 import type { Car } from "@/data/cars";
+import {
+  carProxiedImageUrl,
+  shouldUseUnoptimizedImage,
+} from "@/lib/car-image";
 
 const ITEMS_PER_PAGE = 50;
 
@@ -66,8 +70,7 @@ function getWovrMeta(bodyLabel?: string): { text: string; className: string } | 
 }
 
 function CarListRow({ car }: { car: Car }) {
-  const isPickles =
-    car.source === "pickles" || String(car.image || "").includes("pickles.com.au");
+  const imageSrc = carProxiedImageUrl(car);
   const location = getLocationFromHighlights(car.highlights);
   const incident = getIncidentFromHighlights(car.highlights);
   const wovr = getWovrMeta(car.bodyLabel);
@@ -91,10 +94,11 @@ function CarListRow({ car }: { car: Car }) {
       {/* Thumbnail */}
       <div className="relative aspect-[16/10] sm:aspect-[4/3] w-full sm:w-56 shrink-0 overflow-hidden rounded-xl bg-[#eef2f6]">
         <Image
-          src={car.image || "/hero-bg.jpg"}
+          key={imageSrc}
+          src={imageSrc}
           alt={`${car.brand} ${car.name}`}
           fill
-          unoptimized={isPickles}
+          unoptimized={shouldUseUnoptimizedImage(car, imageSrc)}
           sizes="(min-width: 640px) 224px, 100vw"
           className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
         />

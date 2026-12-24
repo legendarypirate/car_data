@@ -13,6 +13,7 @@ const authRouter = require("./routes/auth");
 const meRouter = require("./routes/me");
 const usersRouter = require("./routes/users");
 const { router: uploadsRouter, uploadDir } = require("./routes/uploads");
+const { router: mediaRouter } = require("./routes/media");
 
 const port = Number(process.env.PORT) || 4001;
 const allowedOrigins = (process.env.CORS_ORIGIN || "http://localhost:4000,http://localhost:4002")
@@ -25,7 +26,10 @@ function isAllowedOrigin(origin = "") {
   if (allowedOrigins.includes(origin)) return true;
   try {
     const { hostname } = new URL(origin);
-    return hostname === "teensclub.mn" || hostname.endsWith(".teensclub.mn");
+    if (hostname === "teensclub.mn" || hostname.endsWith(".teensclub.mn")) {
+      return true;
+    }
+    return hostname === "auscars.mn" || hostname.endsWith(".auscars.mn");
   } catch {
     return false;
   }
@@ -57,6 +61,7 @@ app.use("/api/stats", statsRouter);
 app.use("/api/cms", cmsRouter);
 app.use("/api/brands", brandsRouter);
 app.use("/api/uploads", uploadsRouter);
+app.use("/api/media", mediaRouter);
 app.use("/api/crawl", crawlRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/me", meRouter);

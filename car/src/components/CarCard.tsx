@@ -3,6 +3,10 @@ import Link from "next/link";
 import type { Car } from "@/data/cars";
 import { carHref } from "@/lib/cars";
 import { formatListPrice } from "@/lib/format";
+import {
+  carProxiedImageUrl,
+  shouldUseUnoptimizedImage,
+} from "@/lib/car-image";
 
 function getWovrMeta(bodyLabel?: string): { text: string; className: string } | null {
   if (!bodyLabel) return null;
@@ -36,8 +40,7 @@ function getLocationFromHighlights(highlights?: string[]) {
 }
 
 export function CarCard({ car }: { car: Car }) {
-  const isPickles =
-    car.source === "pickles" || String(car.image || "").includes("pickles.com.au");
+  const imageSrc = carProxiedImageUrl(car);
   const isAuction = car.status === "auction";
   const wovr = isAuction ? getWovrMeta(car.bodyLabel) : null;
   const location = isAuction ? getLocationFromHighlights(car.highlights) : "";
@@ -60,10 +63,11 @@ export function CarCard({ car }: { car: Car }) {
       {/* Image Area */}
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#eef2f6]">
         <Image
-          src={car.image || "/hero-bg.jpg"}
+          key={imageSrc}
+          src={imageSrc}
           alt={`${car.brand} ${car.name}`}
           fill
-          unoptimized={isPickles}
+          unoptimized={shouldUseUnoptimizedImage(car, imageSrc)}
           sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 100vw"
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
         />

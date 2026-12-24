@@ -1,6 +1,7 @@
 const { Router } = require("express");
 const { Op, Sequelize } = require("sequelize");
 const { Car } = require("../models");
+const { serializeCarForApi, serializeCarsForApi } = require("../lib/serializeCar");
 
 const router = Router();
 
@@ -214,7 +215,7 @@ router.get("/", async (req, res, next) => {
       });
 
       return res.json({
-        items: rows,
+        items: serializeCarsForApi(rows),
         total: count,
         page: pageNum,
         limit: limitNum,
@@ -228,7 +229,7 @@ router.get("/", async (req, res, next) => {
       attributes,
     });
 
-    res.json(cars);
+    res.json(serializeCarsForApi(cars));
   } catch (error) {
     next(error);
   }
@@ -240,7 +241,7 @@ router.get("/:id", async (req, res, next) => {
     if (!car) {
       return res.status(404).json({ message: "Машин олдсонгүй" });
     }
-    res.json(car);
+    res.json(serializeCarForApi(car));
   } catch (error) {
     next(error);
   }

@@ -1,5 +1,6 @@
 const LOCAL_API = "http://localhost:4001";
-const DEFAULT_PRODUCTION_API = "https://carapi.teensclub.mn";
+const DEFAULT_PRODUCTION_API = "https://api.auscars.mn";
+const LEGACY_PRODUCTION_API = "https://carapi.teensclub.mn";
 
 declare global {
   interface Window {
@@ -37,8 +38,8 @@ export function getApiUrl() {
   if (typeof window !== "undefined") {
     const host = window.location.hostname;
     if (isLocalDevHost(host)) return LOCAL_API;
-    if (host.includes("teensclub.mn")) return DEFAULT_PRODUCTION_API;
-    // Custom domain / server IP in production — never use localhost in the browser.
+    if (host.includes("auscars.mn")) return DEFAULT_PRODUCTION_API;
+    if (host.includes("teensclub.mn")) return LEGACY_PRODUCTION_API;
     return DEFAULT_PRODUCTION_API;
   }
 
