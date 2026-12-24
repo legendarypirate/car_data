@@ -3,6 +3,7 @@ const { Car } = require("../models");
 const {
   applyPicklesImageMirroring,
   cloudinaryConfigured,
+  getLastMirrorError,
 } = require("./mirrorPicklesImage");
 
 let running = false;
@@ -47,6 +48,11 @@ async function mirrorOneBatch(batchSize = 5) {
     } catch (error) {
       lastStatus.lastError = error?.message || String(error);
     }
+  }
+
+  if (updated === 0 && cars.length > 0) {
+    const mirrorErr = getLastMirrorError();
+    if (mirrorErr) lastStatus.lastError = mirrorErr;
   }
 
   const remaining = await Car.count({

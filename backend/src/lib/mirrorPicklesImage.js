@@ -26,6 +26,21 @@ function isPicklesUrl(url) {
   return raw.includes("pickles.com.au");
 }
 
+let lastMirrorError = null;
+
+function getLastMirrorError() {
+  return lastMirrorError;
+}
+
+function pickBestPicklesSource(urls) {
+  const list = (urls || []).map((u) => String(u || "").trim()).filter(Boolean);
+  const uploadCdn = list.find((u) => u.includes("/image/upload/"));
+  if (uploadCdn) return uploadCdn;
+  const searchSize = list.find((u) => u.includes("/images/transform/w_search/"));
+  if (searchSize) return searchSize;
+  return list[0] || "";
+}
+
 /**
  * Copy a Pickles image into Cloudinary (their edge fetches remote URL).
  * Returns original URL when mirroring is skipped or fails.
@@ -37,20 +52,25 @@ async function mirrorPicklesImageUrl(url, { externalId } = {}) {
   if (process.env.MIRROR_PICKLES_IMAGES === "0") return src;
 
   const folder = process.env.CLOUDINARY_PICKLES_FOLDER || "auscars/pickles";
-  const publicId = externalId ? `${folder}/lot-${externalId}` : undefined;
+  const publicId = externalId ? `lot-${externalId}` : undefined;
 
   try {
     const result = await cloudinary.uploader.upload(src, {
       folder,
-      public_id: publicId,
-      overwrite: Boolean(publicId),
-      invalidate: Boolean(publicId),
+      ...(publicId ? { public_id: publicId, overwrite: true, invalidate: true } : {}),
+      resource_type: "image",
       fetch_format: "auto",
       quality: "auto:good",
     });
+    lastMirrorError = null;
     return result?.secure_url || src;
   } catch (error) {
-    console.warn("[mirrorPicklesImage]", src.slice(0, 80), error?.message || error);
+    const msg =
+      error?.error?.message ||
+      error?.message ||
+      (typeof error === "string" ? error : "Cloudinary upload failed");
+    lastMirrorError = msg;
+    console.warn("[mirrorPicklesImage]", src.slice(0, 80), msg);
     return src;
   }
 }
@@ -59,19 +79,17 @@ async function applyPicklesImageMirroring(record) {
   if (!record || record.source !== "pickles") return record;
 
   const externalId = record.externalId || "";
-  if (record.image) {
-    record.image = await mirrorPicklesImageUrl(record.image, { externalId });
-  }
+  const sourceForMirror = pickBestPicklesSource([
+    record.image,
+    ...(Array.isArray(record.gallery) ? record.gallery : []),
+  ]);
 
-  if (Array.isArray(record.gallery) && record.gallery.length > 0) {
-    const first = record.gallery[0];
-    if (first && isPicklesUrl(first) && !isAlreadyMirrored(first)) {
-      const mirrored = await mirrorPicklesImageUrl(first, {
-        externalId: externalId ? `${externalId}-g0` : undefined,
-      });
-      record.gallery = [mirrored, ...record.gallery.slice(1)];
-      if (!isAlreadyMirrored(record.image)) {
-        record.image = mirrored;
+  if (sourceForMirror && !isAlreadyMirrored(sourceForMirror)) {
+    const mirrored = await mirrorPicklesImageUrl(sourceForMirror, { externalId });
+    if (isAlreadyMirrored(mirrored)) {
+      record.image = mirrored;
+      if (Array.isArray(record.gallery) && record.gallery.length > 0) {
+        record.gallery = [mirrored, ...record.gallery.slice(1)];
       }
     }
   }
@@ -84,4 +102,6 @@ module.exports = {
   applyPicklesImageMirroring,
   cloudinaryConfigured,
   isAlreadyMirrored,
+  getLastMirrorError,
+  pickBestPicklesSource,
 };

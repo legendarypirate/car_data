@@ -65,7 +65,17 @@ router.post("/pickles/mirror-images", async (req, res, next) => {
     }
     const limit = Math.min(Math.max(Number(req.body?.limit) || 25, 1), 100);
     const result = await mirrorOneBatch(limit);
-    res.json({ ok: true, ...result });
+    const { getLastMirrorError } = require("../lib/mirrorPicklesImage");
+    const lastError = getLastMirrorError();
+    res.json({
+      ok: true,
+      ...result,
+      hint:
+        result.updated === 0 && result.processed > 0
+          ? "Cloudinary could not fetch Pickles URLs. In Cloudinary Console: Settings → Security → allow remote fetch from www.pickles.com.au and images.pickles.com.au. Then restart API and run again (sync is not required)."
+          : undefined,
+      lastError: lastError || undefined,
+    });
   } catch (error) {
     next(error);
   }
