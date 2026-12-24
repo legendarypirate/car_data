@@ -20,6 +20,11 @@ export const metadata: Metadata = {
   },
   description:
     "AUTOBRIDGE нь Австралийн Pickles дуудлагаас автомашин сонгох, захиалах, импортлох нэг цэгийн платформ.",
+  icons: {
+    icon: "/logo.png",
+    shortcut: "/logo.png",
+    apple: "/logo.png",
+  },
 };
 
 export const dynamic = "force-dynamic";

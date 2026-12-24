@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SiteLogo } from "@/components/SiteLogo";
 import type { FooterCms } from "@/lib/cms";
 
 const fallback: FooterCms = {
@@ -45,14 +46,7 @@ export function Footer({ data }: { data?: FooterCms | null }) {
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 py-10">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4 items-start">
           <div>
-            <Link href="/" className="inline-flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0b3b24] text-[13px] font-extrabold text-white">
-                {(footer.brand || "A").charAt(0).toUpperCase()}
-              </span>
-              <span className="text-[16px] font-extrabold tracking-tight text-[#141a15]">
-                {footer.brand}
-              </span>
-            </Link>
+            <SiteLogo heightClass="h-8" />
             <p className="mt-3 text-[12px] text-[#6b6f68] leading-relaxed max-w-xs">
               {footer.description}
             </p>

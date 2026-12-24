@@ -71,7 +71,7 @@ export function HomeAuctionShowcase({ cars }: { cars: Car[] }) {
   };
 
   return (
-    <section className="bg-[#f7f5ef] pt-6 pb-10">
+    <section className="bg-[#f7f5ef] pt-4 pb-10 sm:pt-5">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 space-y-7">
         {/* Featured Lot Spotlight */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-stretch">

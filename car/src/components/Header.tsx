@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
+import { SiteLogo } from "@/components/SiteLogo";
 import { apiPath } from "@/lib/api-url";
 import type { FooterCms, HeaderCms } from "@/lib/cms";
 
@@ -72,8 +73,6 @@ export function Header({ data }: { data?: HeaderCms | null }) {
     router.push(q ? `/inventory?q=${encodeURIComponent(q)}` : "/inventory");
   }
 
-  const brandInitial = (header.brand || "A").trim().charAt(0).toUpperCase();
-
   function linkActive(href: string) {
     return href === "/" ? pathname === "/" : pathname.startsWith(href);
   }
@@ -82,14 +81,7 @@ export function Header({ data }: { data?: HeaderCms | null }) {
     <header className="sticky top-0 z-40 border-b border-[#e8e3d9] bg-[#faf8f3]/95 backdrop-blur-md">
       <div className="mx-auto flex h-[70px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-3 lg:gap-7">
-          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0b3b24] text-[15px] font-extrabold text-white shadow-sm transition-transform group-hover:scale-105">
-              {brandInitial}
-            </span>
-            <span className="text-[17px] font-extrabold tracking-tight text-[#141a15] leading-none">
-              {header.brand}
-            </span>
-          </Link>
+          <SiteLogo />
 
           <nav className="hidden lg:flex items-center gap-1" aria-label="Үндсэн цэс">
             {header.links.map((link) => {

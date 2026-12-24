@@ -63,7 +63,7 @@ export function HomeVehicleSearch({ brands }: { brands: Brand[] }) {
   }
 
   return (
-    <section className="bg-[#f7f5ef] py-4">
+    <section className="bg-[#f7f5ef] pt-5 pb-2 sm:pt-6">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <div className="rounded-3xl border border-[#e8e3d9] bg-white p-5 sm:p-6 shadow-[0_2px_10px_rgba(20,26,21,0.03)]">
           <div className="grid gap-6 lg:grid-cols-[1fr_320px] lg:gap-8">
