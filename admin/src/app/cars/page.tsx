@@ -14,6 +14,7 @@ import {
   formatPrice,
   getPicklesSyncStatus,
   imageSrc,
+  mirrorPicklesThumbnails,
   startPicklesSync,
 } from "@/lib/api";
 import type { Car } from "@/lib/types";
@@ -31,6 +32,7 @@ export default function CarsPage() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<"all" | "auction" | "pickles">("auction");
   const [syncing, setSyncing] = useState(false);
+  const [mirroring, setMirroring] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -50,6 +52,25 @@ export default function CarsPage() {
   useEffect(() => {
     load();
   }, [filter]);
+
+  async function mirrorThumbnails() {
+    setMirroring(true);
+    const toastId = toast.loading("Зургуудыг Cloudinary руу хуулж байна…");
+    try {
+      const result = await mirrorPicklesThumbnails(50);
+      toast.success(
+        `${result.updated} зураг шинэчлэгдлээ · үлдсэн ~${result.remaining ?? "?"}`,
+        { id: toastId },
+      );
+      load();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Алдаа гарлаа", {
+        id: toastId,
+      });
+    } finally {
+      setMirroring(false);
+    }
+  }
 
   async function syncPickles() {
     if (
@@ -151,7 +172,17 @@ export default function CarsPage() {
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <Button
               type="button"
-              disabled={syncing}
+              variant="outline"
+              disabled={mirroring || syncing}
+              onClick={mirrorThumbnails}
+              className="font-semibold"
+            >
+              <RefreshCw className={`size-4 ${mirroring ? "animate-spin" : ""}`} />
+              {mirroring ? "Зураг…" : "Cloudinary зураг"}
+            </Button>
+            <Button
+              type="button"
+              disabled={syncing || mirroring}
               onClick={syncPickles}
               className="bg-amber-500 font-bold text-[#0b1220] hover:bg-amber-400"
             >
@@ -164,13 +195,11 @@ export default function CarsPage() {
           </div>
         </div>
         <p className="mt-3 text-xs leading-relaxed text-[#64748b]">
-          Зургууд ихэнхдээ{" "}
-          <span className="font-semibold text-[#0b1220]">Pickles-ийн шууд URL</span> (PostgreSQL-д
-          хадгалсан, локал upload биш). Энэ жагсаалтад{" "}
-          <span className="font-medium text-amber-700">{counts.remoteImages}</span> гадаад холбоостой
-          thumbnail харагдана.{" "}
-          <span className="font-semibold text-[#0b1220]">Синк</span> нь зөвхөн нэмэх/шинэчлэх —
-          хуучин бичлэгүүд устахгүй.
+          Pickles зураг нь гадаад сайтаас шууд ачаалагдахгүй (hotlink хориг).{" "}
+          <span className="font-semibold text-[#0b1220]">Cloudinary</span> тохируулсан бол backend
+          автоматаар хуулна — эсвэл доорх товчийг дарж thumbnail-ийг Cloudinary руу шилжүүлнэ. Одоо{" "}
+          <span className="font-medium text-amber-700">{counts.remoteImages}</span> машин Pickles URL
+          дээр байна.
         </p>
       </div>
 

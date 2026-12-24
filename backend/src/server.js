@@ -14,6 +14,7 @@ const meRouter = require("./routes/me");
 const usersRouter = require("./routes/users");
 const { router: uploadsRouter, uploadDir } = require("./routes/uploads");
 const { router: mediaRouter } = require("./routes/media");
+const { startPicklesImageBackfillLoop } = require("./lib/picklesImageBackfill");
 
 const port = Number(process.env.PORT) || 4001;
 const allowedOrigins = (process.env.CORS_ORIGIN || "http://localhost:4000,http://localhost:4002")
@@ -87,6 +88,7 @@ syncModels()
   .then(() => {
     app.listen(port, () => {
       console.log(`API running on http://localhost:${port}`);
+      startPicklesImageBackfillLoop();
     });
   })
   .catch((error) => {

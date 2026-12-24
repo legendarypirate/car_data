@@ -111,3 +111,24 @@ export async function getPicklesSyncStatus() {
 export async function ackPicklesSyncStatus() {
   return api<{ ok: boolean }>("/api/crawl/pickles/status/ack", { method: "POST" });
 }
+
+export async function mirrorPicklesThumbnails(limit = 50) {
+  return api<{
+    ok: boolean;
+    processed: number;
+    updated: number;
+    remaining: number | null;
+  }>("/api/crawl/pickles/mirror-images", {
+    method: "POST",
+    body: JSON.stringify({ limit }),
+  });
+}
+
+export async function getPicklesMirrorStatus() {
+  return api<{
+    enabled: boolean;
+    remaining: number | null;
+    lastUpdated: number;
+    lastError: string | null;
+  }>("/api/crawl/pickles/mirror-images/status");
+}
