@@ -17,11 +17,22 @@ function toSearchTransformUrl(url) {
   return normalized;
 }
 
+function isPicklesRelativePath(path) {
+  return (
+    path.startsWith("/images/") ||
+    path.startsWith("/used/") ||
+    path.startsWith("/image/upload/")
+  );
+}
+
 function normalizeImageUrl(src) {
   const raw = String(src || "").trim();
   if (!raw) return "";
   if (raw.startsWith("http://") || raw.startsWith("https://")) return raw;
-  if (raw.startsWith("/")) return `${PICKLES_ORIGIN}${raw}`;
+  if (raw.startsWith("/")) {
+    if (isPicklesRelativePath(raw)) return `${PICKLES_ORIGIN}${raw}`;
+    return raw;
+  }
   return raw;
 }
 

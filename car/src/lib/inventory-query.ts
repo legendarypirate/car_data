@@ -7,6 +7,7 @@ export type InventorySearchParams = {
   wovr?: string;
   lot?: string;
   q?: string;
+  page?: string;
 };
 
 export function buildInventoryHref(params: InventorySearchParams) {
@@ -19,6 +20,9 @@ export function buildInventoryHref(params: InventorySearchParams) {
   if (params.wovr?.trim() && params.wovr !== "all") query.set("wovr", params.wovr.trim());
   if (params.lot?.trim()) query.set("lot", params.lot.trim());
   if (params.q?.trim()) query.set("q", params.q.trim());
+  if (params.page?.trim() && params.page !== "1") {
+    query.set("page", params.page.trim());
+  }
   const qs = query.toString();
   return qs ? `/inventory?${qs}` : "/inventory";
 }
@@ -35,5 +39,6 @@ export function parseInventorySearchParams(
     wovr: searchParams.get("wovr") || undefined,
     lot: searchParams.get("lot") || undefined,
     q: searchParams.get("q") || undefined,
+    page: searchParams.get("page") || undefined,
   };
 }

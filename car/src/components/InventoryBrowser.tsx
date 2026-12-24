@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CarCard } from "@/components/CarCard";
 import { CarListingImage } from "@/components/CarListingImage";
 import { carHref, fetchCarsPage } from "@/lib/cars";
-import { parseInventorySearchParams } from "@/lib/inventory-query";
+import {
+  buildInventoryHref,
+  parseInventorySearchParams,
+} from "@/lib/inventory-query";
 import { formatListPrice } from "@/lib/format";
 import type { Car } from "@/data/cars";
 
@@ -223,7 +226,11 @@ export function InventoryBrowser() {
 
   const [sortBy, setSortBy] = useState<string>("newest");
   const [viewMode, setViewMode] = useState<"list" | "grid">("grid");
-  const [currentPage, setCurrentPage] = useState(1);
+  const initialPage = Math.max(
+    1,
+    Number.parseInt(filters.page || "1", 10) || 1,
+  );
+  const [currentPage, setCurrentPage] = useState(initialPage);
   const [cars, setCars] = useState<Car[]>([]);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
@@ -262,8 +269,42 @@ export function InventoryBrowser() {
   }, [currentPage, sortBy, brandFilter, filters.model, filters.state, filters.yearMin, filters.yearMax, filters.wovr, filters.lot, filters.q]);
 
   useEffect(() => {
+    const fromUrl = Math.max(
+      1,
+      Number.parseInt(filters.page || "1", 10) || 1,
+    );
+    setCurrentPage(fromUrl);
+  }, [filters.page]);
+
+  const filterKey = useMemo(
+    () =>
+      [
+        brandFilter,
+        filters.model,
+        filters.state,
+        filters.yearMin,
+        filters.yearMax,
+        filters.wovr,
+        filters.lot,
+        filters.q,
+      ].join("|"),
+    [
+      brandFilter,
+      filters.model,
+      filters.state,
+      filters.yearMin,
+      filters.yearMax,
+      filters.wovr,
+      filters.lot,
+      filters.q,
+    ],
+  );
+  const prevFilterKey = useRef(filterKey);
+  useEffect(() => {
+    if (prevFilterKey.current === filterKey) return;
+    prevFilterKey.current = filterKey;
     setCurrentPage(1);
-  }, [brandFilter, filters.model, filters.state, filters.yearMin, filters.yearMax, filters.wovr, filters.lot, filters.q]);
+  }, [filterKey]);
 
   const pageNumbers = useMemo(
     () => getPageNumbers(currentPage, totalPages),
@@ -274,6 +315,18 @@ export function InventoryBrowser() {
     const next = Math.min(Math.max(page, 1), totalPages);
     setCurrentPage(next);
     if (typeof window !== "undefined") {
+      const href = buildInventoryHref({
+        brand: brandFilter || undefined,
+        model: filters.model,
+        state: filters.state,
+        yearMin: filters.yearMin,
+        yearMax: filters.yearMax,
+        wovr: filters.wovr,
+        lot: filters.lot,
+        q: filters.q,
+        page: next > 1 ? String(next) : undefined,
+      });
+      window.history.replaceState(null, "", href);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };

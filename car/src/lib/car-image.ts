@@ -3,11 +3,22 @@ import type { Car } from "@/data/cars";
 const PICKLES_ORIGIN = "https://www.pickles.com.au";
 const PLACEHOLDER = "/hero-bg.jpg";
 
+function isPicklesRelativePath(path: string) {
+  return (
+    path.startsWith("/images/") ||
+    path.startsWith("/used/") ||
+    path.startsWith("/image/upload/")
+  );
+}
+
 export function normalizeCarImageUrl(src?: string | null): string {
   const raw = String(src || "").trim();
   if (!raw) return "";
   if (raw.startsWith("http://") || raw.startsWith("https://")) return raw;
-  if (raw.startsWith("/")) return `${PICKLES_ORIGIN}${raw}`;
+  if (raw.startsWith("/")) {
+    if (isPicklesRelativePath(raw)) return `${PICKLES_ORIGIN}${raw}`;
+    return raw;
+  }
   return raw;
 }
 

@@ -1,9 +1,11 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- Pickles URLs need native img onError fallback chain */
 
 import Image from "next/image";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Car } from "@/data/cars";
 import {
+  CAR_IMAGE_PLACEHOLDER,
   carImageCandidates,
   isExternalCarImage,
   isMirroredCarImage,
@@ -24,6 +26,11 @@ export function CarListingImage({ car, alt, className, sizes }: Props) {
   const candidates = useMemo(() => carImageCandidates(car), [car.image, car.gallery]);
   const [index, setIndex] = useState(0);
   const src = candidates[Math.min(index, candidates.length - 1)];
+  const isLocalPlaceholder = src === CAR_IMAGE_PLACEHOLDER;
+
+  useEffect(() => {
+    setIndex(0);
+  }, [car.image, car.gallery]);
 
   const onError = useCallback(() => {
     setIndex((current) =>
@@ -37,7 +44,11 @@ export function CarListingImage({ car, alt, className, sizes }: Props) {
 
   if (useNativeImg && !isMirroredCarImage(src)) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element
+      <>
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-gradient-to-br from-[#e8edf3] to-[#dce3ec]"
+        />
       <img
         key={src}
         src={src}
@@ -48,10 +59,18 @@ export function CarListingImage({ car, alt, className, sizes }: Props) {
         onError={onError}
         className={`absolute inset-0 h-full w-full object-cover ${className || ""}`}
       />
+      </>
     );
   }
 
   return (
+    <>
+      {isLocalPlaceholder ? (
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-gradient-to-br from-[#1e293b] via-[#334155] to-[#0f172a] opacity-90"
+        />
+      ) : null}
     <Image
       key={src}
       src={src}
@@ -63,5 +82,6 @@ export function CarListingImage({ car, alt, className, sizes }: Props) {
       onError={onError}
       className={`object-cover ${className || ""}`}
     />
+    </>
   );
 }
